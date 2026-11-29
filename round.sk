@@ -204,41 +204,8 @@ every 1 second:
                     if {_tier} > 0:
                         apply a potion effect of speed of tier {_tier} to loop-player for 3 seconds
 
-# --- Музыка погони: свой трек на каждого убийцу, дистанция без учёта видимости.
-#     Гистерезис 15/20 блоков — старт на 15, гаснет только дальше 20, чтобы не
-#     мигало туда-сюда на границе. Зацикливается через playMapAmbient-подобный
-#     повтор по {chase.duration.%charid%}, отдельно на каждого выжившего. ---
-every 1 second:
-    if {round.active} is true:
-        if {round.maniac} is set:
-            set {_killerChar} to {char.%{round.maniac}%}
-            # трек погони: у скина убийцы может быть свой (getChaseSound в skins.sk)
-            set {_chaseSound} to getChaseSound({round.maniac}, {_killerChar})
-            if {_chaseSound} is not "":
-                set {chase.activeSound} to {_chaseSound}
-                set {_chaseDur} to getChaseDuration({round.maniac}, {_killerChar})
-                loop all players:
-                    set {_s} to loop-player
-                    if isManiac({char.%{_s}%}) is false:
-                        if {alive.%{_s}%} is true:
-                            set {_dist} to distance between {_s} and {round.maniac}
-                            if {chase.active.%{_s}%} is not true:
-                                if {_dist} <= 15:
-                                    set {chase.active.%{_s}%} to true
-                                    set {chase.nextLoop.%{_s}%} to 0
-                            if {chase.active.%{_s}%} is true:
-                                if {_dist} > 20:
-                                    delete {chase.active.%{_s}%}
-                                    delete {chase.nextLoop.%{_s}%}
-                                    execute console command "/stopsound %{_s}% * %{_chaseSound}%"
-                                else:
-                                    if {chase.nextLoop.%{_s}%} is not set:
-                                        set {chase.nextLoop.%{_s}%} to 0
-                                    if {chase.nextLoop.%{_s}%} <= 0:
-                                        execute console command "/playsound %{_chaseSound}% music %{_s}%"
-                                        set {chase.nextLoop.%{_s}%} to {_chaseDur}
-                                    else:
-                                        remove 1 from {chase.nextLoop.%{_s}%}
+# --- Музыка погони вынесена в chase.sk.
+#     Контроллер автономно обрабатывает дистанцию, выбор трека, повтор и очистку.
 
 # --- Предметы на карте: максимум 1 аптечка + 2 скорости за раунд, из точек
 #     /setitemspawn. Если точек нет — просто ничего не спавнится, это не критично.
@@ -356,8 +323,10 @@ command /startround <text>:
         set {_myId} to {round.id}
         delete {ambient.nextPlay}
         loop all players:
+            stopChaseMusic(loop-player)
             delete {chase.active.%loop-player%}
             delete {chase.nextLoop.%loop-player%}
+            delete {chase.playing.%loop-player%}
             delete {bloodlust.timer.%loop-player%}
             delete {stunShield.%loop-player%}
             delete {staggered.%loop-player%}
@@ -619,6 +588,7 @@ on death of a player:
                 set {ilya_revivePending.%{_p}%} to true
             else:
                 set {alive.%{_p}%} to false
+                stopChaseMusic({_p})
                 remove 1 from {round.survivorsAlive}
                 # --- Режим "Время": убийство выжившего даёт убийце +40 сек на охоту
                 #     за остальными (зеркально тому, что гены срезают -10 сек) ---
@@ -681,10 +651,7 @@ on respawn:
                     delete {savedArmor.chest.%player%}
                     delete {savedArmor.legs.%player%}
                     delete {savedArmor.boots.%player%}
-                    if {chase.active.%player%} is true:
-                        delete {chase.active.%player%}
-                        delete {chase.nextLoop.%player%}
-                        stopChaseMusic(player)
+                    stopChaseMusic(player)
                     wait 1 tick
                     set max health of player to 10
                     set gamemode of player to spectator
@@ -814,7 +781,6 @@ function stopRound(message: text):
         delete {maniac.boostUntil.%loop-player%}
         delete {maniac.boostTier.%loop-player%}
         execute console command "/team leave %loop-player%"
-    delete {chase.activeSound}
     delete {ambient.nextPlay}
     delete {menu.music.nextPlay}
     delete {round.timeLeft}
@@ -925,6 +891,7 @@ function stopRound(message: text):
 # вышедший ДО телепорта в счёт живых не входит и ничего не отнимает.
 # =========================================================
 function cleanupLeftPlayer(p: player):
+    stopChaseMusic({_p})
     clear the active and hidden potion effects of {_p}
     set walk speed of {_p} to 0.2
     delete {project.freezeToken.%{_p}%}
