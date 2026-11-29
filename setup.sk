@@ -115,23 +115,7 @@ command /clearambient <text>:
         delete {map.%arg-1%.ambient.duration}
         send "&aЭмбиент для карты '%arg-1%' убран." to player
 
-# --- Музыка погони: свой трек на каждого убийцу (denden/necromancer/anomaly),
-#     запускается когда убийца в 15 блоках от выжившего, гаснет дальше 20 (гистерезис,
-#     чтобы не дёргалось туда-сюда на границе). Длительность — для зацикливания,
-#     как у эмбиента: указывай точную длину файла. ---
-command /setchasemusic <text> <text> <number>:
-    permission: op
-    trigger:
-        set {chase.sound.%arg-1%} to arg-2
-        set {chase.duration.%arg-1%} to arg-3
-        send "&aМузыка погони для '%arg-1%' установлена: %arg-2% (цикл каждые %arg-3% сек)." to player
-
-command /clearchasemusic <text>:
-    permission: op
-    trigger:
-        delete {chase.sound.%arg-1%}
-        delete {chase.duration.%arg-1%}
-        send "&aМузыка погони для '%arg-1%' убрана." to player
+# Настройка музыки погони перенесена в chase.sk вместе с её контроллером.
 
 # --- Музыка меню/лобби: играет всем на сервере, пока НЕ идёт раунд.
 #     Глохнет, как только стартует /startround, возвращается, как только
