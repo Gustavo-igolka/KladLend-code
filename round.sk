@@ -955,10 +955,12 @@ function playerLeftRound(p: player):
         startFinalDuel()
 
 on quit:
+    stopChaseMusic(player)
     playerLeftRound(player)
 
 # Страховка: если выход не обработался (краш/перезапуск), дочищаем при входе.
 on join:
+    stopChaseMusic(player)
     if {round.active} is true:
         if {char.%player%} is set:
             playerLeftRound(player)
