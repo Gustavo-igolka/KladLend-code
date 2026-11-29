@@ -20,6 +20,19 @@
 #   {chase.nextLoop.<player>} — секунд до следующего повтора.
 # =========================================================
 
+# Стандартные темы, добавленные в ресурспак.
+# Инициализируются только при отсутствии настройки, поэтому ручные значения не перезаписываются.
+on load:
+    if {chase.sound.denden} is not set:
+        set {chase.sound.denden} to "kladlend:chase_d"
+        set {chase.duration.denden} to 113
+    if {chase.sound.necromancer} is not set:
+        set {chase.sound.necromancer} to "kladlend:chase_n"
+        set {chase.duration.necromancer} to 226
+    if {chase.sound.anomaly} is not set:
+        set {chase.sound.anomaly} to "kladlend:chase_a"
+        set {chase.duration.anomaly} to 124
+
 # Определяет скин, откуда брать тему погони.
 # Сначала точный скин, затем парный милстоун _3m/_4m.
 function chaseSourceSkin(charid: text, skin: text) :: text:
