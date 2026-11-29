@@ -39,27 +39,41 @@ function brPut(p: player, l: location) :: boolean:
 		return false
 	remove 1 of oak planks from {_p}'s inventory
 	set block at {_l} to oak planks
-	add {_l} to {br::built::*}
+	set {_key} to brKey({_l})
+	set {-br::built::%{_key}%} to {_l}
 	return true
+
+# ряд из 3 блоков поперёк направления взгляда
+function brLine(p: player, x: number, y: number, z: number, sx: number, sz: number, w: world):
+	loop integers from -1 to 1:
+		set {_l} to location({_x} + ({_sx} * loop-value), {_y}, {_z} + ({_sz} * loop-value), {_w})
+		brPut({_p}, {_l})
+
+# столбик ряда высотой n (для рампы)
+function brCol(p: player, x: number, y: number, z: number, sx: number, sz: number, w: world, n: number):
+	loop integers from 0 to ({_n} - 1):
+		brLine({_p}, {_x}, {_y} + loop-value, {_z}, {_sx}, {_sz}, {_w})
 
 function brBuild(p: player):
 	set {_m} to {br::mode::%uuid of {_p}%}
 	if {_m} is not set:
 		set {_m} to "wall"
 	# куда смотрит игрок (4 стороны)
-	set {_yaw} to (yaw of {_p}) mod 360
+	set {_yaw} to yaw of {_p}
 	if {_yaw} < 0:
 		add 360 to {_yaw}
 	set {_dx} to 0
 	set {_dz} to 0
-	if {_yaw} >= 315 or {_yaw} < 45:
+	if {_yaw} < 45:
 		set {_dz} to 1
 	else if {_yaw} < 135:
 		set {_dx} to -1
 	else if {_yaw} < 225:
 		set {_dz} to -1
-	else:
+	else if {_yaw} < 315:
 		set {_dx} to 1
+	else:
+		set {_dz} to 1
 	set {_sx} to {_dz}
 	set {_sz} to {_dx}
 	set {_bx} to floor(x of {_p})
@@ -69,27 +83,13 @@ function brBuild(p: player):
 	if {_m} is "wall":
 		# стена 3x3 в двух блоках перед игроком
 		loop integers from 0 to 2:
-			set {_h} to loop-value
-			loop integers from -1 to 1:
-				set {_s} to loop-value
-				set {_l} to location({_bx} + ({_dx} * 2) + ({_sx} * {_s}), {_by} + {_h}, {_bz} + ({_dz} * 2) + ({_sz} * {_s}), {_w})
-				brPut({_p}, {_l})
+			brLine({_p}, {_bx} + ({_dx} * 2), {_by} + loop-value, {_bz} + ({_dz} * 2), {_sx}, {_sz}, {_w})
 	else if {_m} is "floor":
 		# пол 3x3 под ногами и впереди
 		loop integers from 0 to 2:
-			set {_f} to loop-value
-			loop integers from -1 to 1:
-				set {_s} to loop-value
-				set {_l} to location({_bx} + ({_dx} * {_f}) + ({_sx} * {_s}), {_by} - 1, {_bz} + ({_dz} * {_f}) + ({_sz} * {_s}), {_w})
-				brPut({_p}, {_l})
+			brLine({_p}, {_bx} + ({_dx} * loop-value), {_by} - 1, {_bz} + ({_dz} * loop-value), {_sx}, {_sz}, {_w})
 	else:
 		# рампа: 3 ступени вверх, шириной 3
 		loop integers from 1 to 3:
-			set {_f} to loop-value
-			loop integers from 0 to ({_f} - 1):
-				set {_h} to loop-value
-				loop integers from -1 to 1:
-					set {_s} to loop-value
-					set {_l} to location({_bx} + ({_dx} * {_f}) + ({_sx} * {_s}), {_by} + {_h}, {_bz} + ({_dz} * {_f}) + ({_sz} * {_s}), {_w})
-					brPut({_p}, {_l})
+			brCol({_p}, {_bx} + ({_dx} * loop-value), {_by}, {_bz} + ({_dz} * loop-value), {_sx}, {_sz}, {_w}, loop-value)
 	play sound "block.wood.place" at {_p}

@@ -1,0 +1,86 @@
+# ============================================
+#  BATTLE ROYALE: карта (патч 1.3)
+#  Кирка ломает карту и даёт доски, карта восстанавливается
+#  Skript 2.9+, Minecraft 1.21.1
+#
+#  Данные восстановления лежат во временных переменных {-br::...}.
+#  Чтобы они не писались в variables.csv, в plugins/Skript/config.sk
+#  у базы default поставь: pattern: (?!-).*
+# ============================================
+
+function brKey(l: location) :: text:
+	return "%floor(x of {_l})%_%floor(y of {_l})%_%floor(z of {_l})%"
+
+# запомнить исходный блок (один раз за раунд)
+function brSnap(b: block):
+	set {_k} to brKey(location of {_b})
+	if {-br::rs::l::%{_k}%} is set:
+		stop
+	set {-br::rs::l::%{_k}%} to location of {_b}
+	set {-br::rs::d::%{_k}%} to block data of {_b}
+
+# ---------- Ломать карту можно только киркой ----------
+on break:
+	if brInGame(player) is not true:
+		stop
+	if player's tool is not iron pickaxe:
+		cancel event
+		stop
+	if event-block is chest or barrel or bedrock or barrier:
+		cancel event
+		stop
+	set {_k} to brKey(location of event-block)
+	# сломали свою постройку: возвращаем 1 доску
+	if {-br::built::%{_k}%} is set:
+		delete {-br::built::%{_k}%}
+		clear drops
+		if amount of oak planks in player's inventory < 300:
+			give 1 of oak planks to player
+		stop
+	# сломали карту: запоминаем блок и соседей, которые могут отвалиться
+	brSnap(event-block)
+	if block above event-block is not air:
+		if block above event-block is not solid:
+			brSnap(block above event-block)
+		else if block above event-block is sand or gravel or red sand:
+			brSnap(block above event-block)
+	loop 4 times:
+		set {_n} to event-block
+		if loop-number is 1:
+			set {_n} to block north of event-block
+		else if loop-number is 2:
+			set {_n} to block south of event-block
+		else if loop-number is 3:
+			set {_n} to block east of event-block
+		else:
+			set {_n} to block west of event-block
+		if {_n} is not air:
+			if {_n} is not solid:
+				brSnap({_n})
+	clear drops
+	# материал: кирка даёт доски
+	if amount of oak planks in player's inventory < 300:
+		give 3 of oak planks to player
+
+# обычная установка блоков отключена: строим только через стройку
+on place:
+	if brInGame(player) is true:
+		cancel event
+
+# ---------- Восстановление карты ----------
+function brRestore():
+	# убрать постройки игроков
+	loop {-br::built::*}:
+		set block at loop-value to air
+	delete {-br::built::*}
+	# вернуть сломанные блоки пачками, чтобы не вешать сервер
+	set {_n} to 0
+	loop {-br::rs::l::*}:
+		set block at loop-value to {-br::rs::d::%loop-index%}
+		add 1 to {_n}
+		if {_n} >= 250:
+			set {_n} to 0
+			wait 1 tick
+	delete {-br::rs::l::*}
+	delete {-br::rs::d::*}
+	brReady()

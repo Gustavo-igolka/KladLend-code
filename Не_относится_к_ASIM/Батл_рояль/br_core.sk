@@ -1,64 +1,218 @@
 # ============================================
-#  BATTLE ROYALE: ядро
-#  Команда /br, запуск раунда, шторм, высадка (патч 1.2)
+#  BATTLE ROYALE: ядро (патч 1.3)
+#  Команды, очередь, отсчёт, старт раунда, шторм
 #  Skript 2.9+, Minecraft 1.21.1
 # ============================================
 
 options:
-	min_players: 2
+	countdown: 30
+	max_players: 20
+
+# ---------- Помощники ----------
+function brIsAdmin(p: player) :: boolean:
+	if {_p} is op:
+		return true
+	if {_p} has permission "br.admin":
+		return true
+	return false
+
+function brMin() :: number:
+	if {br::cfg::min} is not set:
+		set {br::cfg::min} to 2
+	return {br::cfg::min}
+
+function brInGame(p: player) :: boolean:
+	if {br::players::*} contains {_p}:
+		return true
+	return false
 
 # ---------- Команды ----------
-command /br [<text>]:
+command /play:
+	description: Встать в очередь на матч
 	trigger:
-		if arg-1 is not set:
-			send "&e/br join, /br leave, /br start, /br setlobby, /br setcenter"
-			send "&7Стройка: ПКМ с досками, Shift+ПКМ меняет режим"
-			send "&7Оружие: ПКМ с оружием в руке. Патроны - железные самородки"
-			stop
-		if arg-1 is "setlobby":
-			if player is not op:
+		brJoin(player)
+
+command /br [<text>] [<number>]:
+	aliases: /battleroyale
+	description: Battle Royale
+	trigger:
+		set {_a} to arg-1
+		if {_a} is not set:
+			set {_a} to "status"
+		if {_a} is one of "start", "stop", "setlobby", "setcenter", "admin", "min", "setup":
+			if brIsAdmin(player) is not true:
+				send "&cУ тебя нет прав на эту команду"
 				stop
+		if {_a} is "status":
+			brStatus(player)
+		else if {_a} is "help":
+			brHelp(player)
+		else if {_a} is "join":
+			brJoin(player)
+		else if {_a} is "leave":
+			brLeave(player)
+		else if {_a} is "stats":
+			set {_w} to {br::wins::%uuid of player%}
+			if {_w} is not set:
+				set {_w} to 0
+			set {_k} to {br::tk::%uuid of player%}
+			if {_k} is not set:
+				set {_k} to 0
+			send "&6Твоя статистика: &7победы &f%{_w}%&7, убийства &f%{_k}%"
+		else if {_a} is "setlobby":
 			set {br::lobby} to location of player
 			send "&aЛобби установлено"
-		else if arg-1 is "setcenter":
-			if player is not op:
-				stop
+		else if {_a} is "setcenter":
 			set {br::center} to location of player
-			send "&aЦентр карты установлен (граница шторма будет тут)"
-		else if arg-1 is "join":
+			send "&aЦентр карты установлен. Шторм сужается к этой точке"
+		else if {_a} is "min":
+			if arg-2 is not set:
+				send "&7Сейчас минимум игроков: &f%brMin()%&7. Изменить: /br min <число>"
+			else:
+				set {br::cfg::min} to arg-2
+				send "&aМинимум игроков для старта: &f%arg-2%"
+		else if {_a} is "start":
 			if {br::state} is "run":
-				send "&cИгра уже идёт"
-				stop
-			if {br::queue::*} contains player:
-				send "&cТы уже в очереди"
-				stop
-			add player to {br::queue::*}
-			clear player's inventory
-			set player's gamemode to adventure
+				send "&7Раунд уже идёт"
+			else if {br::state} is "end":
+				send "&7Раунд заканчивается, подожди"
+			else:
+				set {br::force} to true
+				send "&aЗапускаю раунд"
+				if {br::state} is "idle":
+					brCountdown()
+		else if {_a} is "stop":
+			if {br::state} is "run":
+				brStopRound()
+			else:
+				send "&7Сейчас нет раунда"
+		else if {_a} is "admin":
+			if {br::admin::%uuid of player%} is set:
+				delete {br::admin::%uuid of player%}
+				send "&7Режим админа выключен"
+				brJoin(player)
+			else:
+				set {br::admin::%uuid of player%} to true
+				remove player from {br::queue::*}
+				if brInGame(player) is true:
+					remove player from {br::players::*}
+					brCheckWin()
+				set player's gamemode to creative
+				send "&aРежим админа: творческий режим, защита карты выключена"
+		else if {_a} is "setup":
+			send "&6Проверка настройки:"
 			if {br::lobby} is set:
-				teleport player to {br::lobby}
-			broadcast "&b%player% &7зашёл в лобби (&f%size of {br::queue::*}%&7)"
-		else if arg-1 is "leave":
-			remove player from {br::queue::*}
-			if {br::players::*} contains player:
-				remove player from {br::players::*}
-				brCheckWin()
-			set player's gamemode to survival
-			send "&7Ты вышел"
-		else if arg-1 is "start":
-			if player is not op:
-				stop
-			brStart()
+				send "&a- Лобби задано"
+			else:
+				send "&c- Лобби не задано: встань и напиши /br setlobby"
+			if {br::center} is set:
+				send "&a- Центр карты задан"
+			else:
+				send "&c- Центр карты не задан: встань в центре и напиши /br setcenter"
+			send "&7- Минимум игроков: &f%brMin()% &7(/br min <число>)"
+		else:
+			send "&cНеизвестная команда. Напиши &f/br help"
+
+function brHelp(p: player):
+	send "&6===== Battle Royale =====" to {_p}
+	send "&e/play &7- встать в очередь" to {_p}
+	send "&e/br &7- статус" to {_p}
+	send "&e/br leave &7- выйти из очереди или раунда" to {_p}
+	send "&e/br stats &7- твои победы и убийства" to {_p}
+	if brIsAdmin({_p}) is true:
+		send "&c--- админ ---" to {_p}
+		send "&e/br setup &7- проверить настройку" to {_p}
+		send "&e/br setlobby, /br setcenter &7- точки лобби и центра" to {_p}
+		send "&e/br start, /br stop &7- запустить / остановить раунд" to {_p}
+		send "&e/br min <число> &7- минимум игроков" to {_p}
+		send "&e/br admin &7- творческий режим и защита карты выкл" to {_p}
+
+function brStatus(p: player):
+	set {_s} to "&7ожидание игроков"
+	if {br::state} is "countdown":
+		set {_s} to "&eотсчёт до старта"
+	else if {br::state} is "run":
+		set {_s} to "&cраунд идёт"
+	else if {br::state} is "end":
+		set {_s} to "&7конец раунда, восстанавливаем карту"
+	send "&6Battle Royale &7| &f%{_s}%" to {_p}
+	send "&7Очередь: &f%size of {br::queue::*}%&7/&f%brMin()% &7| В раунде: &f%size of {br::players::*}%" to {_p}
+
+# ---------- Очередь ----------
+function brLobbyPrep(p: player):
+	if {br::admin::%uuid of {_p}%} is set:
+		stop
+	clear {_p}'s inventory
+	set {_p}'s chestplate to air
+	set {_p}'s gamemode to adventure
+	set health of {_p} to 10
+	set {_p}'s food level to 20
+	set {br::sh::%uuid of {_p}%} to 0
+	if {br::lobby} is set:
+		teleport {_p} to {br::lobby}
+
+function brJoin(p: player):
+	if {br::admin::%uuid of {_p}%} is set:
+		send "&7Ты в режиме админа. Выйти: /br admin" to {_p}
+		stop
+	if brInGame({_p}) is true:
+		send "&7Ты уже в раунде" to {_p}
+		stop
+	if {br::queue::*} contains {_p}:
+		send "&7Ты уже в очереди" to {_p}
+		stop
+	brLobbyPrep({_p})
+	add {_p} to {br::queue::*}
+	if {br::state} is "run" or "end":
+		send "&7Раунд идёт. Ты в очереди на следующий" to {_p}
+		stop
+	broadcast "&b%{_p}% &7в очереди (&f%size of {br::queue::*}%&7/&f%brMin()%&7)"
+	if {br::state} is "idle":
+		if size of {br::queue::*} >= brMin():
+			brCountdown()
+
+function brLeave(p: player):
+	remove {_p} from {br::queue::*}
+	if brInGame({_p}) is true:
+		remove {_p} from {br::players::*}
+		brLobbyPrep({_p})
+		broadcast "&7%{_p}% покинул раунд"
+		brCheckWin()
+	else:
+		send "&7Ты вышел из очереди. Вернуться: /play" to {_p}
+
+# ---------- Отсчёт до старта ----------
+function brCountdown():
+	if {br::state} is not "idle":
+		stop
+	set {br::state} to "countdown"
+	set {_t} to {@countdown}
+	while {_t} > 0:
+		if {br::force} is set:
+			exit loop
+		if size of {br::queue::*} >= {@max_players}:
+			exit loop
+		if size of {br::queue::*} < brMin():
+			broadcast "&cНе хватает игроков, отсчёт отменён"
+			set {br::state} to "idle"
+			stop
+		if {_t} is 30 or 20 or 10 or 5 or 4 or 3 or 2 or 1:
+			broadcast "&eСтарт через &f%{_t}% &eсек. (игроков: &f%size of {br::queue::*}%&e)"
+		wait 1 second
+		subtract 1 from {_t}
+	brStart()
 
 # ---------- Запуск раунда ----------
 function brStart():
 	if {br::state} is "run":
 		stop
+	delete {br::force}
 	if {br::center} is not set:
 		broadcast "&cНе задан центр карты (/br setcenter)"
+		set {br::state} to "idle"
 		stop
-	if size of {br::queue::*} < {@min_players}:
-		broadcast "&cНужно минимум {@min_players} игрока"
+	if size of {br::queue::*} < 1:
+		set {br::state} to "idle"
 		stop
 	set {br::state} to "run"
 	delete {br::players::*}
@@ -66,13 +220,17 @@ function brStart():
 	delete {br::dead::*}
 	delete {br::lasthit::*}
 	delete {br::lasthitt::*}
-	delete {br::sh::*}
-	loop 5 times:
-		broadcast "&eСтарт через &f%6 - loop-number%"
-		wait 1 second
-	loop {br::queue::*}:
-		add loop-value to {br::players::*}
+	delete {-br::rs::l::*}
+	delete {-br::rs::d::*}
+	delete {-br::built::*}
+	# берём игроков из очереди (до лимита)
+	set {_q::*} to {br::queue::*}
 	delete {br::queue::*}
+	loop {_q::*}:
+		if size of {br::players::*} < {@max_players}:
+			add loop-value to {br::players::*}
+		else:
+			add loop-value to {br::queue::*}
 	# граница шторма
 	set {_x} to x of {br::center}
 	set {_z} to z of {br::center}
@@ -81,24 +239,41 @@ function brStart():
 	execute console command "execute in minecraft:overworld run worldborder damage amount 2"
 	# высадка
 	loop {br::players::*}:
-		clear loop-value's inventory
-		set loop-value's gamemode to survival
-		heal loop-value
-		set loop-value's food level to 20
-		give 150 of oak planks to loop-value
-		give 1 of iron pickaxe named "&7Кирка" to loop-value
-		set {br::mode::%uuid of loop-value%} to "wall"
-		set {br::sh::%uuid of loop-value%} to 0
+		set {_p} to loop-value
+		clear {_p}'s inventory
+		set {_p}'s gamemode to survival
+		set health of {_p} to 10
+		set {_p}'s food level to 20
+		set {br::kills::%uuid of {_p}%} to 0
+		set {br::sh::%uuid of {_p}%} to 0
+		set {br::mode::%uuid of {_p}%} to "wall"
+		give brPickaxe() to {_p}
+		give 50 of oak planks to {_p}
 		set {_l} to location((x of {br::center}) + (random integer between -120 and 120), 250, (z of {br::center}) + (random integer between -120 and 120), world of {br::center})
-		teleport loop-value to {_l}
-		set loop-value's chestplate to elytra
-		send title "&bВЫСАДКА" with subtitle "&7Лети и приземляйся!" to loop-value for 3 seconds
-	broadcast "&aИгра началась! Ищи сундуки и лут"
+		teleport {_p} to {_l}
+		set {_p}'s chestplate to elytra
+		send title "&bВЫСАДКА" with subtitle "&7Лети и приземляйся!" to {_p} for 3 seconds
+	broadcast "&aМатч начался! Игроков: &f%size of {br::players::*}%"
+	brGrace()
 	brStorm()
+
+function brPickaxe() :: itemtype:
+	set {_i} to iron pickaxe named "&7Кирка"
+	enchant {_i} with efficiency 5
+	enchant {_i} with unbreaking 10
+	return {_i}
+
+# защита от урона после высадки
+function brGrace():
+	set {br::grace} to true
+	wait 20 seconds
+	delete {br::grace}
+	if {br::state} is "run":
+		broadcast "&cЗащита от урона закончилась. Пошла стрельба!"
 
 # ---------- Шторм (фазы) ----------
 function brStorm():
-	set {_sizes::*} to 250, 120, 50, 10
+	set {_sizes::*} to 250, 120, 50 and 10
 	loop {_sizes::*}:
 		if {br::state} is not "run":
 			stop

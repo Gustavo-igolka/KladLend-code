@@ -6,7 +6,7 @@
 
 # ---------- Лут из сундуков ----------
 on right click on chest:
-	if {br::state} is "run":
+	if brInGame(player) is true:
 		cancel event
 		set {_k} to "%world of event-block%_%x of event-block%_%y of event-block%_%z of event-block%"
 		if {br::looted::%{_k}%} is set:
@@ -20,7 +20,6 @@ on right click on chest:
 			drop brGun("pistol", 1) at {_loc}
 			drop 25 of iron nugget named "&eПатроны" at {_loc}
 			drop 2 of paper named "&aБинт" at {_loc}
-			drop 4 of cooked beef at {_loc}
 		else if {_r} <= 72:
 			if chance of 50%:
 				drop brGun("smg", 1) at {_loc}

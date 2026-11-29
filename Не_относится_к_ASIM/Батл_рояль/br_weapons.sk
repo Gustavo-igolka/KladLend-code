@@ -92,6 +92,9 @@ function brUse(p: player, t: text, tier: number):
 		send action bar "&9Щит: &f%{_s}%" to {_p}
 		play sound "item.armor.equip_iron" at {_p}
 		stop
+	if {br::grace} is set:
+		send action bar "&7Защита от урона: стрелять пока нельзя" to {_p}
+		stop
 	# дальше только оружие: нужны патроны
 	if {_p} doesn't have 1 of iron nugget named "&eПатроны":
 		send action bar "&cНет патронов!" to {_p}
@@ -125,20 +128,21 @@ function brUse(p: player, t: text, tier: number):
 # один луч выстрела (мгновенное попадание)
 # d - урон в сердцах, r - дальность, sp - разброс в градусах
 function brRay(p: player, d: number, r: number, sp: number):
-	set {_loc} to (1.62 meters above location of {_p})
-	add (random number between -{_sp} and {_sp}) to yaw of {_loc}
-	add (random number between -{_sp} and {_sp}) to pitch of {_loc}
+	set {_yaw} to (yaw of {_p}) + (random number between 0 and (2 * {_sp})) - {_sp}
+	set {_pitch} to (pitch of {_p}) + (random number between 0 and (2 * {_sp})) - {_sp}
+	set {_dir} to vector from yaw {_yaw} and pitch {_pitch}
+	set {_loc} to {_p}'s eye location
 	set {_steps} to round({_r} / 0.75)
 	loop integers from 1 to {_steps}:
-		set {_q} to ((loop-value * 0.75) meters in front of {_loc})
+		set {_q} to {_loc} ~ ({_dir} * (loop-value * 0.75))
 		if block at {_q} is solid:
 			exit loop
-		if (loop-value mod 2) is 0:
+		if floor(loop-value / 2) * 2 is loop-value:
 			draw 1 of crit at {_q}
 		loop players in radius 2 around {_q}:
 			if loop-player is not {_p}:
 				if {br::players::*} contains loop-player:
-					set {_c} to (0.9 meters above location of loop-player)
+					set {_c} to (location of loop-player) ~ vector(0, 0.9, 0)
 					if distance between {_q} and {_c} < 1:
 						set {_dd} to {_d}
 						if (y of {_q}) - (y of loop-player) > 1.45:

@@ -1,21 +1,23 @@
 # ============================================
-#  BATTLE ROYALE: матч
-#  Смерть, наблюдатели, выход, победа и сброс раунда
+#  BATTLE ROYALE: матч (патч 1.3)
+#  Смерть, убийства, выход, победа, конец раунда, сброс
 #  Skript 2.9+, Minecraft 1.21.1
 # ============================================
 
-# ---------- Смерть и выбывание ----------
 on death of player:
-	if {br::players::*} contains victim:
+	if brInGame(victim) is true:
 		remove victim from {br::players::*}
 		set {br::dead::%uuid of victim%} to true
 		set death message to ""
+		# кто убил (в том числе по последнему попаданию из оружия)
 		set {_k} to attacker
 		if {_k} is not a player:
 			if {br::lasthit::%uuid of victim%} is set:
 				if difference between {br::lasthitt::%uuid of victim%} and now is less than 10 seconds:
 					set {_k} to {br::lasthit::%uuid of victim%}
 		if {_k} is a player:
+			add 1 to {br::kills::%uuid of {_k}%}
+			add 1 to {br::tk::%uuid of {_k}%}
 			broadcast "&c%victim% &7выбит игроком &e%{_k}%"
 		else:
 			broadcast "&c%victim% &7выбыл"
@@ -27,40 +29,68 @@ on death of player:
 on respawn:
 	if {br::dead::%uuid of player%} is set:
 		delete {br::dead::%uuid of player%}
+		if {br::center} is set:
+			set respawn location to {br::center}
 		wait 1 tick
 		set player's gamemode to spectator
-		if {br::center} is set:
-			teleport player to {br::center}
 
 on quit:
+	set quit message to ""
 	remove player from {br::queue::*}
-	if {br::players::*} contains player:
+	delete {br::gcd::%uuid of player%}
+	if brInGame(player) is true:
 		remove player from {br::players::*}
+		broadcast "&7%player% вышел из игры"
 		brCheckWin()
 
 # ---------- Победа ----------
 function brCheckWin():
 	if {br::state} is not "run":
 		stop
-	if size of {br::players::*} <= 1:
-		set {_w} to first element of {br::players::*}
-		set {br::state} to "end"
-		if {_w} is set:
-			broadcast "&6&lVICTORY ROYALE! &eПобедитель: &f%{_w}%"
-			send title "&6VICTORY ROYALE" with subtitle "&eТы победил!" to {_w} for 5 seconds
-			play sound "ui.toast.challenge_complete" to {_w}
-		else:
-			broadcast "&7Никто не выжил"
-		wait 10 seconds
-		execute console command "execute in minecraft:overworld run worldborder set 60000000"
-		loop all players:
-			set loop-player's gamemode to survival
-			clear loop-player's inventory
-			if {br::lobby} is set:
-				teleport loop-player to {br::lobby}
-		loop {br::built::*}:
-			set block at loop-value to air
-		delete {br::built::*}
-		delete {br::cd::*}
-		delete {br::players::*}
-		set {br::state} to "idle"
+	if size of {br::players::*} > 1:
+		stop
+	set {br::state} to "end"
+	set {_w} to first element of {br::players::*}
+	if {_w} is set:
+		add 1 to {br::wins::%uuid of {_w}%}
+		set {_k} to {br::kills::%uuid of {_w}%}
+		if {_k} is not set:
+			set {_k} to 0
+		broadcast "&6&lVICTORY ROYALE! &eПобедитель: &f%{_w}% &7(убийств: &f%{_k}%&7)"
+		send title "&6VICTORY ROYALE" with subtitle "&eТы победил!" to {_w} for 5 seconds
+		play sound "ui.toast.challenge_complete" to {_w}
+	else:
+		broadcast "&7Никто не выжил"
+	brEnd()
+
+# админская остановка раунда
+function brStopRound():
+	if {br::state} is not "run":
+		stop
+	set {br::state} to "end"
+	broadcast "&cРаунд остановлен администратором"
+	brEnd()
+
+# ---------- Конец раунда и сброс ----------
+function brEnd():
+	wait 8 seconds
+	execute console command "execute in minecraft:overworld run worldborder set 60000000"
+	delete {br::players::*}
+	delete {br::grace}
+	loop all players:
+		brLobbyPrep(loop-player)
+	execute console command "execute in minecraft:overworld run kill @e[type=minecraft:item]"
+	broadcast "&7Восстанавливаем карту..."
+	# восстановление идёт пачками, в конце оно само вызовет brReady()
+	brRestore()
+
+# карта готова: все онлайн-игроки (кроме админов) снова в очереди
+function brReady():
+	set {br::state} to "idle"
+	delete {br::queue::*}
+	loop all players:
+		if {br::admin::%uuid of loop-player%} is not set:
+			add loop-player to {br::queue::*}
+	broadcast "&aКарта восстановлена. В очереди: &f%size of {br::queue::*}%"
+	if size of {br::queue::*} >= brMin():
+		brCountdown()
