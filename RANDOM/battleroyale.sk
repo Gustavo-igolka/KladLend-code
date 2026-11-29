@@ -1,0 +1,191 @@
+# ============================================
+#  FORTNITE-STYLE BATTLE ROYALE (Skript 2.9+, Minecraft 1.21.1)
+#  Каркас: лобби, высадка, шторм, лут, победа
+# ============================================
+
+options:
+	min_players: 2
+
+# ---------- Команды ----------
+command /br [<text>]:
+	trigger:
+		if arg-1 is not set:
+			send "&e/br join, /br leave, /br start, /br setlobby, /br setcenter"
+			stop
+		if arg-1 is "setlobby":
+			if player is not op:
+				stop
+			set {br::lobby} to location of player
+			send "&aЛобби установлено"
+		else if arg-1 is "setcenter":
+			if player is not op:
+				stop
+			set {br::center} to location of player
+			send "&aЦентр карты установлен (граница шторма будет тут)"
+		else if arg-1 is "join":
+			if {br::state} is "run":
+				send "&cИгра уже идёт"
+				stop
+			if {br::queue::*} contains player:
+				send "&cТы уже в очереди"
+				stop
+			add player to {br::queue::*}
+			clear player's inventory
+			set player's gamemode to adventure
+			if {br::lobby} is set:
+				teleport player to {br::lobby}
+			broadcast "&b%player% &7зашёл в лобби (&f%size of {br::queue::*}%&7)"
+		else if arg-1 is "leave":
+			remove player from {br::queue::*}
+			if {br::players::*} contains player:
+				remove player from {br::players::*}
+				brCheckWin()
+			set player's gamemode to survival
+			send "&7Ты вышел"
+		else if arg-1 is "start":
+			if player is not op:
+				stop
+			brStart()
+
+# ---------- Запуск раунда ----------
+function brStart():
+	if {br::state} is "run":
+		stop
+	if {br::center} is not set:
+		broadcast "&cНе задан центр карты (/br setcenter)"
+		stop
+	if size of {br::queue::*} < {@min_players}:
+		broadcast "&cНужно минимум {@min_players} игрока"
+		stop
+	set {br::state} to "run"
+	delete {br::players::*}
+	delete {br::looted::*}
+	delete {br::dead::*}
+	loop 5 times:
+		broadcast "&eСтарт через &f%6 - loop-number%"
+		wait 1 second
+	loop {br::queue::*}:
+		add loop-value to {br::players::*}
+	delete {br::queue::*}
+	# граница шторма
+	set {_x} to x of {br::center}
+	set {_z} to z of {br::center}
+	execute console command "execute in minecraft:overworld run worldborder center %{_x}% %{_z}%"
+	execute console command "execute in minecraft:overworld run worldborder set 400"
+	execute console command "execute in minecraft:overworld run worldborder damage amount 2"
+	# высадка
+	loop {br::players::*}:
+		clear loop-value's inventory
+		set loop-value's gamemode to survival
+		heal loop-value
+		set loop-value's food level to 20
+		set {_l} to location((x of {br::center}) + (random integer between -120 and 120), 250, (z of {br::center}) + (random integer between -120 and 120), world of {br::center})
+		teleport loop-value to {_l}
+		set loop-value's chestplate to elytra
+		send title "&bВЫСАДКА" with subtitle "&7Лети и приземляйся!" to loop-value for 3 seconds
+	broadcast "&aИгра началась! Ищи сундуки и лут"
+	brStorm()
+
+# ---------- Шторм (фазы) ----------
+function brStorm():
+	set {_sizes::*} to 250, 120, 50, 10
+	loop {_sizes::*}:
+		if {br::state} is not "run":
+			stop
+		broadcast "&eШторм начнёт сужаться через &f60 &eсекунд"
+		wait 60 seconds
+		if {br::state} is not "run":
+			stop
+		broadcast "&cШторм сужается до &f%loop-value%&c блоков!"
+		execute console command "execute in minecraft:overworld run worldborder set %loop-value% 45"
+		wait 45 seconds
+
+# ---------- Снимаем элитры при приземлении ----------
+every second:
+	if {br::state} is "run":
+		loop {br::players::*}:
+			if loop-value's chestplate is elytra:
+				if loop-value is on ground:
+					set loop-value's chestplate to air
+					send "&7Приземлился. Элитры сняты" to loop-value
+
+# ---------- Лут из сундуков ----------
+on right click on chest:
+	if {br::state} is "run":
+		cancel event
+		set {_k} to "%world of event-block%_%x of event-block%_%y of event-block%_%z of event-block%"
+		if {br::looted::%{_k}%} is set:
+			send "&7Сундук уже пуст" to player
+			stop
+		set {br::looted::%{_k}%} to true
+		set {_loc} to location above event-block
+		set {_r} to random integer between 1 and 100
+		# редкость
+		if {_r} <= 50:
+			drop 1 of stone sword named "&7Обычный меч" at {_loc}
+			drop 8 of cooked beef at {_loc}
+		else if {_r} <= 78:
+			drop 1 of iron sword named "&aНеобычный меч" at {_loc}
+			drop 1 of golden apple named "&aЩит-яблоко" at {_loc}
+		else if {_r} <= 92:
+			drop 1 of bow named "&9Редкий лук" at {_loc}
+			drop 16 of arrow at {_loc}
+			drop 1 of iron chestplate at {_loc}
+		else if {_r} <= 98:
+			drop 1 of diamond sword named "&5Эпический меч" at {_loc}
+			drop 2 of golden apple named "&5Большой щит" at {_loc}
+			drop 1 of diamond chestplate at {_loc}
+		else:
+			drop 1 of netherite sword named "&6ЛЕГЕНДАРНЫЙ меч" at {_loc}
+			drop 3 of enchanted golden apple at {_loc}
+			drop 1 of netherite chestplate at {_loc}
+		play sound "block.chest.open" to player
+
+# ---------- Смерть и выбывание ----------
+on death of player:
+	if {br::players::*} contains victim:
+		remove victim from {br::players::*}
+		set {br::dead::%uuid of victim%} to true
+		if attacker is a player:
+			broadcast "&c%victim% &7выбит игроком &e%attacker%"
+		else:
+			broadcast "&c%victim% &7выбыл"
+		broadcast "&7Осталось: &f%size of {br::players::*}%"
+		brCheckWin()
+
+on respawn:
+	if {br::dead::%uuid of player%} is set:
+		delete {br::dead::%uuid of player%}
+		wait 1 tick
+		set player's gamemode to spectator
+		if {br::center} is set:
+			teleport player to {br::center}
+
+on quit:
+	remove player from {br::queue::*}
+	if {br::players::*} contains player:
+		remove player from {br::players::*}
+		brCheckWin()
+
+# ---------- Победа ----------
+function brCheckWin():
+	if {br::state} is not "run":
+		stop
+	if size of {br::players::*} <= 1:
+		set {_w} to first element of {br::players::*}
+		set {br::state} to "end"
+		if {_w} is set:
+			broadcast "&6&lVICTORY ROYALE! &eПобедитель: &f%{_w}%"
+			send title "&6VICTORY ROYALE" with subtitle "&eТы победил!" to {_w} for 5 seconds
+			play sound "ui.toast.challenge_complete" to {_w}
+		else:
+			broadcast "&7Никто не выжил"
+		wait 10 seconds
+		execute console command "execute in minecraft:overworld run worldborder set 60000000"
+		loop all players:
+			set loop-player's gamemode to survival
+			clear loop-player's inventory
+			if {br::lobby} is set:
+				teleport loop-player to {br::lobby}
+		delete {br::players::*}
+		set {br::state} to "idle"
