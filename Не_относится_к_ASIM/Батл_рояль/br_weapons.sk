@@ -138,7 +138,7 @@ function brRay(p: player, d: number, r: number, sp: number):
 		if block at {_q} is solid:
 			exit loop
 		if floor(loop-value / 4) * 4 is loop-value:
-			execute console command "execute in minecraft:overworld run particle minecraft:crit %x of {_q}% %y of {_q}% %z of {_q}% 0 0 0 0 1 force"
+			execute console command "particle minecraft:crit %x-coordinate of {_q}% %y-coordinate of {_q}% %z-coordinate of {_q}% 0 0 0 0 1 force"
 		loop players in radius 2 around {_q}:
 			if loop-player is not {_p}:
 				if {br::players::*} contains loop-player:
