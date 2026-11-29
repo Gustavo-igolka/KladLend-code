@@ -112,48 +112,7 @@ function sendSkinNote(p: player, charid: text, skinid: text):
     if {_note} is not "":
         send colored "&8» &7%{_note}%" to {_p}
 
-# --- Своя музыка погони (скин убийцы). Нет у скина — берётся трек
-#     персонажа из /setchasemusic. Пустая строка = погони нет вообще. ---
-# Какой скин держит настройки погони для данного: свой, а если своих нет —
-# парный милстоун (скины убийц _3m и _4m делят одну тему погони).
-# Возвращает "" если ни у него, ни у парного темы нет.
-function chaseSourceSkin(charid: text, skin: text) :: text:
-    if {skin.chase.sound.%{_charid}%.%{_skin}%} is set:
-        return {_skin}
-    set {_m3} to "%{_charid}%_3m"
-    set {_m4} to "%{_charid}%_4m"
-    set {_alt} to ""
-    if {_skin} is {_m3}:
-        set {_alt} to {_m4}
-    else if {_skin} is {_m4}:
-        set {_alt} to {_m3}
-    if {_alt} is not "":
-        if {skin.chase.sound.%{_charid}%.%{_alt}%} is set:
-            return {_alt}
-    return ""
-
-function getChaseSound(p: player, charid: text) :: text:
-    set {_src} to chaseSourceSkin({_charid}, getWornSkin({_p}, {_charid}))
-    if {_src} is not "":
-        return {skin.chase.sound.%{_charid}%.%{_src}%}
-    if {chase.sound.%{_charid}%} is set:
-        return {chase.sound.%{_charid}%}
-    return ""
-
-function getChaseDuration(p: player, charid: text) :: number:
-    set {_src} to chaseSourceSkin({_charid}, getWornSkin({_p}, {_charid}))
-    if {_src} is not "":
-        return {skin.chase.dur.%{_charid}%.%{_src}%}
-    return {chase.duration.%{_charid}%}
-
-# Гасит трек погони (тот, что играл в этом раунде, + треки персонажей).
-function stopChaseMusic(p: player):
-    if {chase.activeSound} is set:
-        execute console command "/stopsound %{_p}% * %{chase.activeSound}%"
-    set {_ids::*} to "denden", "necromancer", "anomaly", "project", "blind", "samurai" and "max"
-    loop {_ids::*}:
-        if {chase.sound.%loop-value%} is set:
-            execute console command "/stopsound %{_p}% * %{chase.sound.%loop-value%}%"
+# Музыка погони централизована в chase.sk.
 
 # --- Иконка персонажа для GUI (те же предметы, что в /choosemaniac, /choosesurvivor, /levels) ---
 
@@ -264,9 +223,15 @@ command /setskinchase <text> <text> <text> <number>:
         if isManiac(arg-1) is not true:
             send "&cТема погони бывает только у скинов убийц." to player
             stop
-        set {skin.chase.sound.%arg-1%.%arg-2%} to arg-3
+        if arg-4 <= 0:
+            send "&cДлительность должна быть больше нуля." to player
+            stop
+        set {_sound} to arg-3
+        if {_sound} does not contain ":":
+            set {_sound} to "kladlend:%{_sound}%"
+        set {skin.chase.sound.%arg-1%.%arg-2%} to {_sound}
         set {skin.chase.dur.%arg-1%.%arg-2%} to arg-4
-        send "&aТема погони скина %arg-1%/%arg-2%: %arg-3% (цикл %arg-4% сек)." to player
+        send "&aТема погони скина %arg-1%/%arg-2%: %{_sound}% (цикл %arg-4% сек)." to player
         if arg-2 is "%arg-1%_3m" or "%arg-1%_4m":
             send "&7Скины _3m и _4m делят одну тему погони — вторая настраивать не нужно." to player
 
