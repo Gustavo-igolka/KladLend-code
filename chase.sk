@@ -23,6 +23,17 @@
 # Стандартные темы, добавленные в ресурспак.
 # Инициализируются только при отсутствии настройки, поэтому ручные значения не перезаписываются.
 on load:
+    # Миграция со старой системы: раньше текущий трек хранился глобально.
+    # Гасим его у всех игроков и сбрасываем старые таймеры, чтобы новая
+    # система заново рассчитала погоню по актуальной дистанции.
+    loop all players:
+        if {chase.activeSound} is set:
+            execute console command "/stopsound %loop-player% * %{chase.activeSound}%"
+        delete {chase.active.%loop-player%}
+        delete {chase.nextLoop.%loop-player%}
+        delete {chase.playing.%loop-player%}
+    delete {chase.activeSound}
+
     if {chase.sound.denden} is not set:
         set {chase.sound.denden} to "kladlend:chase_d"
         set {chase.duration.denden} to 113
@@ -79,13 +90,10 @@ function getChaseDuration(p: player, charid: text) :: number:
     return 0
 
 # Останавливает только фактически запущенный для игрока трек.
-# {chase.activeSound} оставлен как совместимость со старой версией на время обновления.
 function stopChaseTrack(p: player):
     if {chase.playing.%{_p}%} is set:
         execute console command "/stopsound %{_p}% * %{chase.playing.%{_p}%}%"
         delete {chase.playing.%{_p}%}
-    else if {chase.activeSound} is set:
-        execute console command "/stopsound %{_p}% * %{chase.activeSound}%"
 
 # Полная очистка состояния погони конкретного игрока.
 function stopChaseMusic(p: player):
@@ -134,6 +142,7 @@ function updateChaseMusic(p: player, killer: player):
             set {chase.active.%{_p}%} to true
             set {chase.nextLoop.%{_p}%} to 0
         else:
+            stopChaseMusic({_p})
             stop
 
     # Если во время погони изменился трек (например, сменился скин),
@@ -221,5 +230,4 @@ command /chaseinfo <text>:
             send "&7Длительность: &f%{chase.duration.%{_id}%}% сек." to player
         else:
             send "&eДля '%{_id}%' базовая музыка погони не настроена." to player
-        loop {skin.chase.sound.%{_id}%::*}:
-            send "&7Скин %{loop-index}%: &f%loop-value% &8(%{skin.chase.dur.%{_id}%.%loop-index%}% сек.)" to player
+        send "&7Индивидуальные темы скинов: используй /skininfo %{_id}% <скин>." to player
