@@ -1,0 +1,172 @@
+# ============================================
+#  BATTLE ROYALE: оружие
+#  Стволы, патроны, щит, бинты, урон (патч 1.2)
+#  Skript 2.9+, Minecraft 1.21.1
+# ============================================
+
+# ---------- ОРУЖИЕ (патч 1.2) ----------
+# Типы: pistol, smg, ar, shotgun, sniper. Уровень 1-3 (I, II, III)
+# Патроны: железный самородок "Патроны". Щит: лазурит. Бинт: бумага.
+function brGun(t: text, tier: number) :: itemtype:
+	set {_c} to "&7"
+	set {_r} to "I"
+	if {_tier} is 2:
+		set {_c} to "&9"
+		set {_r} to "II"
+	else if {_tier} is 3:
+		set {_c} to "&6"
+		set {_r} to "III"
+	if {_t} is "pistol":
+		return wooden hoe named "%{_c}%Пистолет %{_r}%"
+	else if {_t} is "smg":
+		return stone hoe named "%{_c}%Скорострел %{_r}%"
+	else if {_t} is "ar":
+		return iron hoe named "%{_c}%Автомат %{_r}%"
+	else if {_t} is "shotgun":
+		return golden hoe named "%{_c}%Дробовик %{_r}%"
+	return diamond hoe named "%{_c}%Снайперка %{_r}%"
+
+on right click:
+	if {br::state} is "run":
+		if {br::players::*} contains player:
+			set {_n} to name of player's tool
+			if {_n} is set:
+				set {_t} to ""
+				set {_w} to 8 ticks
+				if {_n} contains "Пистолет":
+					set {_t} to "pistol"
+					set {_w} to 8 ticks
+				else if {_n} contains "Скорострел":
+					set {_t} to "smg"
+					set {_w} to 2 ticks
+				else if {_n} contains "Автомат":
+					set {_t} to "ar"
+					set {_w} to 4 ticks
+				else if {_n} contains "Дробовик":
+					set {_t} to "shotgun"
+					set {_w} to 20 ticks
+				else if {_n} contains "Снайперка":
+					set {_t} to "sniper"
+					set {_w} to 30 ticks
+				else if {_n} contains "Бинт":
+					set {_t} to "bandage"
+					set {_w} to 10 ticks
+				else if {_n} contains "Щит":
+					set {_t} to "shield"
+					set {_w} to 10 ticks
+				if {_t} is not "":
+					cancel event
+					if {br::gcd::%uuid of player%} is set:
+						stop
+					set {br::gcd::%uuid of player%} to true
+					set {_tier} to 1
+					if {_n} contains "III":
+						set {_tier} to 3
+					else if {_n} contains "II":
+						set {_tier} to 2
+					brUse(player, {_t}, {_tier})
+					wait {_w}
+					delete {br::gcd::%uuid of player%}
+
+function brUse(p: player, t: text, tier: number):
+	if {_t} is "bandage":
+		if health of {_p} >= 10:
+			send action bar "&7Здоровье полное" to {_p}
+			stop
+		remove 1 of paper named "&aБинт" from {_p}'s inventory
+		heal {_p} by 3
+		play sound "entity.generic.eat" at {_p}
+		stop
+	if {_t} is "shield":
+		set {_s} to {br::sh::%uuid of {_p}%}
+		if {_s} is not set:
+			set {_s} to 0
+		if {_s} >= 10:
+			send action bar "&7Щит полный" to {_p}
+			stop
+		remove 1 of lapis lazuli named "&9Щит-зелье" from {_p}'s inventory
+		add 5 to {_s}
+		if {_s} > 10:
+			set {_s} to 10
+		set {br::sh::%uuid of {_p}%} to {_s}
+		send action bar "&9Щит: &f%{_s}%" to {_p}
+		play sound "item.armor.equip_iron" at {_p}
+		stop
+	# дальше только оружие: нужны патроны
+	if {_p} doesn't have 1 of iron nugget named "&eПатроны":
+		send action bar "&cНет патронов!" to {_p}
+		play sound "block.dispenser.fail" at {_p}
+		stop
+	remove 1 of iron nugget named "&eПатроны" from {_p}'s inventory
+	set {_m} to 1
+	if {_tier} is 2:
+		set {_m} to 1.2
+	else if {_tier} is 3:
+		set {_m} to 1.4
+	if {_t} is "pistol":
+		brRay({_p}, 1.8 * {_m}, 45, 1.5)
+		play sound "entity.firework_rocket.blast" with volume 1 with pitch 1.6 at {_p}
+	else if {_t} is "smg":
+		brRay({_p}, 1 * {_m}, 30, 4)
+		play sound "entity.firework_rocket.blast" with volume 1 with pitch 2 at {_p}
+	else if {_t} is "ar":
+		brRay({_p}, 1.5 * {_m}, 60, 2)
+		play sound "entity.firework_rocket.blast" with volume 1 with pitch 1.2 at {_p}
+	else if {_t} is "shotgun":
+		loop 6 times:
+			brRay({_p}, 0.9 * {_m}, 14, 7)
+		play sound "entity.generic.explode" with volume 1 with pitch 1.8 at {_p}
+	else if {_t} is "sniper":
+		brRay({_p}, 7 * {_m}, 100, 0.2)
+		play sound "entity.generic.explode" with volume 1 with pitch 0.9 at {_p}
+	set {_left} to amount of iron nugget named "&eПатроны" in {_p}'s inventory
+	send action bar "&eПатроны: &f%{_left}%" to {_p}
+
+# один луч выстрела (мгновенное попадание)
+# d - урон в сердцах, r - дальность, sp - разброс в градусах
+function brRay(p: player, d: number, r: number, sp: number):
+	set {_loc} to (1.62 meters above location of {_p})
+	add (random number between -{_sp} and {_sp}) to yaw of {_loc}
+	add (random number between -{_sp} and {_sp}) to pitch of {_loc}
+	set {_steps} to round({_r} / 0.75)
+	loop integers from 1 to {_steps}:
+		set {_q} to ((loop-value * 0.75) meters in front of {_loc})
+		if block at {_q} is solid:
+			exit loop
+		if (loop-value mod 2) is 0:
+			draw 1 of crit at {_q}
+		loop players in radius 2 around {_q}:
+			if loop-player is not {_p}:
+				if {br::players::*} contains loop-player:
+					set {_c} to (0.9 meters above location of loop-player)
+					if distance between {_q} and {_c} < 1:
+						set {_dd} to {_d}
+						if (y of {_q}) - (y of loop-player) > 1.45:
+							set {_dd} to {_d} * 1.5
+							send action bar "&cХЕДШОТ!" to {_p}
+						brHurt({_p}, loop-player, {_dd})
+						play sound "entity.arrow.hit_player" to {_p}
+						exit 2 loops
+
+# нанесение урона: сначала щит, потом здоровье (без задержки неуязвимости)
+function brHurt(a: player, v: player, d: number):
+	set {br::lasthit::%uuid of {_v}%} to {_a}
+	set {br::lasthitt::%uuid of {_v}%} to now
+	set {_s} to {br::sh::%uuid of {_v}%}
+	if {_s} is not set:
+		set {_s} to 0
+	if {_s} > 0:
+		if {_s} >= {_d}:
+			subtract {_d} from {_s}
+			set {_d} to 0
+		else:
+			subtract {_s} from {_d}
+			set {_s} to 0
+		set {br::sh::%uuid of {_v}%} to {_s}
+		play sound "item.shield.block" at {_v}
+	if {_d} > 0:
+		if health of {_v} <= {_d}:
+			kill {_v}
+		else:
+			set health of {_v} to (health of {_v}) - {_d}
+			play sound "entity.player.hurt" at {_v}

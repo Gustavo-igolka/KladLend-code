@@ -1,0 +1,66 @@
+# ============================================
+#  BATTLE ROYALE: матч
+#  Смерть, наблюдатели, выход, победа и сброс раунда
+#  Skript 2.9+, Minecraft 1.21.1
+# ============================================
+
+# ---------- Смерть и выбывание ----------
+on death of player:
+	if {br::players::*} contains victim:
+		remove victim from {br::players::*}
+		set {br::dead::%uuid of victim%} to true
+		set death message to ""
+		set {_k} to attacker
+		if {_k} is not a player:
+			if {br::lasthit::%uuid of victim%} is set:
+				if difference between {br::lasthitt::%uuid of victim%} and now is less than 10 seconds:
+					set {_k} to {br::lasthit::%uuid of victim%}
+		if {_k} is a player:
+			broadcast "&c%victim% &7выбит игроком &e%{_k}%"
+		else:
+			broadcast "&c%victim% &7выбыл"
+		delete {br::lasthit::%uuid of victim%}
+		delete {br::lasthitt::%uuid of victim%}
+		broadcast "&7Осталось: &f%size of {br::players::*}%"
+		brCheckWin()
+
+on respawn:
+	if {br::dead::%uuid of player%} is set:
+		delete {br::dead::%uuid of player%}
+		wait 1 tick
+		set player's gamemode to spectator
+		if {br::center} is set:
+			teleport player to {br::center}
+
+on quit:
+	remove player from {br::queue::*}
+	if {br::players::*} contains player:
+		remove player from {br::players::*}
+		brCheckWin()
+
+# ---------- Победа ----------
+function brCheckWin():
+	if {br::state} is not "run":
+		stop
+	if size of {br::players::*} <= 1:
+		set {_w} to first element of {br::players::*}
+		set {br::state} to "end"
+		if {_w} is set:
+			broadcast "&6&lVICTORY ROYALE! &eПобедитель: &f%{_w}%"
+			send title "&6VICTORY ROYALE" with subtitle "&eТы победил!" to {_w} for 5 seconds
+			play sound "ui.toast.challenge_complete" to {_w}
+		else:
+			broadcast "&7Никто не выжил"
+		wait 10 seconds
+		execute console command "execute in minecraft:overworld run worldborder set 60000000"
+		loop all players:
+			set loop-player's gamemode to survival
+			clear loop-player's inventory
+			if {br::lobby} is set:
+				teleport loop-player to {br::lobby}
+		loop {br::built::*}:
+			set block at loop-value to air
+		delete {br::built::*}
+		delete {br::cd::*}
+		delete {br::players::*}
+		set {br::state} to "idle"

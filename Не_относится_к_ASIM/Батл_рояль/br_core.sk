@@ -1,0 +1,120 @@
+# ============================================
+#  BATTLE ROYALE: ядро
+#  Команда /br, запуск раунда, шторм, высадка (патч 1.2)
+#  Skript 2.9+, Minecraft 1.21.1
+# ============================================
+
+options:
+	min_players: 2
+
+# ---------- Команды ----------
+command /br [<text>]:
+	trigger:
+		if arg-1 is not set:
+			send "&e/br join, /br leave, /br start, /br setlobby, /br setcenter"
+			send "&7Стройка: ПКМ с досками, Shift+ПКМ меняет режим"
+			send "&7Оружие: ПКМ с оружием в руке. Патроны - железные самородки"
+			stop
+		if arg-1 is "setlobby":
+			if player is not op:
+				stop
+			set {br::lobby} to location of player
+			send "&aЛобби установлено"
+		else if arg-1 is "setcenter":
+			if player is not op:
+				stop
+			set {br::center} to location of player
+			send "&aЦентр карты установлен (граница шторма будет тут)"
+		else if arg-1 is "join":
+			if {br::state} is "run":
+				send "&cИгра уже идёт"
+				stop
+			if {br::queue::*} contains player:
+				send "&cТы уже в очереди"
+				stop
+			add player to {br::queue::*}
+			clear player's inventory
+			set player's gamemode to adventure
+			if {br::lobby} is set:
+				teleport player to {br::lobby}
+			broadcast "&b%player% &7зашёл в лобби (&f%size of {br::queue::*}%&7)"
+		else if arg-1 is "leave":
+			remove player from {br::queue::*}
+			if {br::players::*} contains player:
+				remove player from {br::players::*}
+				brCheckWin()
+			set player's gamemode to survival
+			send "&7Ты вышел"
+		else if arg-1 is "start":
+			if player is not op:
+				stop
+			brStart()
+
+# ---------- Запуск раунда ----------
+function brStart():
+	if {br::state} is "run":
+		stop
+	if {br::center} is not set:
+		broadcast "&cНе задан центр карты (/br setcenter)"
+		stop
+	if size of {br::queue::*} < {@min_players}:
+		broadcast "&cНужно минимум {@min_players} игрока"
+		stop
+	set {br::state} to "run"
+	delete {br::players::*}
+	delete {br::looted::*}
+	delete {br::dead::*}
+	delete {br::lasthit::*}
+	delete {br::lasthitt::*}
+	delete {br::sh::*}
+	loop 5 times:
+		broadcast "&eСтарт через &f%6 - loop-number%"
+		wait 1 second
+	loop {br::queue::*}:
+		add loop-value to {br::players::*}
+	delete {br::queue::*}
+	# граница шторма
+	set {_x} to x of {br::center}
+	set {_z} to z of {br::center}
+	execute console command "execute in minecraft:overworld run worldborder center %{_x}% %{_z}%"
+	execute console command "execute in minecraft:overworld run worldborder set 400"
+	execute console command "execute in minecraft:overworld run worldborder damage amount 2"
+	# высадка
+	loop {br::players::*}:
+		clear loop-value's inventory
+		set loop-value's gamemode to survival
+		heal loop-value
+		set loop-value's food level to 20
+		give 150 of oak planks to loop-value
+		give 1 of iron pickaxe named "&7Кирка" to loop-value
+		set {br::mode::%uuid of loop-value%} to "wall"
+		set {br::sh::%uuid of loop-value%} to 0
+		set {_l} to location((x of {br::center}) + (random integer between -120 and 120), 250, (z of {br::center}) + (random integer between -120 and 120), world of {br::center})
+		teleport loop-value to {_l}
+		set loop-value's chestplate to elytra
+		send title "&bВЫСАДКА" with subtitle "&7Лети и приземляйся!" to loop-value for 3 seconds
+	broadcast "&aИгра началась! Ищи сундуки и лут"
+	brStorm()
+
+# ---------- Шторм (фазы) ----------
+function brStorm():
+	set {_sizes::*} to 250, 120, 50, 10
+	loop {_sizes::*}:
+		if {br::state} is not "run":
+			stop
+		broadcast "&eШторм начнёт сужаться через &f60 &eсекунд"
+		wait 60 seconds
+		if {br::state} is not "run":
+			stop
+		broadcast "&cШторм сужается до &f%loop-value%&c блоков!"
+		execute console command "execute in minecraft:overworld run worldborder set %loop-value% 45"
+		wait 45 seconds
+
+# ---------- Снимаем элитры при приземлении ----------
+every second:
+	if {br::state} is "run":
+		loop {br::players::*}:
+			if loop-value's chestplate is elytra:
+				if loop-value is on ground:
+					set loop-value's chestplate to air
+					send "&7Приземлился. Элитры сняты" to loop-value

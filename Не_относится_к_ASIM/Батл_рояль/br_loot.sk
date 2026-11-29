@@ -1,0 +1,54 @@
+# ============================================
+#  BATTLE ROYALE: лут
+#  Сундуки: оружие, патроны, щиты, бинты (нужен br_weapons.sk)
+#  Skript 2.9+, Minecraft 1.21.1
+# ============================================
+
+# ---------- Лут из сундуков ----------
+on right click on chest:
+	if {br::state} is "run":
+		cancel event
+		set {_k} to "%world of event-block%_%x of event-block%_%y of event-block%_%z of event-block%"
+		if {br::looted::%{_k}%} is set:
+			send "&7Сундук уже пуст" to player
+			stop
+		set {br::looted::%{_k}%} to true
+		set {_loc} to location above event-block
+		set {_r} to random integer between 1 and 100
+		# редкость
+		if {_r} <= 45:
+			drop brGun("pistol", 1) at {_loc}
+			drop 25 of iron nugget named "&eПатроны" at {_loc}
+			drop 2 of paper named "&aБинт" at {_loc}
+			drop 4 of cooked beef at {_loc}
+		else if {_r} <= 72:
+			if chance of 50%:
+				drop brGun("smg", 1) at {_loc}
+			else:
+				drop brGun("shotgun", 1) at {_loc}
+			drop 40 of iron nugget named "&eПатроны" at {_loc}
+			drop 1 of lapis lazuli named "&9Щит-зелье" at {_loc}
+			drop 2 of paper named "&aБинт" at {_loc}
+		else if {_r} <= 90:
+			if chance of 50%:
+				drop brGun("ar", 2) at {_loc}
+			else:
+				drop brGun("shotgun", 2) at {_loc}
+			drop 50 of iron nugget named "&eПатроны" at {_loc}
+			drop 2 of lapis lazuli named "&9Щит-зелье" at {_loc}
+			drop 3 of paper named "&aБинт" at {_loc}
+		else if {_r} <= 98:
+			if chance of 50%:
+				drop brGun("sniper", 2) at {_loc}
+			else:
+				drop brGun("ar", 3) at {_loc}
+			drop 60 of iron nugget named "&eПатроны" at {_loc}
+			drop 2 of lapis lazuli named "&9Щит-зелье" at {_loc}
+			drop 3 of paper named "&aБинт" at {_loc}
+		else:
+			drop brGun("sniper", 3) at {_loc}
+			drop brGun("ar", 3) at {_loc}
+			drop 64 of iron nugget named "&eПатроны" at {_loc}
+			drop 3 of lapis lazuli named "&9Щит-зелье" at {_loc}
+			drop 4 of paper named "&aБинт" at {_loc}
+		play sound "block.chest.open" to player

@@ -1,0 +1,95 @@
+# ============================================
+#  BATTLE ROYALE: стройка
+#  Стена / пол / рампа из дубовых досок (патч 1.1)
+#  Skript 2.9+, Minecraft 1.21.1
+# ============================================
+
+# ---------- СТРОЙКА (патч 1.1) ----------
+# ПКМ с дубовыми досками в руке: поставить постройку
+# Shift + ПКМ: сменить режим (стена -> пол -> рампа)
+on right click:
+	if {br::state} is "run":
+		if {br::players::*} contains player:
+			if player's tool is oak planks:
+				if event-block is chest:
+					stop
+				cancel event
+				if {br::cd::%uuid of player%} is set:
+					stop
+				set {br::cd::%uuid of player%} to true
+				if player is sneaking:
+					set {_m} to {br::mode::%uuid of player%}
+					if {_m} is "wall":
+						set {_m} to "floor"
+					else if {_m} is "floor":
+						set {_m} to "ramp"
+					else:
+						set {_m} to "wall"
+					set {br::mode::%uuid of player%} to {_m}
+					send action bar "&6Режим стройки: &f%{_m}%" to player
+				else:
+					brBuild(player)
+				wait 4 ticks
+				delete {br::cd::%uuid of player%}
+
+function brPut(p: player, l: location) :: boolean:
+	if block at {_l} is not air:
+		return false
+	if {_p} doesn't have oak planks:
+		return false
+	remove 1 of oak planks from {_p}'s inventory
+	set block at {_l} to oak planks
+	add {_l} to {br::built::*}
+	return true
+
+function brBuild(p: player):
+	set {_m} to {br::mode::%uuid of {_p}%}
+	if {_m} is not set:
+		set {_m} to "wall"
+	# куда смотрит игрок (4 стороны)
+	set {_yaw} to (yaw of {_p}) mod 360
+	if {_yaw} < 0:
+		add 360 to {_yaw}
+	set {_dx} to 0
+	set {_dz} to 0
+	if {_yaw} >= 315 or {_yaw} < 45:
+		set {_dz} to 1
+	else if {_yaw} < 135:
+		set {_dx} to -1
+	else if {_yaw} < 225:
+		set {_dz} to -1
+	else:
+		set {_dx} to 1
+	set {_sx} to {_dz}
+	set {_sz} to {_dx}
+	set {_bx} to floor(x of {_p})
+	set {_by} to floor(y of {_p})
+	set {_bz} to floor(z of {_p})
+	set {_w} to world of {_p}
+	if {_m} is "wall":
+		# стена 3x3 в двух блоках перед игроком
+		loop integers from 0 to 2:
+			set {_h} to loop-value
+			loop integers from -1 to 1:
+				set {_s} to loop-value
+				set {_l} to location({_bx} + ({_dx} * 2) + ({_sx} * {_s}), {_by} + {_h}, {_bz} + ({_dz} * 2) + ({_sz} * {_s}), {_w})
+				brPut({_p}, {_l})
+	else if {_m} is "floor":
+		# пол 3x3 под ногами и впереди
+		loop integers from 0 to 2:
+			set {_f} to loop-value
+			loop integers from -1 to 1:
+				set {_s} to loop-value
+				set {_l} to location({_bx} + ({_dx} * {_f}) + ({_sx} * {_s}), {_by} - 1, {_bz} + ({_dz} * {_f}) + ({_sz} * {_s}), {_w})
+				brPut({_p}, {_l})
+	else:
+		# рампа: 3 ступени вверх, шириной 3
+		loop integers from 1 to 3:
+			set {_f} to loop-value
+			loop integers from 0 to ({_f} - 1):
+				set {_h} to loop-value
+				loop integers from -1 to 1:
+					set {_s} to loop-value
+					set {_l} to location({_bx} + ({_dx} * {_f}) + ({_sx} * {_s}), {_by} + {_h}, {_bz} + ({_dz} * {_f}) + ({_sz} * {_s}), {_w})
+					brPut({_p}, {_l})
+	play sound "block.wood.place" at {_p}
