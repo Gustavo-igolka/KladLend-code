@@ -68,6 +68,8 @@ function getSurvivorClassDisplayName(charid: text) :: text:
         return "Поддержка"
     else if {_charid} is "sanya":
         return "Поддержка"
+    else if {_charid} is "vladimir":
+        return "Выживальщик"
     else:
         return "Неизвестный класс"
 
@@ -407,6 +409,8 @@ command /startround <text>:
                     give_dartikil_kit({_p})
                 else if {char.%{_p}%} is "detective":
                     give_detective_kit({_p})
+                else if {char.%{_p}%} is "vladimir":
+                    give_vladimir_kit({_p})
                 else if {char.%{_p}%} is "project":
                     give_project_kit({_p})
                 else if {char.%{_p}%} is "blind":
@@ -570,6 +574,8 @@ command /autoround:
 on death of a player:
     if {round.active} is true:
         set {_p} to victim
+        if {char.%{_p}%} is "vladimir":
+            vladimirCleanup({_p})
         if {char.%{_p}%} is "sanya":
             destroySanyaStructures({_p})
         if isManiac({char.%{_p}%}) is false:
@@ -839,6 +845,7 @@ function stopRound(message: text):
 
     loop all players:
         set {_p} to loop-player
+        vladimirCleanup({_p})
         clear the active and hidden potion effects of {_p}
         set walk speed of {_p} to 0.2
         delete {project.freezeToken.%{_p}%}
@@ -891,6 +898,7 @@ function stopRound(message: text):
 # вышедший ДО телепорта в счёт живых не входит и ничего не отнимает.
 # =========================================================
 function cleanupLeftPlayer(p: player):
+    vladimirCleanup({_p})
     stopChaseMusic({_p})
     clear the active and hidden potion effects of {_p}
     set walk speed of {_p} to 0.2
