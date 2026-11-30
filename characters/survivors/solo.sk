@@ -544,12 +544,11 @@ on right click holding gunpowder:
                 stop
             set walk speed of player to 0.2
             delete {vladimir.spraying.%player%}
-            if {round.active} is not true:
-                stop
-            if {round.live} is not true:
-                stop
-            if {alive.%player%} is not true:
-                stop
+            if {round.active} is true:
+                if {round.live} is not true:
+                    stop
+                if {alive.%player%} is not true:
+                    stop
             set {_hit} to false
             set {_vladimir} to player
             loop all players within 7 blocks of player:
