@@ -45,6 +45,8 @@ function getCharDisplayName(charid: text) :: text:
         return "Самураи"
     else if {_charid} is "max":
         return "Макс"
+    else if {_charid} is "vladimir":
+        return "Владимир"
     else:
         return {_charid}
 
@@ -80,6 +82,10 @@ function getCharacterPrice(charid: text) :: number:
 
 # Владение хранится отдельно от предпочтения персонажа и сохраняется между перезапусками.
 function isCharacterOwned(p: player, charid: text) :: boolean:
+    if {_charid} is "vladimir":
+        if {character.owned.%{_p}%.vladimir} is true:
+            return true
+        return false
     set {_price} to getCharacterPrice({_charid})
     if {_price} <= 0:
         return true
@@ -89,6 +95,10 @@ function isCharacterOwned(p: player, charid: text) :: boolean:
 
 function getCharacterMenuLabel(p: player, charid: text) :: text:
     set {_name} to getCharDisplayName({_charid})
+    if {_charid} is "vladimir":
+        if isCharacterOwned({_p}, {_charid}) is true:
+            return "&a%{_name}% &7[Разблокирован]"
+        return "&b%{_name}% &7[Зимний пропуск]"
     set {_price} to getCharacterPrice({_charid})
     if {_price} <= 0:
         return "&a%{_name}% &7[Бесплатно]"
@@ -98,6 +108,10 @@ function getCharacterMenuLabel(p: player, charid: text) :: text:
 
 # Покупка и выбор выполняются одним нажатием в меню.
 function chooseCharacter(p: player, role: text, charid: text):
+    if {_charid} is "vladimir":
+        if isCharacterOwned({_p}, {_charid}) is false:
+            send "&cВладимир пока заблокирован. Получи его через зимний пропуск." to {_p}
+            stop
     set {_price} to getCharacterPrice({_charid})
     if isCharacterOwned({_p}, {_charid}) is false:
         set {_balance} to getMoney({_p})
@@ -162,6 +176,8 @@ function openSurvivorChoiceMenu(p: player):
     set slot 9 of {_inv} to crossbow named "%{_label}%"
     set {_label} to getCharacterMenuLabel({_p}, "detective")
     set slot 10 of {_inv} to spyglass named "%{_label}%"
+    set {_label} to getCharacterMenuLabel({_p}, "vladimir")
+    set slot 11 of {_inv} to honey bottle named "%{_label}%"
     set {choose.inv.%{_p}%} to {_inv}
     set {choose.role.%{_p}%} to "survivor"
     open {_inv} to {_p}
@@ -217,6 +233,8 @@ on inventory click:
                     chooseCharacter(player, "survivor", "dartikil")
                 else if clicked slot is 10:
                     chooseCharacter(player, "survivor", "detective")
+                else if clicked slot is 11:
+                    chooseCharacter(player, "survivor", "vladimir")
                 stop
 
 on inventory close:
@@ -431,6 +449,8 @@ function giveSurvivorKit(p: player, charid: text):
         give_dartikil_kit({_p})
     else if {_charid} is "detective":
         give_detective_kit({_p})
+    else if {_charid} is "vladimir":
+        give_vladimir_kit({_p})
     else:
         give_andrey_kit({_p})
 
@@ -445,3 +465,13 @@ function give_detective_kit(p: player):
     set max health of {_p} to 8
     wait 1 tick
     set health of {_p} to 8
+
+
+# Выдача Владимира используется зимним пропуском (уровень 20).
+# В настройке награды команда должна быть: vladimirunlock {player}
+command /vladimirunlock <player>:
+    permission: op
+    trigger:
+        set {character.owned.%arg-1%.vladimir} to true
+        send "&aВладимир разблокирован!" to arg-1
+        send "&aВладимир выдан игроку %arg-1%." to sender
