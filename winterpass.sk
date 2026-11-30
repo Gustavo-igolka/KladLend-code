@@ -21,9 +21,12 @@ function getWinterPassLevel(p: player) :: number:
     set {_level} to 0
     loop 20 times:
         set {_next} to loop-number
-        if {winterpass.levelxp.%{_next}%} is set:
-            if {winterpass.xp.%{_p}%} >= {winterpass.levelxp.%{_next}%}:
-                set {_level} to {_next}
+        if {winterpass.levelxp.%{_next}%} is not set:
+            stop loop
+        if {winterpass.xp.%{_p}%} >= {winterpass.levelxp.%{_next}%}:
+            set {_level} to {_next}
+        else:
+            stop loop
     return {_level}
 
 function getWinterPassXP(p: player) :: number:
@@ -222,7 +225,7 @@ command /winterpassquest <text> <text> <number> <number> <number>:
         set {winterpass.quest.%arg-1%.name} to arg-1
         if {winterpass.quest.pool::*} does not contain arg-1:
             add arg-1 to {winterpass.quest.pool::*}
-        send "&aШаблон квеста %{_id}% сохранён. Тип: %arg-2%, цель: %arg-3%, награды: %arg-4% XP и %arg-5% валюты." to player
+        send "&aШаблон квеста %arg-1% сохранён. Тип: %arg-2%, цель: %arg-3%, награды: %arg-4% XP и %arg-5% валюты." to player
 
 command /winterpassreward <number> <number> <text>:
     permission: op
