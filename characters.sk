@@ -78,6 +78,10 @@ function getCharacterPrice(charid: text) :: number:
         return 777
     else if {_charid} is "detective":
         return 650
+    else if {_charid} is "vladimir":
+        if {vladimir.shopPrice} is set:
+            return {vladimir.shopPrice}
+        return 0
     return 0
 
 # Владение хранится отдельно от предпочтения персонажа и сохраняется между перезапусками.
@@ -98,7 +102,11 @@ function getCharacterMenuLabel(p: player, charid: text) :: text:
     if {_charid} is "vladimir":
         if isCharacterOwned({_p}, {_charid}) is true:
             return "&a%{_name}% &7[Разблокирован]"
-        return "&b%{_name}% &7[Зимний пропуск]"
+        if {event.winter.active} is true:
+            return "&b%{_name}% &7[Зимний пропуск]"
+        if {vladimir.shopPrice} is set:
+            return "&c%{_name}% &7[%{vladimir.shopPrice}% монет]"
+        return "&8%{_name}% &7[Цена не задана]"
     set {_price} to getCharacterPrice({_charid})
     if {_price} <= 0:
         return "&a%{_name}% &7[Бесплатно]"
@@ -110,8 +118,12 @@ function getCharacterMenuLabel(p: player, charid: text) :: text:
 function chooseCharacter(p: player, role: text, charid: text):
     if {_charid} is "vladimir":
         if isCharacterOwned({_p}, {_charid}) is false:
-            send "&cВладимир пока заблокирован. Получи его через зимний пропуск." to {_p}
-            stop
+            if {event.winter.active} is true:
+                send "&cВо время зимнего ивента Владимира можно получить через зимний пропуск." to {_p}
+                stop
+            if {vladimir.shopPrice} is not set:
+                send "&cЦена Владимира ещё не настроена администрацией." to {_p}
+                stop
     set {_price} to getCharacterPrice({_charid})
     if isCharacterOwned({_p}, {_charid}) is false:
         set {_balance} to getMoney({_p})
@@ -475,3 +487,13 @@ command /vladimirunlock <player>:
         set {character.owned.%arg-1%.vladimir} to true
         send "&aВладимир разблокирован!" to arg-1
         send "&aВладимир выдан игроку %arg-1%." to sender
+
+# Цена обычной покупки Владимира после завершения зимнего ивента.
+command /setvladimirprice <number>:
+    permission: op
+    trigger:
+        if arg-1 < 1:
+            send "&cЦена должна быть не меньше 1 монеты." to sender
+            stop
+        set {vladimir.shopPrice} to arg-1
+        send "&aЦена Владимира установлена: %arg-1% монет." to sender
