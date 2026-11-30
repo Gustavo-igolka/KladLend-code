@@ -480,12 +480,11 @@ on right click holding honey bottle:
         cancel event
         if {max.captured.%player%} is true:
             stop
-        if {round.active} is not true:
-            stop
-        if {round.live} is not true:
-            stop
-        if {alive.%player%} is not true:
-            stop
+        if {round.active} is true:
+            if {round.live} is not true:
+                stop
+            if {alive.%player%} is not true:
+                stop
         if {vladimir.ghost.%player%} is true:
             send "&cВ Спектаторе доступна только способность «Призрак»." to player
             stop
@@ -510,12 +509,11 @@ on right click holding gunpowder:
         cancel event
         if {max.captured.%player%} is true:
             stop
-        if {round.active} is not true:
-            stop
-        if {round.live} is not true:
-            stop
-        if {alive.%player%} is not true:
-            stop
+        if {round.active} is true:
+            if {round.live} is not true:
+                stop
+            if {alive.%player%} is not true:
+                stop
         if {vladimir.ghost.%player%} is true:
             send "&cВ Спектаторе доступна только способность «Призрак»." to player
             stop
@@ -583,12 +581,11 @@ on right click holding feather:
             stop
         if {max.captured.%player%} is true:
             stop
-        if {round.active} is not true:
-            stop
-        if {round.live} is not true:
-            stop
-        if {alive.%player%} is not true:
-            stop
+        if {round.active} is true:
+            if {round.live} is not true:
+                stop
+            if {alive.%player%} is not true:
+                stop
         if {vladimir.spraying.%player%} is true:
             send "&cСначала закончи распыление аэрозоля." to player
             stop
