@@ -1,6 +1,6 @@
 # =========================================================
-# ВЫЖИВШИЕ — КЛАСС «ОДИНОЧКИ»
-# Андрей, Рататуй и Кирилл.
+# ВЫЖИВШИЕ — ОДИНОЧКИ И ВЫЖИВАЛЬЩИК.
+# Андрей, Рататуй, Кирилл и Владимир.
 # =========================================================
 
 options:
@@ -412,3 +412,222 @@ on heal:
                     cancel event
 
 # ---------------------------------------------------------
+
+# =========================================================
+# ВЛАДИМИР — выживший (класс «Выживальщик»)
+# Чай / Аэрозоль / Призрак.
+# =========================================================
+
+# Выдать стартовый набор и сбросить временное состояние персонажа.
+function give_vladimir_kit(p: player):
+    clear inventory of {_p}
+    vladimirCleanup({_p})
+    give honey bottle named "&6Чай" to {_p}
+    give gunpowder named "&bАэрозоль" to {_p}
+    give feather named "&bПризрак" to {_p}
+    set max health of {_p} to 7.5
+    wait 1 tick
+    set health of {_p} to 7.5
+
+# Удаление манекена и временных состояний без телепортации.
+# Используется при смерти, выходе игрока и завершении раунда.
+function vladimirCleanup(p: player):
+    set {_stand} to {vladimir.manikin.%{_p}%}
+    if {_stand} is set:
+        delete {vladimir.manikinOwner.%{_stand}%}
+        delete {vladimir.manikinHp.%{_stand}%}
+        delete {vladimir.manikinMaxHp.%{_stand}%}
+        if {_stand} is alive:
+            kill {_stand}
+    delete {vladimir.manikin.%{_p}%}
+    delete {vladimir.manikinLocation.%{_p}%}
+    delete {vladimir.ghost.%{_p}%}
+    delete {vladimir.spraying.%{_p}%}
+    if {_p} is online:
+        set walk speed of {_p} to 0.2
+
+# Возвращение из Спектатора. Причины: manual, timeout или damage.
+function vladimirReturn(p: player, reason: text):
+    if {vladimir.ghost.%{_p}%} is not true:
+        stop
+    set {_stand} to {vladimir.manikin.%{_p}%}
+    set {_loc} to {vladimir.manikinLocation.%{_p}%}
+    if {_stand} is set:
+        if {_stand} is alive:
+            set {_loc} to location of {_stand}
+            kill {_stand}
+        delete {vladimir.manikinOwner.%{_stand}%}
+        delete {vladimir.manikinHp.%{_stand}%}
+        delete {vladimir.manikinMaxHp.%{_stand}%}
+    set gamemode of {_p} to adventure
+    if {_loc} is set:
+        teleport {_p} to {_loc}
+    delete {vladimir.manikin.%{_p}%}
+    delete {vladimir.manikinLocation.%{_p}%}
+    delete {vladimir.ghost.%{_p}%}
+    if {_reason} is "manual":
+        send "&bТы вернулся в своё тело." to {_p}
+    else if {_reason} is "timeout":
+        send "&eВремя Спектатора истекло. Ты вернулся в тело." to {_p}
+    else if {_reason} is "damage":
+        send "&cМанекен получил урон! Ты немедленно вернулся в тело." to {_p}
+
+# ---------------------------------------------------------
+# Способность 1 — Чай
+# ---------------------------------------------------------
+on right click holding honey bottle:
+    if {char.%player%} is "vladimir":
+        cancel event
+        if {max.captured.%player%} is true:
+            stop
+        if {round.active} is not true or {round.live} is not true:
+            stop
+        if {alive.%player%} is not true:
+            stop
+        if {vladimir.ghost.%player%} is true:
+            send "&cВ Спектаторе доступна только способность «Призрак»." to player
+            stop
+        if {stunned.%player%} is true or {staggered.%player%} is true:
+            send "&cСейчас ты не можешь использовать способности!" to player
+            stop
+        if health of player >= max health of player:
+            send "&eУ тебя уже полное здоровье." to player
+            stop
+        if tryCooldown(player, "vladimir_tea", 30) is true:
+            heal player by 0.5
+            send "&6Ты выпил чай и восстановил половину сердца." to player
+
+# ---------------------------------------------------------
+# Способность 2 — Аэрозоль
+# ---------------------------------------------------------
+on right click holding gunpowder:
+    if {char.%player%} is "vladimir":
+        cancel event
+        if {max.captured.%player%} is true:
+            stop
+        if {round.active} is not true or {round.live} is not true:
+            stop
+        if {alive.%player%} is not true:
+            stop
+        if {vladimir.ghost.%player%} is true:
+            send "&cВ Спектаторе доступна только способность «Призрак»." to player
+            stop
+        if {stunned.%player%} is true or {staggered.%player%} is true:
+            send "&cСейчас ты не можешь использовать способности!" to player
+            stop
+        if {vladimir.spraying.%player%} is true:
+            stop
+        if tryCooldown(player, "vladimir_aerosol", 35) is true:
+            set {vladimir.spraying.%player%} to true
+            set walk speed of player to 0
+            send "&bТы готовишь аэрозоль... Не двигайся! (1,5 сек)" to player
+            wait 1.5 seconds
+            if {vladimir.spraying.%player%} is not true:
+                stop
+            if {stunned.%player%} is true or {staggered.%player%} is true:
+                set walk speed of player to 0.2
+                delete {vladimir.spraying.%player%}
+                send "&cПодготовка аэрозоля прервана!" to player
+                stop
+            set walk speed of player to 0.2
+            delete {vladimir.spraying.%player%}
+            if {round.active} is not true or {round.live} is not true:
+                stop
+            if {alive.%player%} is not true:
+                stop
+            set {_hit} to false
+            set {_vladimir} to player
+            loop all players within 7 blocks of player:
+                if isManiac({char.%loop-player%}) is true:
+                    set {_target} to target entity of loop-player with ray size 2
+                    if {_target} is {_vladimir}:
+                        apply blindness 1 to loop-player for 5 seconds
+                        apply nausea 1 to loop-player for 5 seconds
+                        apply slowness 1 to loop-player for 5 seconds
+                        set {_hit} to true
+            if {_hit} is true:
+                send "&aАэрозоль попал в убийцу!" to player
+            else:
+                send "&7Аэрозоль не задел убийцу. Он должен смотреть на тебя лицом." to player
+
+# Во время подготовки аэрозоля Владимир не может смещаться с места.
+on player move:
+    if {vladimir.spraying.%player%} is true:
+        cancel event
+
+# ---------------------------------------------------------
+# Способность 3 — Призрак
+# ---------------------------------------------------------
+on right click holding feather:
+    if {char.%player%} is "vladimir":
+        cancel event
+        if {vladimir.ghost.%player%} is true:
+            vladimirReturn(player, "manual")
+            stop
+        if {max.captured.%player%} is true:
+            stop
+        if {round.active} is not true or {round.live} is not true:
+            stop
+        if {alive.%player%} is not true:
+            stop
+        if {vladimir.spraying.%player%} is true:
+            send "&cСначала закончи распыление аэрозоля." to player
+            stop
+        if {stunned.%player%} is true or {staggered.%player%} is true:
+            send "&cСейчас ты не можешь использовать способности!" to player
+            stop
+        if tryCooldown(player, "vladimir_ghost", 40) is true:
+            set {_loc} to location of player
+            set {vladimir.manikinLocation.%player%} to {_loc}
+            spawn an armor stand at {_loc}
+            set {_stand} to last spawned entity
+            set helmet of {_stand} to helmet of player
+            set chestplate of {_stand} to chestplate of player
+            set leggings of {_stand} to leggings of player
+            set boots of {_stand} to boots of player
+            set {vladimir.manikin.%player%} to {_stand}
+            set {vladimir.manikinOwner.%{_stand}%} to player
+            # Здоровье манекена зеркально текущему здоровью Владимира.
+            # Любой зарегистрированный урон немедленно возвращает игрока в тело.
+            set {vladimir.manikinHp.%{_stand}%} to health of player
+            set {vladimir.manikinMaxHp.%{_stand}%} to max health of player
+            set {vladimir.ghost.%player%} to true
+            set gamemode of player to spectator
+            send "&bТы покинул тело. У тебя есть 10 секунд." to player
+            wait 10 seconds
+            if {vladimir.ghost.%player%} is true:
+                if player is online:
+                    vladimirReturn(player, "timeout")
+                else:
+                    vladimirCleanup(player)
+
+# Любой урон по манекену немедленно возвращает Владимира в тело.
+on damage:
+    if victim is an armor stand:
+        if {vladimir.manikinOwner.%victim%} is set:
+            cancel event
+            set {_owner} to {vladimir.manikinOwner.%victim%}
+            if {_owner} is online:
+                if {vladimir.ghost.%{_owner}%} is true:
+                    vladimirReturn({_owner}, "damage")
+                else:
+                    vladimirCleanup({_owner})
+            else:
+                delete {vladimir.manikinOwner.%victim%}
+                delete {vladimir.manikinHp.%victim%}
+                delete {vladimir.manikinMaxHp.%victim%}
+                kill victim
+
+# Не позволяем снимать броню с манекена взаимодействием.
+on right click on armor stand:
+    if {vladimir.manikinOwner.%clicked entity%} is set:
+        cancel event
+
+on death of a player:
+    if {char.%victim%} is "vladimir":
+        vladimirCleanup(victim)
+
+on quit:
+    if {char.%player%} is "vladimir":
+        vladimirCleanup(player)
+
