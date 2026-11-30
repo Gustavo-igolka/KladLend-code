@@ -21,6 +21,7 @@ function vladimirCleanup(p: player):
     if {_stand} is set:
         delete {vladimir.manikinOwner.%{_stand}%}
         delete {vladimir.manikinHp.%{_stand}%}
+        delete {vladimir.manikinMaxHp.%{_stand}%}
         if {_stand} is alive:
             kill {_stand}
     delete {vladimir.manikin.%{_p}%}
@@ -153,6 +154,7 @@ on right click holding feather:
             # Здоровье манекена зеркально текущему здоровью Владимира.
             # Любой зарегистрированный урон немедленно возвращает игрока в тело.
             set {vladimir.manikinHp.%{_stand}%} to health of player
+            set {vladimir.manikinMaxHp.%{_stand}%} to max health of player
             set {vladimir.ghost.%player%} to true
             set gamemode of player to spectator
             send "&bТы покинул тело. У тебя есть 10 секунд." to player
