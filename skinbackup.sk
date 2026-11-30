@@ -1,0 +1,93 @@
+# =========================================================
+# skinbackup.sk — реестр и восстановление custom skins SkinsRestorer.
+#
+# Источник данных — блок on load ниже. Для добавления скина внеси
+# addSkinBackupEntry("id", "PNG_URL", "classic|slim").
+#
+# Важно:
+# - URL должен вести непосредственно на PNG скина, доступный серверу.
+# - Повторное создание существующего ID обновляет скин в SkinsRestorer.
+# - Файл хранит ссылки и параметры, а не сами PNG/текстуры.
+# - Для сети с прокси команду восстановления нужно выполнять на прокси,
+#   который владеет хранилищем SkinsRestorer.
+# =========================================================
+
+function addSkinBackupEntry(skinId: text, skinUrl: text, skinModel: text):
+    if {skinbackup.url.%{_skinId}%} is not set:
+        add {_skinId} to {skinbackup.ids::*}
+    set {skinbackup.url.%{_skinId}%} to {_skinUrl}
+    set {skinbackup.model.%{_skinId}%} to {_skinModel}
+
+on load:
+    clear {skinbackup.ids::*}
+    delete {skinbackup.url::*}
+    delete {skinbackup.model::*}
+
+    # Реестр пока пуст: добавим существующие скины после получения их ID
+    # и исходных PNG-ссылок.
+    #
+    # Пример:
+    # addSkinBackupEntry("ratatuy", "https://example.com/ratatuy.png", "classic")
+    # addSkinBackupEntry("ratatuy_1m", "https://example.com/ratatuy_1m.png", "slim")
+
+    delete {skinbackup.running}
+
+# /skinbackup list
+# /skinbackup restore <id>
+# /skinbackup restore all
+command /skinbackup <text> [<text>]:
+    permission: op
+    trigger:
+        if arg-1 is "list":
+            if size of {skinbackup.ids::*} is 0:
+                send "&eРеестр скинов пуст." to player
+                send "&7Добавь записи в блок on load файла skinbackup.sk." to player
+                stop
+            send "&6&lРеестр резервных скинов:" to player
+            loop {skinbackup.ids::*}:
+                send "&7- &f%loop-value% &8(&7%{skinbackup.model.%loop-value%}%&8)" to player
+            send "&7Всего записей: &f%size of {skinbackup.ids::*}%" to player
+            stop
+
+        if arg-1 is not "restore":
+            send "&cИспользование: /skinbackup list или /skinbackup restore <id|all>" to player
+            stop
+
+        if arg-2 is not set:
+            send "&cУкажи ID скина или all." to player
+            stop
+
+        if {skinbackup.running} is true:
+            send "&cВосстановление уже выполняется. Дождись его завершения." to player
+            stop
+
+        if arg-2 is "all":
+            if size of {skinbackup.ids::*} is 0:
+                send "&cРеестр пуст — восстанавливать нечего." to player
+                stop
+
+            set {skinbackup.running} to true
+            set {_total} to size of {skinbackup.ids::*}
+            send "&eЗапускаю регистрацию %{_total}% скинов из реестра..." to player
+
+            loop {skinbackup.ids::*}:
+                set {_id} to loop-value
+                set {_url} to {skinbackup.url.%{_id}%}
+                set {_model} to {skinbackup.model.%{_id}%}
+                execute console command "sr createcustom %{_id}% ""%{_url}%"" %{_model}%"
+                send "&7Отправлена команда для: &f%{_id}%" to player
+                wait 1 second
+
+            delete {skinbackup.running}
+            send "&aВсе команды регистрации отправлены. Проверь консоль на ошибки SkinsRestorer." to player
+            stop
+
+        set {_id} to arg-2
+        if {skinbackup.url.%{_id}%} is not set:
+            send "&cСкин с ID '%{_id}%' отсутствует в реестре. Используй /skinbackup list." to player
+            stop
+
+        set {_url} to {skinbackup.url.%{_id}%}
+        set {_model} to {skinbackup.model.%{_id}%}
+        execute console command "sr createcustom %{_id}% ""%{_url}%"" %{_model}%"
+        send "&aКоманда регистрации скина &f%{_id}% &aотправлена в SkinsRestorer." to player
