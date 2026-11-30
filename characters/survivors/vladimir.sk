@@ -39,9 +39,9 @@ function vladimirReturn(p: player, reason: text):
     if {_stand} is set:
         if {_stand} is alive:
             set {_loc} to location of {_stand}
-            delete {vladimir.manikinOwner.%{_stand}%}
-            delete {vladimir.manikinHp.%{_stand}%}
             kill {_stand}
+        delete {vladimir.manikinOwner.%{_stand}%}
+        delete {vladimir.manikinHp.%{_stand}%}
     set gamemode of {_p} to adventure
     if {_loc} is set:
         teleport {_p} to {_loc}
