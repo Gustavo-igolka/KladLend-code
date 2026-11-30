@@ -128,6 +128,7 @@ command /levels:
         set slot 17 of {_inv} to bow named "&bТомас &7(Ур. %getCharLevel(player, "thomas")%)"
         set slot 18 of {_inv} to iron nugget named "&2Саня &7(Ур. %getCharLevel(player, "sanya")%)"
         set slot 19 of {_inv} to spyglass named "&bДетектив &7(Ур. %getCharLevel(player, "detective")%)"
+        set slot 20 of {_inv} to honey bottle named "&bВладимир &7(Ур. %getCharLevel(player, "vladimir")%)"
         set {levelsmenu.inv.%player%} to {_inv}
         open {_inv} to player
 
