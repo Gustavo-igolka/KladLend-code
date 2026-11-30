@@ -22,6 +22,7 @@ function vladimirCleanup(p: player):
         delete {vladimir.manikinOwner.%{_stand}%}
         delete {vladimir.manikinHp.%{_stand}%}
         delete {vladimir.manikinMaxHp.%{_stand}%}
+        delete {vladimir.manikinMaxHp.%{_stand}%}
         if {_stand} is alive:
             kill {_stand}
     delete {vladimir.manikin.%{_p}%}
@@ -43,6 +44,7 @@ function vladimirReturn(p: player, reason: text):
             kill {_stand}
         delete {vladimir.manikinOwner.%{_stand}%}
         delete {vladimir.manikinHp.%{_stand}%}
+        delete {vladimir.manikinMaxHp.%{_stand}%}
     set gamemode of {_p} to adventure
     if {_loc} is set:
         teleport {_p} to {_loc}
@@ -179,6 +181,7 @@ on damage:
             else:
                 delete {vladimir.manikinOwner.%victim%}
                 delete {vladimir.manikinHp.%victim%}
+                delete {vladimir.manikinMaxHp.%victim%}
                 kill victim
 
 # Не позволяем снимать броню с манекена взаимодействием.
