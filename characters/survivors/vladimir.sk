@@ -114,7 +114,7 @@ on right click holding gunpowder:
                     if {_target} is {_vladimir}:
                         apply blindness 1 to loop-player for 5 seconds
                         apply nausea 1 to loop-player for 5 seconds
-                        apply slowness 2 to loop-player for 5 seconds
+                        apply slowness 1 to loop-player for 5 seconds
                         set {_hit} to true
             if {_hit} is true:
                 send "&aАэрозоль попал в убийцу!" to player
