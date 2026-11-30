@@ -141,12 +141,15 @@ function openWinterPassPage(p: player, page: number):
         set {_cost} to {winterpass.reward.%{_level}%.cost}
         if {_cost} is not set:
             set {_cost} to "не задана"
+        set {_rewardName} to {winterpass.reward.%{_level}%.name}
+        if {_rewardName} is not set:
+            set {_rewardName} to "Награда уровня %{_level}%"
         if {winterpass.claimed.%{_p}%.%{_level}%} is true:
             set slot {_slot} of {_inv} to ender chest named "&a&lУровень %{_level}% — получено" with lore "&7Награда уже забрана."
         else if getWinterPassLevel({_p}) >= {_level}:
-            set slot {_slot} of {_inv} to chest named "&e&lУровень %{_level}% — доступно" with lore "&7Награда: &f%{winterpass.reward.%{_level}%.name}%" and "&7Стоимость: &6%{_cost}% валюты" and "" and "&aНажми, чтобы получить награду."
+            set slot {_slot} of {_inv} to chest named "&e&lУровень %{_level}% — доступно" with lore "&7Награда: &f%{_rewardName}%" and "&7Стоимость: &6%{_cost}% валюты" and "" and "&aНажми, чтобы получить награду."
         else:
-            set slot {_slot} of {_inv} to minecart with chest named "&8Уровень %{_level}% — закрыто" with lore "&7Открой уровень, накопив опыт." and "&7Текущий уровень: &f%getWinterPassLevel({_p})%"
+            set slot {_slot} of {_inv} to barrel named "&8Уровень %{_level}% — закрыто" with lore "&7Открой уровень, накопив опыт." and "&7Текущий уровень: &f%getWinterPassLevel({_p})%"
         set {winterpass.gui.level.%{_p}%.%{_slot}%} to {_level}
 
     if {_page} > 1:
