@@ -172,7 +172,10 @@ function openWinterPassPage(p: player, page: number):
     open {_inv} to {_p}
 
 function claimWinterPassReward(p: player, level: number):
-    if {_level} < 1 or {_level} > 20:
+    if {_level} < 1:
+        send "&cУровень должен быть от 1 до 20." to {_p}
+        stop
+    if {_level} > 20:
         send "&cУровень должен быть от 1 до 20." to {_p}
         stop
     if getWinterPassLevel({_p}) < {_level}:
