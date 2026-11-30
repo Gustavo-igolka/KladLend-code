@@ -40,54 +40,54 @@ command /skinbackup <text> [<text>]:
     trigger:
         if arg-1 is "list":
             if size of {skinbackup.ids::*} is 0:
-                send "&eРеестр скинов пуст." to player
-                send "&7Добавь записи в блок on load файла skinbackup.sk." to player
+                send "&eРеестр скинов пуст." to sender
+                send "&7Добавь записи в блок on load файла skinbackup.sk." to sender
                 stop
-            send "&6&lРеестр резервных скинов:" to player
+            send "&6&lРеестр резервных скинов:" to sender
             loop {skinbackup.ids::*}:
-                send "&7- &f%loop-value% &8(&7%{skinbackup.model.%loop-value%}%&8)" to player
-            send "&7Всего записей: &f%size of {skinbackup.ids::*}%" to player
+                send "&7- &f%loop-value% &8(&7%{skinbackup.model.%loop-value%}%&8)" to sender
+            send "&7Всего записей: &f%size of {skinbackup.ids::*}%" to sender
             stop
 
         if arg-1 is not "restore":
-            send "&cИспользование: /skinbackup list или /skinbackup restore <id|all>" to player
+            send "&cИспользование: /skinbackup list или /skinbackup restore <id|all>" to sender
             stop
 
         if arg-2 is not set:
-            send "&cУкажи ID скина или all." to player
+            send "&cУкажи ID скина или all." to sender
             stop
 
         if {skinbackup.running} is true:
-            send "&cВосстановление уже выполняется. Дождись его завершения." to player
+            send "&cВосстановление уже выполняется. Дождись его завершения." to sender
             stop
 
         if arg-2 is "all":
             if size of {skinbackup.ids::*} is 0:
-                send "&cРеестр пуст — восстанавливать нечего." to player
+                send "&cРеестр пуст — восстанавливать нечего." to sender
                 stop
 
             set {skinbackup.running} to true
             set {_total} to size of {skinbackup.ids::*}
-            send "&eЗапускаю регистрацию %{_total}% скинов из реестра..." to player
+            send "&eЗапускаю регистрацию %{_total}% скинов из реестра..." to sender
 
             loop {skinbackup.ids::*}:
                 set {_id} to loop-value
                 set {_url} to {skinbackup.url.%{_id}%}
                 set {_model} to {skinbackup.model.%{_id}%}
                 execute console command "sr createcustom %{_id}% ""%{_url}%"" %{_model}%"
-                send "&7Отправлена команда для: &f%{_id}%" to player
+                send "&7Отправлена команда для: &f%{_id}%" to sender
                 wait 1 second
 
             delete {skinbackup.running}
-            send "&aВсе команды регистрации отправлены. Проверь консоль на ошибки SkinsRestorer." to player
+            send "&aВсе команды регистрации отправлены. Проверь консоль на ошибки SkinsRestorer." to sender
             stop
 
         set {_id} to arg-2
         if {skinbackup.url.%{_id}%} is not set:
-            send "&cСкин с ID '%{_id}%' отсутствует в реестре. Используй /skinbackup list." to player
+            send "&cСкин с ID '%{_id}%' отсутствует в реестре. Используй /skinbackup list." to sender
             stop
 
         set {_url} to {skinbackup.url.%{_id}%}
         set {_model} to {skinbackup.model.%{_id}%}
         execute console command "sr createcustom %{_id}% ""%{_url}%"" %{_model}%"
-        send "&aКоманда регистрации скина &f%{_id}% &aотправлена в SkinsRestorer." to player
+        send "&aКоманда регистрации скина &f%{_id}% &aотправлена в SkinsRestorer." to sender
