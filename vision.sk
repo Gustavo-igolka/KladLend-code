@@ -229,6 +229,9 @@ function cdBar(p: player) :: text:
     else if {_c} is "max":
         set {_k::*} to "max_volyna", "max_excalibur" and "max_flame"
         set {_l::*} to "Волына", "Экскалибур" and "Пламя"
+    else if {_c} is "vladimir":
+        set {_k::*} to "vladimir_tea", "vladimir_aerosol" and "vladimir_ghost"
+        set {_l::*} to "Чай", "Аэрозоль" and "Призрак"
     set {_out} to ""
     loop {_k::*}:
         set {_part} to cdLine({_p}, loop-value, {_l::%loop-index%})
