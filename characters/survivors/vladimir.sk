@@ -27,7 +27,8 @@ function vladimirCleanup(p: player):
     delete {vladimir.manikinLocation.%{_p}%}
     delete {vladimir.ghost.%{_p}%}
     delete {vladimir.spraying.%{_p}%}
-    set walk speed of {_p} to 0.2
+    if {_p} is online:
+        set walk speed of {_p} to 0.2
 
 # Возвращение из Спектатора. Причины: manual, timeout или damage.
 function vladimirReturn(p: player, reason: text):
@@ -103,10 +104,11 @@ on right click holding gunpowder:
             if {alive.%player%} is not true:
                 stop
             set {_hit} to false
+            set {_vladimir} to player
             loop all players within 7 blocks of player:
                 if isManiac({char.%loop-player%}) is true:
                     set {_target} to target entity of loop-player with ray size 2
-                    if {_target} is player:
+                    if {_target} is {_vladimir}:
                         apply blindness 1 to loop-player for 5 seconds
                         apply nausea 1 to loop-player for 5 seconds
                         apply slowness 2 to loop-player for 5 seconds
