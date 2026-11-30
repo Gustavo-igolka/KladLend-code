@@ -22,7 +22,6 @@ function vladimirCleanup(p: player):
         delete {vladimir.manikinOwner.%{_stand}%}
         delete {vladimir.manikinHp.%{_stand}%}
         delete {vladimir.manikinMaxHp.%{_stand}%}
-        delete {vladimir.manikinMaxHp.%{_stand}%}
         if {_stand} is alive:
             kill {_stand}
     delete {vladimir.manikin.%{_p}%}
@@ -109,6 +108,11 @@ on right click holding gunpowder:
             send "&bТы готовишь аэрозоль... Не двигайся! (1,5 сек)" to player
             wait 1.5 seconds
             if {vladimir.spraying.%player%} is not true:
+                stop
+            if {stunned.%player%} is true or {staggered.%player%} is true:
+                set walk speed of player to 0.2
+                delete {vladimir.spraying.%player%}
+                send "&cПодготовка аэрозоля прервана!" to player
                 stop
             set walk speed of player to 0.2
             delete {vladimir.spraying.%player%}
