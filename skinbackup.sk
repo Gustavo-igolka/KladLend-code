@@ -1,34 +1,84 @@
 # =========================================================
 # skinbackup.sk — реестр и восстановление custom skins SkinsRestorer.
 #
-# Источник данных — блок on load ниже. Для добавления скина внеси
-# addSkinBackupEntry("id", "PNG_URL", "classic|slim").
+# Для добавления скина добавь addSkinBackupEntry(...) в блок on load.
+# ID — короткое имя, которое станет названием скина в SkinsRestorer.
+# Персонаж, отображаемое название и цена хранятся отдельно.
 #
 # Важно:
-# - URL должен вести непосредственно на PNG скина, доступный серверу.
+# - Можно указывать ссылку MineSkin (https://minesk.in/<uuid>) или PNG URL.
 # - Повторное создание существующего ID обновляет скин в SkinsRestorer.
 # - Файл хранит ссылки и параметры, а не сами PNG/текстуры.
 # - Для сети с прокси команду восстановления нужно выполнять на прокси,
 #   который владеет хранилищем SkinsRestorer.
 # =========================================================
 
-function addSkinBackupEntry(skinId: text, skinUrl: text, skinModel: text):
+function addSkinBackupEntry(skinId: text, characterId: text, displayName: text, skinPrice: number, skinUrl: text, skinModel: text):
     if {skinbackup.url.%{_skinId}%} is not set:
         add {_skinId} to {skinbackup.ids::*}
+    set {skinbackup.character.%{_skinId}%} to {_characterId}
+    set {skinbackup.name.%{_skinId}%} to {_displayName}
+    set {skinbackup.price.%{_skinId}%} to {_skinPrice}
     set {skinbackup.url.%{_skinId}%} to {_skinUrl}
     set {skinbackup.model.%{_skinId}%} to {_skinModel}
 
 on load:
     clear {skinbackup.ids::*}
+    delete {skinbackup.character::*}
+    delete {skinbackup.name::*}
+    delete {skinbackup.price::*}
     delete {skinbackup.url::*}
     delete {skinbackup.model::*}
 
-    # Реестр пока пуст: добавим существующие скины после получения их ID
-    # и исходных PNG-ссылок.
-    #
-    # Пример:
-    # addSkinBackupEntry("ratatuy", "https://example.com/ratatuy.png", "classic")
-    # addSkinBackupEntry("ratatuy_1m", "https://example.com/ratatuy_1m.png", "slim")
+    # RATATUY (в системе персонажей ID hacker)
+    addSkinBackupEntry("hacker", "hacker", "Ratatuy", 0, "https://minesk.in/d6fd5265dca7467dbe61efb2d4037fcd", "classic")
+    addSkinBackupEntry("hacker_1m", "hacker", "Ratatuy — 1-й милстоун", 0, "https://minesk.in/c37354fddd0645cc9e5da63bdb79ce2d", "classic")
+    addSkinBackupEntry("hacker_2m", "hacker", "Ratatuy — 2-й милстоун", 0, "https://minesk.in/ab0e5b4aab4d44cfa168ddff9e55ecfe", "classic")
+    addSkinBackupEntry("hacker_3m", "hacker", "Ratatuy — 3-й милстоун", 0, "https://minesk.in/0b9ee427ae1e40adb7104a95ca33975e", "classic")
+    addSkinBackupEntry("hacker_4m", "hacker", "Ratatuy — 4-й милстоун", 0, "https://minesk.in/21e96d61d0874b2c8b6f4d4a7d8ba011", "classic")
+    addSkinBackupEntry("bez_tykvy", "hacker", "Без тыквы", 500, "https://minesk.in/3f89410f371f44fc8d8f84b57729fbae", "classic")
+    addSkinBackupEntry("banil", "hacker", "Banil", 456, "https://minesk.in/dc83c2cd9714433ba4fda2ec24482c1c", "classic")
+    addSkinBackupEntry("rat2015", "hacker", "Rat 2015", 515, "https://minesk.in/6b3cac6f1f784961a315db5639003a6c", "classic")
+    addSkinBackupEntry("anonimus", "hacker", "Ананимус", 500, "https://minesk.in/bcea9284d0f94441a815e5e716f36c16", "classic")
+
+    # ANDREY
+    addSkinBackupEntry("andrey", "andrey", "Андрей", 0, "https://minesk.in/9bbcef4ee2dd40f9973680affc238a32", "classic")
+
+    # ANOMALY
+    addSkinBackupEntry("anomaly", "anomaly", "Аномалия", 0, "https://minesk.in/bb3a084d270b4bfaa55ac20c8aec1c42", "classic")
+    addSkinBackupEntry("anomaly_1m", "anomaly", "Аномалия — 1-й милстоун", 0, "https://minesk.in/3be50cc03d4545c0a3caef3657b4441b", "classic")
+    addSkinBackupEntry("anomaly_2m", "anomaly", "Аномалия — 2-й милстоун", 0, "https://minesk.in/234da6b089804fb3b8fcc97b8663a35e", "classic")
+    addSkinBackupEntry("anomaly_3m", "anomaly", "Аномалия — 3-й милстоун", 0, "https://minesk.in/d7cbbad6ec63415f8fdbc53b3deb8f49", "classic")
+    addSkinBackupEntry("anomaly_4m", "anomaly", "Аномалия — 4-й милстоун", 0, "https://minesk.in/81e50bac9acb4f79985bf3ada90d8e2e", "classic")
+    addSkinBackupEntry("noface", "anomaly", "NoFace", 2025, "https://minesk.in/f445dab33c1a4782b4a086efb225aa1b", "classic")
+    addSkinBackupEntry("herobrin", "anomaly", "Херобрин", 2012, "https://minesk.in/12bac0b7dfdc49c68c42f72305b02456", "classic")
+
+    # NECROMANCER
+    addSkinBackupEntry("necromancer", "necromancer", "Некромансик", 0, "https://minesk.in/91989ad65d4f4dd18cfe5dcd533f7cbd", "classic")
+    addSkinBackupEntry("korol_zombi", "necromancer", "Король зомби", 2000, "https://minesk.in/c4b5e6146961429889941ac9652911e5", "classic")
+
+    # MAYOR
+    addSkinBackupEntry("mayor", "mayor", "Маёр", 0, "https://minesk.in/8b94c3de9a9c465b970b099585592408", "classic")
+    addSkinBackupEntry("homelander", "mayor", "Homelander", 500, "https://minesk.in/a9d60bc0f3fd4391917a8ac63edaaeea", "classic")
+    addSkinBackupEntry("dolg", "mayor", "Долг", 500, "https://minesk.in/e389c0fdf147418aae506eb171350d12", "classic")
+
+    # PROJECT
+    addSkinBackupEntry("project", "project", "Project", 0, "https://minesk.in/b526e6acf253499d960f3466b2024527", "classic")
+
+    # SANYA
+    addSkinBackupEntry("sanya", "sanya", "Саня", 0, "https://minesk.in/077ff97c95e44136a42ccfa42d49c111", "classic")
+    addSkinBackupEntry("ingener", "sanya", "Инженер", 500, "https://minesk.in/a058708322794f7a947942bee20295ba", "classic")
+
+    # BLIND
+    addSkinBackupEntry("slender", "blind", "Слендермен", 2017, "https://minesk.in/e58b3180a5074b6ba0a614bfa1889e03", "classic")
+
+    # DENDEN
+    addSkinBackupEntry("denden", "denden", "ДэнДэн", 0, "https://minesk.in/6c3743ef82134ec8b9d09cb0bcd550ab", "classic")
+    addSkinBackupEntry("pvz", "denden", "PVZ", 1000, "https://minesk.in/42d79c3dd93f4e84952617b337a3d7ca", "classic")
+
+    # MIHUILONG
+    addSkinBackupEntry("mihuilong", "mihuilong", "Михуиллонг", 0, "https://minesk.in/b7a354c929e8475a8bcf8d6b3f0e83f3", "classic")
+    addSkinBackupEntry("bez_kurtki", "mihuilong", "Без куртки", 500, "https://minesk.in/4b87466d9b5a477c932f922bb4bc30de", "classic")
 
     delete {skinbackup.running}
 
@@ -41,11 +91,10 @@ command /skinbackup <text> [<text>]:
         if arg-1 is "list":
             if size of {skinbackup.ids::*} is 0:
                 send "&eРеестр скинов пуст." to sender
-                send "&7Добавь записи в блок on load файла skinbackup.sk." to sender
                 stop
             send "&6&lРеестр резервных скинов:" to sender
             loop {skinbackup.ids::*}:
-                send "&7- &f%loop-value% &8(&7%{skinbackup.model.%loop-value%}%&8)" to sender
+                send "&7- &f%{skinbackup.name.%loop-value%}% &8[&7ID: %loop-value%&8] &8| &7Персонаж: &f%{skinbackup.character.%loop-value%}% &8| &7Цена: &f%{skinbackup.price.%loop-value%}%" to sender
             send "&7Всего записей: &f%size of {skinbackup.ids::*}%" to sender
             stop
 
