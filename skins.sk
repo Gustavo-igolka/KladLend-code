@@ -153,6 +153,8 @@ function getCharIcon(charid: text) :: item type:
         return stone sword
     else if {_charid} is "max":
         return netherite sword
+    else if {_charid} is "vladimir":
+        return honey bottle
     else:
         return player head
 
@@ -291,6 +293,7 @@ function openSkinCharSelect(p: player, mode: text):
     set slot 17 of {_inv} to getCharIcon("thomas") named "&bТомас"
     set slot 18 of {_inv} to getCharIcon("sanya") named "&2Саня"
     set slot 19 of {_inv} to getCharIcon("detective") named "&bДетектив"
+    set slot 20 of {_inv} to getCharIcon("vladimir") named "&bВладимир"
     set {skinmenu.inv.%{_p}%} to {_inv}
     set {skinmenu.mode.%{_p}%} to {_mode}
     set {skinmenu.stage.%{_p}%} to "charselect"
@@ -333,6 +336,8 @@ function charidForSlot(slot: number) :: text:
         return "sanya"
     else if {_slot} is 19:
         return "detective"
+    else if {_slot} is 20:
+        return "vladimir"
     return ""
 
 # Кладёт голову в слот: с припиской — в описании (lore), без — просто имя.
