@@ -52,6 +52,14 @@ on damage:
                             apply slowness 2 to attacker for 2 seconds
                             addAnger(attacker, 1)
                             awardXP(attacker, "mihuilong", 30)
+        else if victim is a zombie:
+            if {samurai.blessedOwner.%victim%} is set:
+                if {char.%attacker%} is "mihuilong":
+                    if name of attacker's tool is "&9Меч оглушения":
+                        cancel event
+                        if tryCooldown(attacker, "mihu_stun", 40) is true:
+                            samuraiStunBlessed(victim, getGuardStunDuration("mihuilong"))
+                            send "&9Ты оглушил Блаженного!" to attacker
 
 on left click:
     if {max.captured.%player%} is true:
@@ -178,6 +186,17 @@ on damage:
                             send "&a✔ Деревянный клинок снова готов!" to attacker
                         else:
                             cancel event
+        else if victim is a zombie:
+            if {samurai.blessedOwner.%victim%} is set:
+                if {char.%attacker%} is "ilya":
+                    if attacker's tool is wooden sword:
+                        cancel event
+                        if tryCooldown(attacker, "ilya_blade", 30) is true:
+                            samuraiStunBlessed(victim, getGuardStunDuration("ilya"))
+                            add 1 to {ilya_stunCount.%attacker%}
+                            send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
+                            send "&aУдар по Блаженному! Он оглушён." to attacker
+                            awardXP(attacker, "ilya", 30)
 
 on left click:
     if {max.captured.%player%} is true:
@@ -298,6 +317,8 @@ function dartStunTarget(t: entity, secs: number):
     set {_d} to "%{_secs}% seconds" parsed as timespan
     if {_t} is a player:
         stunPlayer({_t}, {_d})
+    else if {samurai.blessedOwner.%{_t}%} is set:
+        samuraiStunBlessed({_t}, {_d})
     else:
         dummyStatus({_t}, "&e[ОШЕЛОМЛЁН]", {_d})
 
@@ -416,6 +437,11 @@ on right click holding crossbow:
                     if {_r} <= {_shot}:
                         # --- Выстрел ---
                         set {_t} to thomasTarget(player, "enemy")
+                        if {_t} is not set:
+                            set {_rayTarget} to target entity of player with ray size 1
+                            if {samurai.blessedOwner.%{_rayTarget}%} is set:
+                                if distance between player and {_rayTarget} <= {@thomasBeamRange}:
+                                    set {_t} to {_rayTarget}
                         if {_t} is set:
                             set {_dist} to distance between player and {_t}
                             dartBeam(player, {_dist})
