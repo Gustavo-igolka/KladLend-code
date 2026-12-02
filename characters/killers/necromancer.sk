@@ -95,13 +95,13 @@ on right click holding feather:
                 set {blocking.%player%} to true
                 apply slowness 2 to player for 2 seconds
                 send "&5Ты затаил дыхание... выжившие рядом подсвечены!" to player
-                loop all players within 10 blocks of player:
+                loop all players within 20 blocks of player:
                     if loop-player is not player:
                         if isManiac({char.%loop-player%}) is false:
                             apply glowing to loop-player for 5 seconds
                 loop {dummy.list::*}:
                     if {dummy.kind.%loop-value%} is "survivor":
-                        if distance between player and loop-value <= 10:
+                        if distance between player and loop-value <= 20:
                             apply glowing to loop-value for 5 seconds
                 awardXP(player, "necromancer", 10)
                 wait 2 seconds
