@@ -25,7 +25,7 @@ on right click holding splash potion:
                 # противников, поэтому там лечим только себя
                 if {event.misha.br_active} is true:
                     if health of player < max health of player:
-                        heal player by 3
+                        heal player by 1
                         send "&dИспользовано: Зелье исцеления (только на себя)" to player
                         addAnger(player, 0.5)
                         awardXP(player, "alexey", 15)
@@ -44,7 +44,7 @@ on right click holding splash potion:
                         if {alive.%loop-player%} is true:
                             if isManiac({char.%loop-player%}) is false:
                                 if {char.%loop-player%} is not "kirill":
-                                    heal loop-player by 3
+                                    heal loop-player by 1
                     send "&dИспользовано: Зелье исцеления" to player
                     if {_healedCount} > 0:
                         addAnger(player, 0.5 * {_healedCount})
@@ -525,7 +525,10 @@ on right click holding spyglass:
         if tryCooldown(player, "detective_research", 45) is true:
             # Один общий источник не позволяет нескольким срабатываниям этого баффа складываться.
             set {_source} to "detective_research"
-            set {_affected} to 0
+            set {_affected} to 1
+            # Детектив получает одно очко исследования за самого себя.
+            if {detective.research.%player%} < 12:
+                add 1 to {detective.research.%player%}
             delete {_affectedPlayers::*}
             loop all players:
                 set {_target} to loop-player
