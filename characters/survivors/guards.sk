@@ -192,6 +192,14 @@ on left click:
             if {char.%player%} is "ilya":
                 tryCooldown(player, "ilya_blade", 30)
 
+every 1 second:
+    loop all players:
+        if {char.%loop-player%} is "ilya":
+            if {alive.%loop-player%} is true:
+                if {ilya_stunCount.%loop-player%} is not set:
+                    set {ilya_stunCount.%loop-player%} to 0
+                send action bar "&eОчки оглушения: %{ilya_stunCount.%loop-player%}%/3" to loop-player
+
 function isBehind(attacker: player, victim: player) :: boolean:
     set {_victimYaw} to yaw of location of {_victim}
     set {_dirVec} to vector from location of {_victim} to location of {_attacker}
