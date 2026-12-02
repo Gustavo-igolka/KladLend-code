@@ -268,16 +268,15 @@ function maxRunExcalibur(p: player):
         if block at {_lowCheck} is not passable:
             if block at {_lowCheck} is not ladder:
                 if block at {_lowCheck} is not snow:
-                    set {_blocked} to true
+                    if block at {_lowCheck} is not carpet:
+                        if block at {_lowCheck} is not stairs:
+                            if block at {_lowCheck} is not slab:
+                                set {_blocked} to true
         if block at {_highCheck} is not passable:
-            set {_blocked} to true
-        # Частичные блоки и ковры прерывают Экскалибур, даже если их hitbox passable.
-        if block below {_p} is carpet:
-            set {_blocked} to true
-        if block below {_p} is stairs:
-            set {_blocked} to true
-        if block below {_p} is slab:
-            set {_blocked} to true
+            if block at {_highCheck} is not carpet:
+                if block at {_highCheck} is not stairs:
+                    if block at {_highCheck} is not slab:
+                        set {_blocked} to true
         if {_blocked} is true:
             set {_result} to "wall"
             stop loop
