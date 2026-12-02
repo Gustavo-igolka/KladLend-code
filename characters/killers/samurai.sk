@@ -21,6 +21,13 @@ function samuraiSpawnBlessed(p: player):
     add {_z} to {samurai.blessed::*}
     send "&dБлаженный появился рядом с тобой." to {_p}
 
+# Оглушение Блаженного вызывается только из способностей Стражей.
+function samuraiStunBlessed(z: entity, duration: timespan):
+    if {samurai.blessedOwner.%{_z}%} is set:
+        set {samurai.blessedStunnedUntil.%{_z}%} to now + {_duration}
+        set target of {_z} to {samurai.blessedOwner.%{_z}%}
+        apply slowness 255 to {_z} for {_duration}
+
 function samuraiCanUse(p: player) :: boolean:
     if {stunned.%{_p}%} is true:
         send "&cТы оглушён и не можешь использовать способности!" to {_p}
@@ -214,7 +221,8 @@ on right click holding ender pearl:
                             delete {samurai.switchToken.%player%}
 
 # Блаженный автономно выбирает ближайшего живого выжившего и атакует его.
-every 1 second:
+# Частая перепроверка цели сокращает задержку при смене направления погони.
+every 5 ticks:
     if {round.active} is true:
         if {round.live} is true:
             loop {samurai.blessed::*}:
@@ -247,20 +255,12 @@ every 1 second:
                             else:
                                 set target of {_z} to {_owner}
 
-# Блаженный бессмертен, но удар живого выжившего временно оглушает его на 3 секунды.
+# Блаженный бессмертен. Обычные удары не оглушают его.
+# Способности Стражей вызывают samuraiStunBlessed() напрямую.
 on damage:
     if victim is a zombie:
         if {samurai.blessedOwner.%victim%} is set:
             cancel event
-            if {round.active} is true:
-                if {round.live} is not true:
-                    stop
-            if attacker is a player:
-                if isManiac({char.%attacker%}) is false:
-                    set {samurai.blessedStunnedUntil.%victim%} to now + 3 seconds
-                    set target of victim to {samurai.blessedOwner.%victim%}
-                    apply slowness 255 to victim for 3 seconds
-                    send "&eБлаженный оглушён на 3 секунды!" to attacker
 
 # Блаженный не должен переключать агрессию на другого убийцу.
 on entity target:
