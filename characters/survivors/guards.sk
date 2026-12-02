@@ -476,6 +476,9 @@ on right click holding crossbow:
                         set {_dm} to dummyNearest({_loc}, "maniac", {@dartBlastRadius})
                         if {_dm} is set:
                             dummyStatus({_dm}, "&e[ОГЛУШЕН]", 10 seconds)
+                        loop {samurai.blessed::*}:
+                            if distance between loop-value and {_loc} <= {@dartBlastRadius}:
+                                samuraiStunBlessed(loop-value, 10 seconds)
                         loop {_hit::*}:
                             send "&6Взрыв накрыл убийцу: стан на 10 сек!" to player
                             awardXP(player, "dartikil", 25)
@@ -718,6 +721,23 @@ on damage:
                                 awardXP(attacker, "mayor", 30)
                                 wait 60 seconds
                                 send "&a✔ Удар снова готов!" to attacker
+                        else:
+                            cancel event
+        else if victim is a zombie:
+            if {samurai.blessedOwner.%victim%} is set:
+                if {char.%attacker%} is "mayor":
+                    if name of attacker's tool is "&7Удар":
+                        cancel event
+                        if tryCooldown(attacker, "mayor_strike", 60) is true:
+                            if {mayor.power.%attacker%} is true:
+                                samuraiStunBlessed(victim, getGuardStunDuration("mayor"))
+                                send "&6&lСверхудар! Блаженный оглушён!" to attacker
+                                awardXP(attacker, "mayor", 45)
+                            else:
+                                apply slowness 1 to victim for 3 seconds
+                                send "&7Блаженный замедлен." to attacker
+                            wait 60 seconds
+                            send "&a✔ Удар снова готов!" to attacker
                         else:
                             cancel event
 
