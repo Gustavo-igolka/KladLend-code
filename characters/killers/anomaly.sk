@@ -142,9 +142,8 @@ on right click holding tripwire hook:
                 send "&cУстановка капкана... не двигайся (2 сек.)" to player
                 wait 2 seconds
                 if player is online:
-                    if {char.%player%} is "anomaly":
-                        set walk speed of player to {_oldWalkSpeed}
-                    else:
+                    set walk speed of player to {_oldWalkSpeed}
+                    if {char.%player%} is not "anomaly":
                         stop
                 else:
                     stop
