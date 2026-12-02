@@ -105,6 +105,9 @@ function thomasTarget(p: player, kind: text) :: entity:
                         set {_found} to {_t}
                     else if {event.misha.br_active} is true:
                         set {_found} to {_t}
+    else if {samurai.blessedOwner.%{_t}%} is set:
+        if distance between {_p} and {_t} <= {@thomasBeamRange}:
+            set {_found} to {_t}
     else if {dummy.kind.%{_t}%} is set:
         if distance between {_p} and {_t} <= {@thomasBeamRange}:
             if {_kind} is "ally":
