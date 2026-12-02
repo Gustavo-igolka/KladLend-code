@@ -98,7 +98,7 @@ on right click holding chorus fruit:
     if name of player's tool is "&bТелепорт":
         if {char.%player%} is "hacker":
             cancel event
-            if tryCooldown(player, "hacker_teleport", 70) is true:
+            if tryCooldown(player, "hacker_teleport", 60) is true:
                 if {hacker.mark.%player%} is not set:
                     send "&cСначала поставь метку телепорта." to player
                     stop
@@ -113,7 +113,7 @@ on right click holding chorus fruit:
                     send "&bТелепортация завершена!" to player
                     addAnger(player, 1)
                     awardXP(player, "hacker", 30)
-                wait 70 seconds
+                wait 60 seconds
                 send "&a✔ Телепорт снова готов!" to player
 
 on damage:
@@ -225,10 +225,16 @@ function kirillTryDashCollision(p: player, resolvedMode: text) :: boolean:
     loop all players:
         if isManiac({char.%loop-player%}) is true:
             if {alive.%loop-player%} is true:
-                set {_d} to distance between {_p} and loop-player
-                if {_d} < {_nearest}:
-                    set {_nearest} to {_d}
-                    set {_maniac} to loop-player
+                # Считаем горизонтальное расстояние отдельно: контакт не теряется
+                # из-за небольшого перепада высоты во время рывка.
+                set {_vertical} to (y-coordinate of {_p}) - (y-coordinate of loop-player)
+                if {_vertical} >= -2:
+                    if {_vertical} <= 2:
+                        set {_flatLoc} to location(x-coordinate of {_p}, y-coordinate of loop-player, z-coordinate of {_p}, world of {_p})
+                        set {_d} to distance between {_flatLoc} and loop-player
+                        if {_d} < {_nearest}:
+                            set {_nearest} to {_d}
+                            set {_maniac} to loop-player
     delete {_dummyHit}
     set {_dm} to dummyNearest(location of {_p}, "maniac", {_nearest})
     if {_dm} is set:
