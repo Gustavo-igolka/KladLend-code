@@ -149,6 +149,7 @@ on damage:
                                 stunPlayer(victim, getGuardStunDuration("ilya"))
                                 heal attacker by 1
                                 add 1 to {ilya_stunCount.%attacker%}
+                                send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
                                 send "&aРывок! Убийца оглушён со спины." to attacker
                                 addAnger(attacker, 0.2)
                                 awardXP(attacker, "ilya", 6)
@@ -159,6 +160,7 @@ on damage:
                                 stunPlayer(victim, getGuardStunDuration("ilya"))
                                 heal attacker by 1
                                 add 1 to {ilya_stunCount.%attacker%}
+                                send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
                                 send "&aУдар в спину! Убийца оглушён." to attacker
                                 addAnger(attacker, 1)
                                 awardXP(attacker, "ilya", 30)
