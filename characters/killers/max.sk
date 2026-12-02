@@ -47,7 +47,7 @@ every 5 ticks:
                     loop all players:
                         set {_s} to loop-player-2
                         if maxValidTarget({_p}, {_s}) is true:
-                            if distance between {_p} and {_s} <= 4:
+                            if distance between {_p} and {_s} <= 8:
                                 if {_s} does not have a potion effect of invisibility:
                                     if {max.flameUntil.%{_s}%} is not set:
                                         if {_s} does not have a potion effect of glowing:
@@ -58,7 +58,7 @@ every 5 ticks:
                     loop {dummy.list::*}:
                         set {_d} to loop-value-2
                         if {dummy.kind.%{_d}%} is "survivor":
-                            if distance between {_p} and {_d} <= 4:
+                            if distance between {_p} and {_d} <= 8:
                                 if {_d} does not have a potion effect of glowing:
                                     apply glowing to {_d} for 1 second
 
@@ -112,7 +112,7 @@ function maxVolynaHitScan(p: player, cx: number, cy: number, cz: number, dx: num
                                     send "&c[DUMMY] Волына попала по манекену-выжившему." to {dummy.owner}
 
 # =========================================================
-# Волына — КД 40 сек. Прострел 3×3×1, 10 блоков/сек, дальность 30.
+# Волына — КД 33 сек. Прострел 3×3×1, 10 блоков/сек, дальность 30.
 # =========================================================
 function maxFireVolyna(p: player):
     delete {max.volynaHit.%{_p}%::*}
@@ -160,7 +160,7 @@ on right click holding crossbow:
                 if {max.abilityLockUntil.%player%} > now:
                     send "&cСпособности пока недоступны." to player
                     stop
-            if tryCooldown(player, "max_volyna", 40) is false:
+            if tryCooldown(player, "max_volyna", 33) is false:
                 stop
             set {max.locked.%player%} to true
             delete {max.interrupted.%player%}
@@ -194,7 +194,7 @@ on right click holding crossbow:
                 set walk speed of player to 0.2
 
 # =========================================================
-# Экскалибур — КД 45 сек. Подготовка 1.5 сек, бег до 7 сек.
+# Экскалибур — КД 38 сек. Подготовка 1.5 сек, бег до 7 сек.
 # Стан прерывает; отбрасывание не прерывает бег.
 # =========================================================
 function maxReleaseCaptured(p: player, result: text):
@@ -271,6 +271,13 @@ function maxRunExcalibur(p: player):
                     set {_blocked} to true
         if block at {_highCheck} is not passable:
             set {_blocked} to true
+        # Частичные блоки и ковры прерывают Экскалибур, даже если их hitbox passable.
+        if block below {_p} is carpet:
+            set {_blocked} to true
+        if block below {_p} is stairs:
+            set {_blocked} to true
+        if block below {_p} is slab:
+            set {_blocked} to true
         if {_blocked} is true:
             set {_result} to "wall"
             stop loop
@@ -341,7 +348,7 @@ on right click holding diamond sword:
                 if {max.abilityLockUntil.%player%} > now:
                     send "&cСпособности пока недоступны." to player
                     stop
-            if tryCooldown(player, "max_excalibur", 45) is false:
+            if tryCooldown(player, "max_excalibur", 38) is false:
                 stop
             awardXP(player, "max", 10)
             set {max.locked.%player%} to true
@@ -369,7 +376,7 @@ on right click holding diamond sword:
             maxRunExcalibur(player)
 
 # =========================================================
-# Пламя — КД 90 сек. Свечение снимается, вместо него 3 сек горения.
+# Пламя — КД 70 сек. Свечение снимается, вместо него 3 сек горения.
 # =========================================================
 on right click holding fire charge:
     if name of player's tool is "&cПламя":
@@ -387,7 +394,7 @@ on right click holding fire charge:
                 if {max.abilityLockUntil.%player%} > now:
                     send "&cСпособности пока недоступны." to player
                     stop
-            if tryCooldown(player, "max_flame", 90) is false:
+            if tryCooldown(player, "max_flame", 70) is false:
                 stop
             set {_count} to 0
             loop all players:
