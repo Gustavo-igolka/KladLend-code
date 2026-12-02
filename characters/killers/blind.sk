@@ -193,7 +193,11 @@ function blindVeil(p: player, c: location):
             stop loop
         if {char.%{_p}%} is not "blind":
             stop loop
-        execute console command "/particle minecraft:dust{color:[0.3,0.6,0.2],scale:2} %x-coord of {_c}% %y-coord of {_c}% %z-coord of {_c}% 1.5 0.5 1.5 0 40 force"
+        execute console command "/particle minecraft:dust{color:[0.3,0.6,0.2],scale:2} %x-coordinate of {_c}% %y-coordinate of {_c}% %z-coordinate of {_c}% 1.5 0.5 1.5 0 40 force"
+        # Дополнительный вертикальный столб дыма высотой 3 блока.
+        loop 3 times:
+            set {_smokeY} to (y-coordinate of {_c}) + loop-number
+            execute console command "/particle minecraft:large_smoke %x-coordinate of {_c}% %{_smokeY}% %z-coordinate of {_c}% 0.45 0.35 0.45 0.01 8 force"
         if distance between {_p} and {_c} <= 3:
             apply invisibility to {_p} for 20 ticks
             maniacBoost({_p}, 1, 1)
