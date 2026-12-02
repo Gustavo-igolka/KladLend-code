@@ -21,7 +21,7 @@ on right click holding fishing rod:
             if {staggered.%player%} is true:
                 send "&eТы ошеломлён и не можешь использовать способности!" to player
                 stop
-            if tryCooldown(player, "denden_hook", 30) is true:
+            if tryCooldown(player, "denden_hook", 35) is true:
                 set {_target} to player's target entity
                 set {_hit} to false
                 if {_target} is a player:
@@ -41,7 +41,7 @@ on right click holding fishing rod:
                         if {_target} is alive:
                             push {_target} towards player with speed 1
                     wait 1 second
-                wait 25 seconds
+                wait 30 seconds
                 send "&a✔ Крюк снова готов!" to player
 
 on right click holding gunpowder:
