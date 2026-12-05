@@ -1,6 +1,8 @@
 title: KladLend Wiki
 description: Энциклопедия вселенной KladLend и игровых проектов.
 lang: ru
+baseurl: "/KladLend-code"
+url: "https://gustavo-igolka.github.io"
 markdown: kramdown
 permalink: /:basename.html
 
