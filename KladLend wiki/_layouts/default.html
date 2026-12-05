@@ -96,6 +96,43 @@
           else article.prepend(toc);
         });
       </script>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const storageKey = 'kladlend_secret_quest_progress_v2';
+          const secretUrl = "{{ '/secret-archive-7f3a.html' | relative_url }}";
+          const secretPath = new URL(secretUrl, window.location.origin).pathname.replace(/\\/+$/, '');
+          const currentPath = window.location.pathname.replace(/\\/+$/, '');
+          if (currentPath === secretPath) {
+            localStorage.removeItem(storageKey);
+            return;
+          }
+          const quests = document.querySelectorAll('[data-secret-quest-step]');
+          if (!quests.length) return;
+          let progress = Number.parseInt(localStorage.getItem(storageKey) || '1', 10);
+          if (!Number.isInteger(progress) || progress < 1 || progress > 11) progress = 1;
+          quests.forEach(function (quest) {
+            const step = Number.parseInt(quest.dataset.secretQuestStep, 10);
+            const button = quest.querySelector('.secret-quest-button');
+            const clue = quest.querySelector('[data-secret-quest-clue]');
+            if (!button || !clue) return;
+            if (step < progress) {
+              button.hidden = true;
+              clue.hidden = false;
+            } else if (step === progress) {
+              button.hidden = false;
+              clue.hidden = true;
+            } else {
+              quest.hidden = true;
+            }
+            button.addEventListener('click', function () {
+              clue.hidden = false;
+              button.hidden = true;
+              localStorage.setItem(storageKey, String(step + 1));
+            });
+          });
+        });
+      </script>
       <footer class="page-footer"><span>KLADLEND WIKI · v0.3</span><span>Документация авторского проекта</span><a href="{{ '/13-wiki-history.html' | relative_url }}">ИСТОРИЯ ВЕРСИЙ ↗</a><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">НАВЕРХ ↑</a></footer>
     </main>
   </div>
