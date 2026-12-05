@@ -1,5 +1,8 @@
 title: KladLend Wiki
+description: Энциклопедия вселенной KladLend и игровых проектов.
+lang: ru
 markdown: kramdown
+permalink: /:basename.html
 
 plugins:
   - jekyll-relative-links
@@ -7,3 +10,10 @@ plugins:
 relative_links:
   enabled: true
   collections: true
+
+defaults:
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: default
