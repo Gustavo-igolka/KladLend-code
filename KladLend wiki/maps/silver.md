@@ -12,7 +12,7 @@ title: "Серебро"
     <div><small>ПРОЕКТ</small><strong>KladLend ASIM</strong></div>
     <div><small>СТАТУС СВЕДЕНИЙ</small><strong>Лорная связь подтверждена</strong></div>
   </div>
-<details class="secret-quest"><summary aria-label="Секретная кнопка 9">✦</summary><p>Остался последний шаг перед разгадкой. Вернись к статье, где объясняется разница между оригинальным лором и справочной базой KladLend.</p></details>
+<div class="secret-quest" data-secret-quest-step="9"><button class="secret-quest-button" type="button" aria-label="Открыть скрытую отметку">✦</button><p data-secret-quest-clue hidden>Серебро здесь не металл и не награда. Это место, где город оставил зелёный след.</p></div>
 </div>
 <h2>История и происхождение</h2>
 <p>В лорной привязке ASIM карта соответствует парку Одограда — части постоянного города общей вселенной.</p>
