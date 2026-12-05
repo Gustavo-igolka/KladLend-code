@@ -1,27 +1,18 @@
 ---
 layout: default
-title: "Кирилл против Макса"
+title: "Broken Bond"
 ---
 <p class="eyebrow">KLADLEND WIKI / LMS</p>
-<h1>Кирилл против Макса</h1>
-<p class="lead">LMS-сочетание двух персонажей, связанных историей KladLend 2 и отношениями братьев.</p>
-<div class="character-infobox">
-  <div class="infobox-mark">⚔</div>
-  <div class="infobox-data">
-    <div><small>УЧАСТНИКИ</small><strong>Кирилл — Макс</strong></div>
-    <div><small>КОНТЕКСТ</small><strong>История братьев и конфликт на KladLend 2</strong></div>
-    <div><small>НАЗВАНИЕ</small><strong>Отдельное официальное название не подтверждено</strong></div>
-  </div>
-</div>
-<h2>Смысл дуэли</h2>
-<p>Кирилл и Макс — братья. На KladLend 2 между ними произошёл конфликт, после которого Кирилл перестал возвращаться на сервер. Их LMS-сочетание использует эту личную связь и историю конфликта как основу противостояния.</p>
-<h2>Музыкальная тема</h2>
-<p>Наличие отдельной музыкальной темы и её название требуют дополнительного подтверждения. До этого момента страница не приписывает дуэли выдуманное название.</p>
-<h2>Связанные страницы</h2>
-<ul>
-  <li><a href="../characters/kirill.html">Кирилл</a></li>
-  <li><a href="../characters/max.html">Макс</a></li>
-  <li><a href="../servers/kladlend-2.html">KladLend 2</a></li>
-  <li><a href="../12-lms.html">Все LMS</a></li>
-</ul>
-<p class="source-note">Сочетание Кирилл — Макс зафиксировано в контексте проекта. Название и детали музыкального оформления требуют подтверждения.</p>
+<h1>Broken Bond</h1>
+<p class="lead">Базовая сюжетная LMS-тема: Макс против Кирилла.</p>
+<div class="character-infobox"><div class="infobox-mark">⚔</div><div class="infobox-data">
+<div><small>УБИЙЦА</small><strong>Макс</strong></div>
+<div><small>ПОСЛЕДНИЙ ВЫЖИВШИЙ</small><strong>Кирилл</strong></div>
+<div><small>ID ТРЕКА</small><strong>kladlend:broken_bond</strong></div>
+<div><small>СЛОЙ ВЫБОРА</small><strong>Сюжетная пара</strong></div>
+</div></div>
+<h2>Смысл дуэли</h2><p>Кирилл и Макс — братья. Их история и конфликт на KladLend 2 лежат в основе этого сочетания. Порядок в настройке LMS важен: Макс указан как убийца, Кирилл — как последний выживший.</p>
+<h2>Музыкальная тема</h2><p>В коде задан трек <code>kladlend:broken_bond</code>, отображаемое название — <strong>Broken Bond</strong>.</p>
+<h2>Приоритет скинов</h2><p>Кастомный парный трек для надетых скинов может заменить Broken Bond. Если отдельного назначения нет, используется сюжетная тема.</p>
+<h2>Связанные страницы</h2><ul><li><a href="../characters/max.html">Макс</a></li><li><a href="../characters/kirill.html">Кирилл</a></li><li><a href="../servers/kladlend-2.html">KladLend 2</a></li><li><a href="../12-lms.html">Все LMS</a></li></ul>
+<p class="source-note">Пара, порядок участников, id и название трека сверены с <code>lms.sk</code>.</p>
