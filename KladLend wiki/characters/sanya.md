@@ -39,5 +39,5 @@ title: "Саня / Александр"
     <li><a href="../06-maps.html">Карты ASIM</a></li>
   </ul>
   <p class="source-note">Материал составлен по текстовым документам проекта и справочной базе лора. Неустановленные сведения намеренно не дополняются догадками.</p>
-<details class="secret-quest"><summary aria-label="Секретная кнопка 8">✦</summary><p>Почти у цели. Следующая отметка спрятана в статье о парке Одограда — карте ASIM под названием «Серебро».</p></details>
+<div class="secret-quest" data-secret-quest-step="8"><button class="secret-quest-button" type="button" aria-label="Открыть скрытую отметку">✦</button><p data-secret-quest-clue hidden>В ранней хронике он известен под одним именем, а в Одограде — под другим. Это не два человека.</p></div>
 </div>
