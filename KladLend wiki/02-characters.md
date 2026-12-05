@@ -45,4 +45,4 @@ title: "Персонажи KladLend"
 </ul>
 <p class="source-note">Основные источники — оригинальный лор, отдельная справочная база и уточнения автора проекта. Технические файлы игры для составления биографий не использовались.</p>
 
-<details class="secret-quest"><summary aria-label="Секретная кнопка 1">✦</summary><p>Первая отметка найдена. Следующая спрятана там, где когда-то стояло сооружение богов, высоко над базами. Ищи статью о нём.</p></details>
+<div class="secret-quest" data-secret-quest-step="1"><button class="secret-quest-button" type="button" aria-label="Открыть скрытую отметку">✦</button><p data-secret-quest-clue hidden>Две вершины старого мира: одна была построена выше всех, другая правила тем, что происходило внизу. Ищи первую.</p></div>
