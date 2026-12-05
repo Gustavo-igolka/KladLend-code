@@ -33,3 +33,7 @@ a{color:var(--gold2);text-decoration:none}a:hover{color:#ffe0a6}
 .catalog-grid a:hover{border-color:#9a7548;transform:translateY(-2px)}
 .catalog-grid b{font-size:13px;color:#f0dfc8}.catalog-grid span{font-size:11px;line-height:1.5;color:#99918a}
 @media(max-width:650px){.character-infobox{grid-template-columns:1fr;gap:13px;padding:14px}.infobox-mark{min-height:78px;font-size:46px}.infobox-data{grid-template-columns:1fr 1fr;gap:12px}.catalog-grid{grid-template-columns:1fr}.article .lead{font-size:15px}}
+
+/* Wiki release marker */
+.wiki-version{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid #80613d;border-radius:2px;color:#e5b66e;font:9px 'DM Mono',monospace;letter-spacing:.12em;background:#dba85c0d}
+@media(max-width:520px){.topbar-right>span:nth-child(2){display:none}.wiki-version{padding:4px 6px}}
