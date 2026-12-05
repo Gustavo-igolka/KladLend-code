@@ -6,19 +6,21 @@ title: "LMS — финальные дуэли"
 <h1>LMS — Last Man Standing</h1>
 <p class="lead">Финальная дуэль ASIM. Когда в матче остаются убийца и последний выживший, система выбирает музыкальную тему по персонажам, надетым скинам, милстоунам и активному событию.</p>
 
+<p><a href="{{ '/music/' | relative_url }}">Открыть музыкальный архив и слушать загруженные треки →</a></p>
 <h2>Сюжетные пары</h2>
 <p>Эти пары и базовые музыкальные темы напрямую перечислены в <code>lms.sk</code>. Порядок участников в карточках указан как «убийца против последнего выжившего».</p>
 <div class="catalog-grid">
   <a href="lms/king-of-tnt.html"><b>King of TNT</b><span>ДэнДэн против Михуилонга</span></a>
   <a href="lms/old-friend.html"><b>Old Friend</b><span>ДэнДэн против Сани</span></a>
   <a href="lms/you-slow.html"><b>You Slow</b><span>Аномалия против Томаса</span></a>
-  <a href="lms/apokalipsis-neo.html"><b>Apokalipsis Neo</b><span>Некромансик или Незрячий против Майора</span></a>
+  <a href="lms/apokalipsis-neo.html"><b>Apokalypse Neo</b><span>Некромансик или Незрячий против Майора</span></a>
   <a href="lms/divine-game.html"><b>Divine Game</b><span>The Project против Ратутая</span></a>
   <a href="lms/fatal-ritual.html"><b>FATAL RITUAL</b><span>Самураи Одограда против Детектива</span></a>
   <a href="lms/broken-bond.html"><b>Broken Bond</b><span>Макс против Кирилла</span></a>
 </div>
 <p class="source-note">Примечание: в коде Рататуй по историческим причинам использует внутренний id <code>hacker</code>. Это не отдельный персонаж. Переименование id сбросило бы сохранения игроков; у других персонажей такой особенности нет. <a href="lms/divine-game.html">Подробнее о Divine Game</a>.</p>
 
+<p class="source-note">Восемь сюжетных пар используют семь уникальных LMS-тем: Apokalypse Neo назначена сразу двум парам — Некромансик/Майор и Незрячий/Майор.</p>
 <h2>Приоритет выбора музыки</h2>
 <p><code>lms.sk</code> выбирает первый подходящий слой в следующем порядке:</p>
 <ol>
@@ -35,8 +37,8 @@ title: "LMS — финальные дуэли"
 <h2>Обычные и ситуационные треки</h2>
 <ul>
   <li><strong>BIG GAME</strong> — особый трек, если оба дуэлянта имеют максимальный (четвёртый) милстоун.</li>
-  <li><strong>Kladlend, Holiday Run</strong> — общий праздничный трек во время активного события.</li>
-  <li><strong>Kladlend, Now Run</strong> — стандартный трек по умолчанию.</li>
+  <li><strong>Holiday, Now Run</strong> — общий праздничный трек во время активного события.</li>
+  <li><strong>KladLend, Now Run</strong> — стандартный трек по умолчанию.</li>
 </ul>
 
 <h2>Кастомизация для скинов</h2>
