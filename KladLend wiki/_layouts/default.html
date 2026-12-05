@@ -15,7 +15,7 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark">K</span><span class="brand-copy"><b>KLADLEND</b><small>THE PROJECT ARCHIVE</small></span></a>
-    <div class="topbar-right"><span class="status-dot"></span><span>WIKI / ENCYCLOPEDIA</span><a class="github-link" href="https://github.com/Gustavo-igolka/KladLend-code" target="_blank" rel="noopener">GITHUB ↗</a></div>
+    <div class="topbar-right"><span class="status-dot"></span><span>WIKI / ENCYCLOPEDIA</span><span class="wiki-version">v0.3</span><a class="github-link" href="https://github.com/Gustavo-igolka/KladLend-code" target="_blank" rel="noopener">GITHUB ↗</a></div>
   </header>
   <div class="mobile-nav">
     <details><summary>☰ Открыть навигацию</summary>
@@ -23,6 +23,7 @@
         <a href="{{ '/' | relative_url }}">Главная</a>
         <a href="{{ '/01-asim.html' | relative_url }}">ASIM</a>
         <a href="{{ '/02-characters.html' | relative_url }}">Персонажи</a>
+        <a href="{{ '/12-lms.html' | relative_url }}">LMS</a>
         <a href="{{ '/03-mechanics.html' | relative_url }}">Механики</a>
         <a href="{{ '/04-progression.html' | relative_url }}">Прогрессия и скины</a>
         <a href="{{ '/05-events.html' | relative_url }}">События</a>
@@ -32,6 +33,7 @@
         <a href="{{ '/08-commands.html' | relative_url }}">Команды</a>
         <a href="{{ '/09-projects.html' | relative_url }}">Другие проекты</a>
         <a href="{{ '/10-development.html' | relative_url }}">Разработка</a>
+        <a href="{{ '/13-wiki-history.html' | relative_url }}">Версии Wiki</a>
       </nav>
     </details>
   </div>
@@ -41,17 +43,19 @@
       <a class="side-home {% if page.url == '/' %}active{% endif %}" href="{{ '/' | relative_url }}">⌂ <span>Главная</span></a>
       <div class="side-label">KLADLEND ASIM</div>
       <a class="side-link {% if page.url contains '01-asim' %}active{% endif %}" href="{{ '/01-asim.html' | relative_url }}"><i>01</i> Об игре</a>
-      <a class="side-link {% if page.url contains '02-characters' %}active{% endif %}" href="{{ '/02-characters.html' | relative_url }}"><i>02</i> Персонажи</a>
+      <a class="side-link {% if page.url contains '02-characters' or page.url contains '/characters/' %}active{% endif %}" href="{{ '/02-characters.html' | relative_url }}"><i>02</i> Персонажи</a>
+      <a class="side-link {% if page.url contains '12-lms' or page.url contains '/lms/' %}active{% endif %}" href="{{ '/12-lms.html' | relative_url }}"><i>12</i> LMS</a>
       <a class="side-link {% if page.url contains '03-mechanics' %}active{% endif %}" href="{{ '/03-mechanics.html' | relative_url }}"><i>03</i> Механики</a>
       <a class="side-link {% if page.url contains '04-progression' %}active{% endif %}" href="{{ '/04-progression.html' | relative_url }}"><i>04</i> Прогрессия и скины</a>
       <a class="side-link {% if page.url contains '05-events' %}active{% endif %}" href="{{ '/05-events.html' | relative_url }}"><i>05</i> События</a>
-      <a class="side-link {% if page.url contains '06-maps' %}active{% endif %}" href="{{ '/06-maps.html' | relative_url }}"><i>06</i> Карты</a>
+      <a class="side-link {% if page.url contains '06-maps' or page.url contains '/maps/' %}active{% endif %}" href="{{ '/06-maps.html' | relative_url }}"><i>06</i> Карты</a>
       <a class="side-link {% if page.url contains '07-lore' %}active{% endif %}" href="{{ '/07-lore.html' | relative_url }}"><i>07</i> Лор KladLend</a>
       <a class="side-link {% if page.url contains '08-commands' %}active{% endif %}" href="{{ '/08-commands.html' | relative_url }}"><i>08</i> Команды</a>
-      <a class="side-link {% if page.url contains '11-servers' %}active{% endif %}" href="{{ '/11-servers.html' | relative_url }}"><i>11</i> Серверы KladLend</a>
+      <a class="side-link {% if page.url contains '11-servers' or page.url contains '/servers/' %}active{% endif %}" href="{{ '/11-servers.html' | relative_url }}"><i>11</i> Серверы KladLend</a>
       <div class="side-label side-gap">ДРУГИЕ РАЗДЕЛЫ</div>
       <a class="side-link {% if page.url contains '09-projects' %}active{% endif %}" href="{{ '/09-projects.html' | relative_url }}"><i>09</i> Другие проекты</a>
       <a class="side-link {% if page.url contains '10-development' %}active{% endif %}" href="{{ '/10-development.html' | relative_url }}"><i>10</i> Разработка</a>
+      <a class="side-link {% if page.url contains '13-wiki-history' %}active{% endif %}" href="{{ '/13-wiki-history.html' | relative_url }}"><i>13</i> Версии Wiki</a>
       <div class="sidebar-note"><span class="note-icon">✦</span><b>Архив KladLend</b><p>Единая точка входа в мир, игры и историю проекта.</p></div>
     </aside>
     <main class="content">
@@ -59,7 +63,7 @@
       <article class="article">
         {{ content }}
       </article>
-      <footer class="page-footer"><span>KLADLEND WIKI</span><span>Документация авторского проекта</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">НАВЕРХ ↑</a></footer>
+      <footer class="page-footer"><span>KLADLEND WIKI · v0.3</span><span>Документация авторского проекта</span><a href="{{ '/13-wiki-history.html' | relative_url }}">ИСТОРИЯ ВЕРСИЙ ↗</a><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">НАВЕРХ ↑</a></footer>
     </main>
   </div>
 </body>
