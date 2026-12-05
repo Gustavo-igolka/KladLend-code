@@ -62,3 +62,16 @@ a{color:var(--gold2);text-decoration:none}a:hover{color:#ffe0a6}
 .catalog-grid a:hover{box-shadow:0 9px 24px #00000030}
 @media(max-width:650px){.article-toc{padding:14px 15px}.article-toc ol{grid-template-columns:1fr;gap:2px}.article-toc li a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.article-toc li a{transition:none}}
+
+
+/* Music archive and inline audio players */
+.article audio{display:block;width:100%;max-width:560px;margin:10px 0 4px;filter:sepia(.12) saturate(.8)}
+.audio-player,.audio-entry{padding:16px 18px;margin:16px 0 22px;border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:5px;background:linear-gradient(120deg,#211e1b,#17171c)}
+.audio-player p,.audio-entry p{margin:0 0 9px;font-size:12px}
+.audio-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 30px}
+.audio-entry{margin:0;min-width:0}
+.audio-entry h3{margin:0 0 7px;color:#f0dfc8}
+.audio-entry a{display:inline-block;margin-top:8px;font-size:12px}
+.audio-entry audio{max-width:none}
+.audio-pending{border-left-color:#8b7770}
+@media(max-width:650px){.audio-catalog{grid-template-columns:1fr}.audio-player,.audio-entry{padding:14px}}
