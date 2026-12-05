@@ -13,10 +13,11 @@ title: "LMS — финальные дуэли"
   <a href="lms/old-friend.html"><b>Old Friend</b><span>ДэнДэн против Сани</span></a>
   <a href="lms/you-slow.html"><b>You Slow</b><span>Аномалия против Томаса</span></a>
   <a href="lms/apokalipsis-neo.html"><b>Apokalipsis Neo</b><span>Некромансик или Незрячий против Майора</span></a>
-  <a href="lms/divine-game.html"><b>Divine Game</b><span>The Project против персонажа с id hacker</span></a>
+  <a href="lms/divine-game.html"><b>Divine Game</b><span>The Project против Ратутая</span></a>
   <a href="lms/fatal-ritual.html"><b>FATAL RITUAL</b><span>Самураи Одограда против Детектива</span></a>
   <a href="lms/broken-bond.html"><b>Broken Bond</b><span>Макс против Кирилла</span></a>
 </div>
+<p class="source-note">Примечание: в коде Рататуй по историческим причинам использует внутренний id <code>hacker</code>. Это не отдельный персонаж. Переименование id сбросило бы сохранения игроков; у других персонажей такой особенности нет. <a href="lms/divine-game.html">Подробнее о Divine Game</a>.</p>
 
 <h2>Приоритет выбора музыки</h2>
 <p><code>lms.sk</code> выбирает первый подходящий слой в следующем порядке:</p>
