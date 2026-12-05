@@ -26,6 +26,7 @@ title: "The Project"
   <p>Преследует Ратутая; связан с богами и разрушенным Олимпом.</p>
   <h2>Интересные факты</h2>
   <p>Project описывает себя как механизм, созданный самой вселенной против Ратутая.</p>
+  <p>В ASIM для сюжетной дуэли The Project против Ратутая назначена тема <a href="../lms/divine-game.html">Divine Game</a>.</p>
   <h2>Связанные LMS</h2>
   <ul>
     <li><a href="../lms/divine-game.html">Divine Game</a> — сюжетная LMS-тема ASIM.</li>
