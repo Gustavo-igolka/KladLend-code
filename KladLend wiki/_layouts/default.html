@@ -99,9 +99,23 @@
 
       <script>
         document.addEventListener('DOMContentLoaded', function () {
+          const storageKey = 'kladlend_secret_quest_progress_v2';
+          const params = new URLSearchParams(window.location.search);
+          if (params.has('reset-secret-quest')) {
+            try {
+              localStorage.removeItem(storageKey);
+            } catch (error) {
+              // The command still cleans its URL if browser storage is unavailable.
+            }
+            params.delete('reset-secret-quest');
+            const cleanQuery = params.toString();
+            const cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+            window.alert('Прогресс секретного квеста сброшен. Начни с первой кнопки!');
+          }
+
           const article = document.querySelector('.article');
           if (!article) return;
-          const storageKey = 'kladlend_secret_quest_progress_v2';
           const secretUrl = "{{ '/secret-archive-7f3a.html' | relative_url }}";
           const secretPath = new URL(secretUrl, window.location.origin).pathname.replace(/\\/+$/, '');
           const currentPath = window.location.pathname.replace(/\\/+$/, '');
