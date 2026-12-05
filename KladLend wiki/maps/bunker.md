@@ -12,6 +12,7 @@ title: "Бункер"
     <div><small>ПРОЕКТ</small><strong>KladLend ASIM</strong></div>
     <div><small>СТАТУС СВЕДЕНИЙ</small><strong>Лорная связь подтверждена</strong></div>
   </div>
+<details class="secret-quest"><summary aria-label="Секретная кнопка 5">✦</summary><p>Теперь найди карточку брата Кирилла. Он дальнобойный убийца ASIM, а его личная LMS-тема называется Broken Bond.</p></details>
 </div>
 <h2>История и происхождение</h2>
 <p>Связан с поселением Ильи на краю карты Polit. В справочной базе локация ASIM обозначена как Бункер.</p>
