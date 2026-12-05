@@ -4,7 +4,6 @@ lang: ru
 baseurl: "/KladLend-code"
 url: "https://gustavo-igolka.github.io"
 markdown: kramdown
-permalink: /:basename.html
 
 plugins:
   - jekyll-relative-links
