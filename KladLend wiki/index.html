@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>KLADLEND :// asymhorror — вики</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b0c;
+  --bg-1:#101215;
+  --panel:#15171a;
+  --panel-2:#1b1e22;
+  --line:#26292e;
+  --line-soft:#1e2124;
+  --text:#e9e6dc;
+  --text-dim:#9a9ea5;
+  --text-faint:#63676d;
+
+  --amber:#e8963c;
+  --amber-dim:#7a5a2c;
+  --maniac:#d1453b;
+  --maniac-dim:#5a2420;
+  --rusher:#45b8a6;
+  --rusher-dim:#1f4a44;
+  --guard:#8477d6;
+  --guard-dim:#3b3568;
+  --support:#7ebd6a;
+  --support-dim:#354d2c;
+  --gold:#d9b25c;
+
+  --radius:2px;
+  --font-d:'Orbitron',sans-serif;
+  --font-m:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-m);
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+  pointer-events:none;
+  z-index:9998;
+  mix-blend-mode:overlay;
+}
+::selection{background:var(--amber);color:#12100a;}
+
+a{color:var(--amber);text-decoration:none;}
+h1,h2,h3,h4{font-family:var(--font-d);margin:0;letter-spacing:.02em;}
+code{font-family:var(--font-m);}
+
+/* ===== TOP BAR ===== */
+.topbar{
+  position:sticky; top:0; z-index:500;
+  display:flex; align-items:center; gap:14px;
+  padding:12px 18px;
+  background:rgba(10,11,12,0.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .burger{
+  display:none;
+  width:34px;height:34px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--text);
+  align-items:center;justify-content:center;
+  cursor:pointer;
+  font-size:16px;
+  flex-shrink:0;
+}
+.logo{
+  font-family:var(--font-d);
+  font-weight:900;
+  font-size:15px;
+  letter-spacing:.08em;
+  color:var(--text);
+  display:flex; align-items:center; gap:8px;
+  white-space:nowrap;
+}
+.logo .dot{
+  width:8px;height:8px;background:var(--amber);
+  animation:blink 1.6s steps(1) infinite;
+  flex-shrink:0;
+}
+.logo small{color:var(--text-faint);font-family:var(--font-m);font-weight:400;font-size:10px;}
+@keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:.15;}}
+
+.topbar .path{
+  margin-left:auto;
+  color:var(--text-faint);
+  font-size:11px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.topbar .path b{color:var(--text-dim);font-weight:600;}
+
+/* ===== LAYOUT ===== */
+.shell{
+  display:grid;
+  grid-template-columns:230px 1fr;
+  min-height:100vh;
+}
+.sidebar{
+  border-right:1px solid var(--line);
+  padding:18px 0 40px;
+  background:var(--bg-1);
+  position:sticky; top:49px;
+  align-self:start;
+  height:calc(100vh - 49px);
+  overflow-y:auto;
+}
+.sidebar .grp{
+  padding:0 16px;
+  margin-bottom:6px;
+}
+.sidebar .grp-label{
+  font-size:10px;
+  letter-spacing:.14em;
+  color:var(--text-faint);
+  text-transform:uppercase;
+  margin:20px 0 8px;
+  padding:0 16px;
+}
+.sidebar .grp-label:first-child{margin-top:0;}
+.navlink{
+  display:flex; align-items:center; gap:9px;
+  padding:8px 16px;
+  color:var(--text-dim);
+  font-size:13px;
+  cursor:pointer;
+  border-left:2px solid transparent;
+  transition:background .12s, color .12s, border-color .12s;
+}
+.navlink:hover{background:var(--panel);color:var(--text);}
+.navlink.active{
+  color:var(--text);
+  background:var(--panel);
+  border-left-color:var(--amber);
+}
+.navlink .ico{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--text-faint);
+  flex-shrink:0;
+}
+.navlink.active .ico{background:var(--amber);}
+
+.main{
+  padding:34px 34px 90px;
+  max-width:920px;
+}
+.section{display:none;animation:fadein .25s ease;}
+.section.active{display:block;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+.eyebrow{
+  font-family:var(--font-m);
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin-bottom:10px;
+  display:flex; align-items:center; gap:8px;
+}
+.eyebrow::before{content:"//";color:var(--text-faint);}
+h1.title{font-size:30px;color:var(--text);margin-bottom:6px;}
+.subtitle{color:var(--text-dim);font-size:14px;max-width:64ch;margin-bottom:28px;}
+
+/* ===== CARDS / PANELS ===== */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:20px 22px;
+  margin-bottom:16px;
+}
+.panel h3{font-size:15px;margin-bottom:10px;color:var(--text);}
+.panel p{margin:0 0 10px;color:var(--text-dim);}
+.panel p:last-child{margin-bottom:0;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+
+/* accordion */
+.acc{border:1px solid var(--line);margin-bottom:10px;background:var(--panel);}
+.acc-head{
+  display:flex; align-items:center; gap:12px;
+  padding:14px 18px;
+  cursor:pointer;
+  user-select:none;
+}
+.acc-num{
+  font-family:var(--font-d);
+  font-size:12px;
+  color:var(--amber);
+  border:1px solid var(--amber-dim);
+  width:26px;height:26px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.acc-head b{color:var(--text);font-size:14px;font-weight:600;flex:1;}
+.acc-head .chev{color:var(--text-faint);transition:transform .2s;font-size:11px;}
+.acc.open .chev{transform:rotate(90deg);}
+.acc-body{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .25s ease;
+  border-top:1px solid transparent;
+}
+.acc.open .acc-body{border-top:1px solid var(--line);}
+.acc-body-inner{padding:16px 18px 18px 56px;color:var(--text-dim);}
+.acc-body-inner p{margin:0 0 10px;}
+.acc-body-inner p:last-child{margin-bottom:0;}
+.acc-body-inner ul{margin:8px 0;padding-left:18px;}
+.acc-body-inner li{margin-bottom:5px;}
+
+/* character cards */
+.char-card{
+  border:1px solid var(--line);
+  background:var(--panel);
+  margin-bottom:20px;
+  overflow:hidden;
+}
+.char-head{
+  padding:16px 20px;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  border-bottom:1px solid var(--line);
+  flex-wrap:wrap;
+}
+.char-head h3{font-size:18px;letter-spacing:.03em;}
+.char-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.tag{
+  font-family:var(--font-m);
+  font-size:10px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:3px 8px;
+  border:1px solid;
+  white-space:nowrap;
+}
+.tag.hp{color:var(--text-dim);border-color:var(--line);}
+.char-body{padding:16px 20px 20px;}
+.starter{
+  font-size:12.5px;color:var(--text-faint);margin-bottom:14px;
+  padding-bottom:12px;border-bottom:1px dashed var(--line-soft);
+}
+.starter b{color:var(--text-dim);font-weight:600;}
+
+.ability{
+  display:grid;
+  grid-template-columns:30px 1fr;
+  gap:12px;
+  padding:10px 0;
+  border-top:1px solid var(--line-soft);
+}
+.ability:first-of-type{border-top:none;}
+.ability .n{
+  font-family:var(--font-d);
+  font-size:11px;color:var(--text-faint);
+  padding-top:2px;
+}
+.ability .name{color:var(--text);font-weight:600;font-size:13.5px;margin-bottom:3px;}
+.ability .desc{color:var(--text-dim);font-size:13px;}
+.ability .desc .num{color:var(--amber);font-weight:600;}
+
+/* accent variants for maniac/class */
+.acc-maniac .char-head{border-bottom-color:var(--maniac-dim);}
+.acc-maniac .n{color:var(--maniac);}
+.acc-rusher .n{color:var(--rusher);}
+.acc-guard .n{color:var(--guard);}
+.acc-support .n{color:var(--support);}
+
+.class-banner{
+  display:flex;align-items:center;gap:10px;
+  margin:34px 0 16px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--line);
+}
+.class-banner:first-child{margin-top:0;}
+.class-banner .swatch{width:10px;height:10px;flex-shrink:0;}
+.class-banner h2{font-size:17px;color:var(--text);}
+.class-banner .desc{color:var(--text-faint);font-size:12.5px;margin-left:4px;}
+
+/* table */
+table.datatable{width:100%;border-collapse:collapse;font-size:13px;}
+table.datatable th{
+  text-align:left;color:var(--text-faint);
+  font-weight:600;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  padding:8px 10px;border-bottom:1px solid var(--line);
+}
+table.datatable td{padding:8px 10px;border-bottom:1px solid var(--line-soft);color:var(--text-dim);}
+table.datatable tr:last-child td{border-bottom:none;}
+table.datatable td.num{color:var(--gold);font-weight:600;text-align:right;white-space:nowrap;}
+table.datatable td.val{color:var(--text);text-align:left;white-space:normal;word-break:break-word;}
+table.datatable td.evt{color:var(--text);}
+
+/* jukebox / audio player */
+.jukebox{
+  border:1px solid var(--line);
+  background:var(--bg-1);
+  margin:14px 0 18px;
+}
+.jukebox-track{
+  display:grid;
+  grid-template-columns:36px 1fr auto;
+  align-items:center;
+  gap:12px;
+  padding:10px 14px;
+  border-bottom:1px solid var(--line-soft);
+  position:relative;
+  overflow:hidden;
+}
+.jukebox-track:last-child{border-bottom:none;}
+.jukebox-track .jb-fill{
+  position:absolute; inset:0;
+  width:0%;
+  background:linear-gradient(90deg, rgba(232,150,60,0.10), rgba(232,150,60,0.03));
+  pointer-events:none;
+  transition:width .15s linear;
+}
+.jb-play{
+  width:32px;height:32px;
+  flex-shrink:0;
+  border:1px solid var(--amber-dim);
+  background:var(--panel);
+  color:var(--amber);
+  font-family:var(--font-m);
+  font-size:12px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  position:relative;
+  z-index:1;
+}
+.jb-play:hover{border-color:var(--amber);}
+.jukebox-track.playing .jb-play{background:var(--amber);color:#12100a;}
+.jb-info{position:relative;z-index:1;min-width:0;}
+.jb-name{color:var(--text);font-size:13.5px;font-weight:600;}
+.jb-sub{color:var(--text-faint);font-size:11.5px;margin-top:2px;}
+.jb-time{
+  position:relative;z-index:1;
+  font-size:11.5px;color:var(--text-faint);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.jukebox-track.playing .jb-time{color:var(--amber);}
+.jukebox-note{padding:10px 14px;font-size:11.5px;color:var(--text-faint);border-top:1px solid var(--line-soft);}
+
+/* 3d skin viewer (display-only, based on skin3d.html engine) */
+.sk3d-wrap{display:flex;flex-direction:column;gap:12px;}
+.sk3d-viewport{
+  position:relative;
+  width:100%;
+  max-width:320px;
+  aspect-ratio:1/1;
+  margin:0 auto;
+  background:radial-gradient(circle at 50% 30%, #202329 0%, var(--bg-1) 70%);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  perspective:900px;
+  touch-action:none;
+  cursor:grab;
+}
+.sk3d-viewport.dragging{cursor:grabbing;}
+.sk3d-scene{
+  position:absolute; left:50%; top:56%;
+  width:0; height:0;
+  transform-style:preserve-3d;
+  transform:translateZ(-60px) rotateX(-14deg) rotateY(28deg);
+}
+.sk3d-part{position:absolute; left:0; top:0; transform-style:preserve-3d;}
+.sk3d-face{
+  position:absolute;
+  background-repeat:no-repeat;
+  image-rendering:pixelated;
+  image-rendering:-moz-crisp-edges;
+  image-rendering:crisp-edges;
+  backface-visibility:hidden;
+}
+.sk3d-hint{font-size:11px;color:var(--text-faint);text-align:center;margin:-4px 0 0;transition:opacity .2s;}
+.sk3d-controls{display:flex;flex-direction:column;gap:8px;max-width:320px;margin:0 auto;width:100%;}
+.sk3d-row{display:flex;gap:6px;flex-wrap:wrap;}
+.sk3d-btn{
+  flex:1;min-width:56px;
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  color:var(--text-dim);
+  font-family:var(--font-m);
+  font-size:11.5px;
+  padding:7px 4px;
+  border-radius:var(--radius);
+  text-align:center;
+  cursor:pointer;
+  user-select:none;
+}
+.sk3d-btn:hover{border-color:var(--amber-dim);color:var(--text);}
+.sk3d-btn.active{border-color:var(--amber);color:var(--amber);}
+.sk3d-zoomrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:7px 12px;}
+.sk3d-zoomrow span{font-size:11px;color:var(--text-faint);white-space:nowrap;}
+.sk3d-zoomrow input[type=range]{width:100%;accent-color:var(--amber);}
+.sk3d-current{font-size:12px;color:var(--text-faint);text-align:center;}
+.sk3d-current b{color:var(--text);}
+.skin-pick-table td.evt{cursor:pointer;}
+.skin-pick-table tr.sk-active td{color:var(--amber);}
+.skin-pick-table tr.sk-active td.evt{color:var(--amber);}
+
+/* map card */
+.map-card{border:1px solid var(--line);background:var(--panel);margin-bottom:18px;}
+.map-head{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px;}
+.map-head h3{font-size:17px;}
+.status{font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border:1px solid;}
+.status.done{color:var(--support);border-color:var(--support-dim);}
+.status.wip{color:var(--amber);border-color:var(--amber-dim);}
+.status.none{color:var(--text-faint);border-color:var(--line);}
+.rooms{padding:16px 20px 20px;display:grid;gap:10px;}
+.room{border-left:2px solid var(--line);padding:2px 0 2px 14px;}
+.room .rname{color:var(--text);font-weight:600;font-size:13.5px;}
+.room .rlinks{color:var(--text-faint);font-size:11.5px;margin:2px 0 4px;}
+.room .rlinks b{color:var(--amber);font-weight:500;}
+.room .rfact{color:var(--text-dim);font-size:12.5px;}
+.gen-mark{color:var(--gold);font-size:11px;margin-left:6px;}
+
+/* lore timeline */
+.timeline{position:relative;padding-left:26px;margin-top:10px;}
+.timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:var(--line);}
+.tl-item{position:relative;margin-bottom:26px;}
+.tl-item::before{content:"";position:absolute;left:-26px;top:4px;width:9px;height:9px;background:var(--bg);border:2px solid var(--amber);border-radius:50%;}
+.tl-item h4{font-size:15.5px;color:var(--text);margin-bottom:2px;}
+.tl-item .meta{color:var(--text-faint);font-size:11px;margin-bottom:8px;}
+.tl-item p{color:var(--text-dim);margin:0 0 8px;font-size:13.5px;}
+.tl-item ul{margin:6px 0;padding-left:18px;color:var(--text-dim);font-size:13px;}
+.tl-item .names{color:var(--text-faint);font-size:12px;margin-bottom:8px;}
+.tl-item .names b{color:var(--text-dim);font-weight:600;}
+
+.callout{
+  border-left:2px solid var(--amber);
+  background:var(--panel-2);
+  padding:12px 16px;
+  font-size:13px;
+  color:var(--text-dim);
+  margin:16px 0;
+}
+.callout b{color:var(--amber);}
+
+.future-flag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--maniac); border:1px solid var(--maniac-dim);
+  padding:3px 9px; margin-bottom:14px;
+}
+
+/* HUD ticker */
+.hud{
+  position:fixed; left:0; right:0; bottom:0; z-index:600;
+  background:rgba(10,11,12,0.94);
+  border-top:1px solid var(--line);
+  padding:7px 18px;
+  font-family:var(--font-m);
+  font-size:11px;
+  color:var(--text-faint);
+  display:flex; align-items:center; gap:10px;
+  backdrop-filter:blur(4px);
+}
+.hud .lbl{color:var(--amber);flex-shrink:0;}
+.hud .msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.main{padding-bottom:64px;}
+
+/* mobile */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;}
+  .topbar .burger{display:flex;}
+  .sidebar{
+    position:fixed; top:0; left:0; height:100vh;
+    width:250px; z-index:700;
+    transform:translateX(-100%);
+    transition:transform .22s ease;
+    padding-top:60px;
+  }
+  .sidebar.open{transform:translateX(0);}
+  .overlay.show{display:block;}
+  .main{padding:22px 16px 90px;max-width:100%;overflow-x:hidden;}
+  .grid2,.grid3{grid-template-columns:1fr;}
+  h1.title{font-size:24px;}
+  .topbar .path{display:none;}
+  .acc-body-inner{padding-left:20px;}
+  .panel{padding:16px;}
+  table.datatable{display:block;width:100%;}
+  table.datatable td, table.datatable th{word-break:break-word;}
+  table.datatable td code, .panel code{word-break:break-all;white-space:normal;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="burger" id="burgerBtn" aria-label="Меню">☰</button>
+  <div class="logo"><span class="dot"></span>KLADLEND<small>://asymhorror.wiki</small></div>
+  <div class="path" id="pathLabel"><b>~/kladlend</b> $ open обзор</div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="grp-label">Начало</div>
+    <div class="navlink active" data-tab="overview"><span class="ico"></span>Обзор проекта</div>
+
+    <div class="grp-label">Справочник</div>
+    <div class="navlink" data-tab="commands"><span class="ico"></span>Команды</div>
+    <div class="navlink" data-tab="mechanics"><span class="ico"></span>Механики</div>
+    <div class="navlink" data-tab="maniacs"><span class="ico"></span>Убийцы</div>
+    <div class="navlink" data-tab="survivors"><span class="ico"></span>Выжившие</div>
+    <div class="navlink" data-tab="skins"><span class="ico"></span>Скины</div>
+    <div class="navlink" data-tab="music"><span class="ico"></span>Музыка</div>
+    <div class="navlink" data-tab="future"><span class="ico"></span>Будущие персонажи</div>
+    <div class="navlink" data-tab="events"><span class="ico"></span>Ивенты</div>
+    <div class="navlink" data-tab="maps"><span class="ico"></span>Карты</div>
+
+    <div class="grp-label">Мир</div>
+    <div class="navlink" data-tab="lore"><span class="ico"></span>Лор КладЛенда</div>
+
+    <div class="grp-label">Обновления</div>
+    <div class="navlink" data-tab="changes"><span class="ico"></span>Последние изменения</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ========== OVERVIEW ========== -->
+    <section class="section active" id="sec-overview">
+      <div class="eyebrow">добро пожаловать</div>
+      <h1 class="title">Kladlend АSIM</h1>
+      <p class="subtitle">Финальная часть серии — Minecraft-сервер жанра асимметричный хоррор. Один убийца, несколько выживших. Сеттинг, локации, выжившие и убийцы основаны на самом КладЛенде — это сага о том, что и есть такое КладЛенд. Прежнее рабочее название — «Kladlend ???».</p>
+
+      <div class="panel">
+        <h3>Что это за вики</h3>
+        <p>Здесь собраны механики режима, все персонажи (за убийцу и за выживших), описание карт и полная хроника серверов КладЛенд, из которой вырос сеттинг этого асимхоррора.</p>
+        <p>Версия справочника механик и гайда персонажей: <b style="color:var(--text)" class="wiki-version">2.0</b>.</p>
+      </div>
+
+      <div class="panel" style="border-color:var(--gold);">
+        <h3 style="color:var(--gold);">2.0 — «Теперь видно, кто есть кто»</h3>
+        <p>Главное событие обновления — полноценная система именных скинов: у каждого из 12 персонажей теперь свой узнаваемый облик, привязанный не к игроку, а к роли на раунд. Подробности — в разделе «Механики», п.22.</p>
+      </div>
+
+      <div class="grid3">
+        <div class="panel" style="margin-bottom:0;">
+          <h3 style="color:var(--maniac)">3 убийцы</h3>
+          <p>ДэнДэн, Некромансик и The Anomaly (класс «Сталкер»). У всех — общий Каменный меч (М1) с откатом 5 сек.</p>
+        </div>
+        <div class="panel" style="margin-bottom:0;">
+          <h3 style="color:var(--rusher)">9 выживших</h3>
+          <p>Три класса: Выживальщик — три персонажа (Андрей, Рататуй, Кирилл), Страж и Поддержка — по три (Михуилонг, Илья, Маёр / МякШмяка, Томас, Саня). Плюс концепт, ещё не реализованный в коде.</p>
+        </div>
+        <div class="panel" style="margin-bottom:0;">
+          <h3 style="color:var(--gold)">2 системы прогресса</h3>
+          <p>«Злость» решает, кто станет убийцей. Уровни и XP — отдельная, независимая прокачка персонажей.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Выбор персонажа</h3>
+        <p><code>/choosemaniac</code> — за убийцу, <code>/choosesurvivor</code> — за выжившего. Это только предпочтение: кто именно станет убийцей в конкретном раунде, решает злость. Повторно брать одного и того же выжившего можно — никто не запрещает.</p>
+      </div>
+
+      <div class="panel" style="border-color:var(--amber-dim);">
+        <h3 style="display:flex;align-items:center;gap:8px;">
+          <span style="width:8px;height:8px;background:var(--support);flex-shrink:0;border-radius:50%;display:inline-block;"></span>
+          Подключение к серверу
+        </h3>
+        <table class="datatable" style="margin-bottom:2px;">
+          <tr><td class="evt" style="width:38%;">Версия</td><td class="val">1.19.4</td></tr>
+          <tr><td class="evt">Моды</td><td class="val">нет, ванильный клиент</td></tr>
+          <tr><td class="evt">Ресурспак</td><td class="val" style="color:var(--amber);">потребуется — задействован для ЛМС · пока отключён, не работает</td></tr>
+          <tr><td class="evt">IP</td><td class="val"><code id="serverIp" style="color:var(--text);cursor:pointer;word-break:break-all;" title="Нажми, чтобы скопировать">dgdgsfdsg.aternos.me:41071</code></td></tr>
+        </table>
+        <p style="font-size:11.5px;color:var(--text-faint);margin-top:10px;">Сервер на Aternos — заходить только когда он включён хостом. Ресурспак сейчас отдаётся сервером, но не активен: до включения не запрашивается и на геймплей не влияет.</p>
+      </div>
+
+      <div class="callout"><b>Мета-факт:</b> имена персонажей — не выдумка. Это реальные ники игроков, стоявшие за КладЛендом на протяжении двух лет: Тыщя/Ratatuy, Михуилонг, ДэнДэн, МякШмяк, Verstappenk0, Илья. Раздел «Лор» рассказывает, откуда они взялись.</p>
+      </div>
+    </section>
+
+    <!-- ========== COMMANDS ========== -->
+    <section class="section" id="sec-commands">
+      <div class="eyebrow">справочник</div>
+      <h1 class="title">Команды</h1>
+      <p class="subtitle">Полный список команд сервера — от базовых игровых до административных.</p>
+
+      <div class="class-banner" style="margin-top:0;">
+        <div class="swatch" style="background:var(--rusher)"></div>
+        <h2>Для всех игроков</h2>
+      </div>
+      <div class="panel">
+        <table class="datatable">
+          <tr><th>Команда</th><th>Описание</th></tr>
+          <tr><td class="evt"><code>/choosemaniac</code></td><td>Вызывает меню выбора предпочтительного маньяка.</td></tr>
+          <tr><td class="evt"><code>/choosesurvivor</code></td><td>Вызывает меню выбора предпочтительного выжившего.</td></tr>
+          <tr><td class="evt"><code>/levels</code></td><td>Открыть меню со своими уровнями и прогрессом по каждому персонажу.</td></tr>
+          <tr><td class="evt"><code>/anger</code></td><td>Посмотреть список всех игроков и их текущие очки злости.</td></tr>
+          <tr><td class="evt"><code>/money</code></td><td>Узнать свой баланс игровой валюты.</td></tr>
+          <tr><td class="evt"><code>/stats</code></td><td>Посмотреть общую статистику побед выживших и убийц.</td></tr>
+          <tr><td class="evt"><code>/skinshop</code></td><td>Магазин скинов: экран персонажей → экран его покупных скинов (классика видна, но не продаётся; милстоуны не показываются).</td></tr>
+          <tr><td class="evt"><code>/skins</code></td><td>Выбор скина: экран персонажей → все его скины (классика, милстоуны со статусом открыт/заблокирован, купленные/некупленные магазинные) — клик по разлоченному переключает надетый.</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Предметы в лобби (альтернатива командам)</h3>
+        <p style="margin-bottom:12px;">Семь именных предметов в инвентаре, доступны только в лобби между раундами — на время раунда пропадают, после раунда возвращаются автоматически. Механика подробнее в разделе «Механики», п.20.</p>
+        <table class="datatable">
+          <tr><th>Предмет</th><th>Заменяет команду</th></tr>
+          <tr><td class="evt">Салатовый краситель</td><td><code>/choosesurvivor</code></td></tr>
+          <tr><td class="evt">Звезда края</td><td><code>/choosemaniac</code></td></tr>
+          <tr><td class="evt">Книга</td><td><code>/levels</code></td></tr>
+          <tr><td class="evt">Пороховая пыль</td><td><code>/anger</code></td></tr>
+          <tr><td class="evt">Изумруд</td><td><code>/money</code></td></tr>
+          <tr><td class="evt">Золотой слиток</td><td><code>/skinshop</code></td></tr>
+          <tr><td class="evt">Аметистовый осколок</td><td><code>/skins</code></td></tr>
+        </table>
+      </div>
+
+      <div class="class-banner">
+        <div class="swatch" style="background:var(--maniac)"></div>
+        <h2>Для модераторов / администраторов</h2>
+        <span class="desc">— требуют прав OP</span>
+      </div>
+
+      <div class="panel">
+        <h3>Управление раундами и игровым процессом</h3>
+        <table class="datatable">
+          <tr><th>Команда</th><th>Описание</th></tr>
+          <tr><td class="evt"><code>/startround &lt;карта|random&gt;</code></td><td>Запустить раунд на указанной или случайной карте.</td></tr>
+          <tr><td class="evt"><code>/endround</code></td><td>Принудительно завершить текущий раунд.</td></tr>
+          <tr><td class="evt"><code>/autoround</code></td><td>Переключить режим автоматического запуска раундов по таймеру.</td></tr>
+          <tr><td class="evt"><code>/resetgens</code></td><td>Вручную сбросить все починенные генераторы и вернуть их в состояние наковален.</td></tr>
+          <tr><td class="evt"><code>/bustxp</code></td><td>Тумблер буста опыта ×2 — действует на весь получаемый опыт разом: способности, генераторы, ЛМС.</td></tr>
+          <tr><td class="evt"><code>/eventplay</code></td><td>Мгновенно активировать или сбросить текущий праздничный ивент.</td></tr>
+          <tr><td class="evt"><code>/debug</code></td><td>Режим с укороченными таймерами (реванш-экран, финальная дуэль) для быстрых тестовых прогонов раунда.</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Магазин скинов</h3>
+        <table class="datatable">
+          <tr><th>Команда</th><th>Описание</th></tr>
+          <tr><td class="evt"><code>/addshopskin &lt;charid&gt; &lt;skinid&gt; &lt;цена&gt;</code></td><td>Зарегистрировать новый скин в магазине для персонажа.</td></tr>
+          <tr><td class="evt"><code>/removeshopskin &lt;charid&gt; &lt;skinid&gt;</code></td><td>Убрать скин из магазина.</td></tr>
+          <tr><td class="evt"><code>/listshopskins &lt;charid&gt;</code></td><td>Посмотреть список магазинных скинов персонажа.</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Отладка (debug.sk)</h3>
+        <table class="datatable">
+          <tr><th>Команда</th><th>Описание</th></tr>
+          <tr><td class="evt"><code>/debugmoney &lt;число&gt;</code></td><td>Накинуть себе денег без грайнда.</td></tr>
+          <tr><td class="evt"><code>/debugmilestone &lt;charid&gt; &lt;25|50|75|100&gt;</code></td><td>Мгновенно прогнать реальный <code>unlockMilestone()</code> для персонажа — тестирует настоящую логику разлока, а не эмуляцию.</td></tr>
+          <tr><td class="evt"><code>/debugunlockskin &lt;charid&gt; &lt;skinid&gt;</code></td><td>Разлочить + выбрать + надеть любой скин напрямую по id, минуя магазин и уровни.</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Настройка карт и точек спавна</h3>
+        <table class="datatable">
+          <tr><th>Команда</th><th>Описание</th></tr>
+          <tr><td class="evt"><code>/addmap &lt;название&gt;</code></td><td>Добавить новую карту в глобальный список.</td></tr>
+          <tr><td class="evt"><code>/listmaps</code></td><td>Посмотреть список всех зарегистрированных карт.</td></tr>
+          <tr><td class="evt"><code>/checkround &lt;карта&gt;</code></td><td>Проверить готовность карты к игре (наличие точек спавна и настроек).</td></tr>
+          <tr><td class="evt"><code>/setmaniacspawn &lt;карта&gt;</code></td><td>Установить точку появления маньяка на карте.</td></tr>
+          <tr><td class="evt"><code>/setsurvivorspawn &lt;карта&gt;</code></td><td>Добавить точку появления выжившего на карте.</td></tr>
+          <tr><td class="evt"><code>/setitemspawn &lt;карта&gt;</code></td><td>Добавить точку появления предметного лута (аптечка/скорость).</td></tr>
+          <tr><td class="evt"><code>/setlobby</code></td><td>Установить точку спавна в общем лобби.</td></tr>
+          <tr><td class="evt"><code>/setwaitmaniac</code></td><td>Установить точку в комнате ожидания маньяка.</td></tr>
+          <tr><td class="evt"><code>/setwaitsurvivor</code></td><td>Установить точку в комнате ожидания выживших.</td></tr>
+          <tr><td class="evt"><code>/setgensrequired &lt;число&gt;</code></td><td>Задать количество генераторов, необходимых для победы выживших.</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Настройка музыки и звуков</h3>
+        <table class="datatable">
+          <tr><th>Команда</th><th>Описание</th></tr>
+          <tr><td class="evt"><code>/setambient &lt;карта&gt; &lt;звук&gt; &lt;длительность&gt;</code></td><td>Задать фоновый эмбиент для карты.</td></tr>
+          <tr><td class="evt"><code>/clearambient &lt;карта&gt;</code></td><td>Удалить фоновый эмбиент с карты.</td></tr>
+          <tr><td class="evt"><code>/setchasemusic &lt;маньяк&gt; &lt;звук&gt; &lt;длительность&gt;</code></td><td>Задать музыку погони для конкретного убийцы.</td></tr>
+          <tr><td class="evt"><code>/clearchasemusic &lt;маньяк&gt;</code></td><td>Удалить музыку погони у маньяка.</td></tr>
+          <tr><td class="evt"><code>/setmenumusic &lt;звук&gt; &lt;длительность&gt;</code></td><td>Установить фоновую музыку для лобби/меню.</td></tr>
+          <tr><td class="evt"><code>/clearmenumusic</code></td><td>Убрать музыку из лобби.</td></tr>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Инструменты разработчика (debug.sk)</h3>
+        <p style="margin-bottom:12px;">Набор для соло-тестирования без второго игрока — не требует реального раунда с несколькими участниками:</p>
+        <ul style="color:var(--text-dim);padding-left:18px;">
+          <li>Мгновенная выдача кита и именного скина (п.22 «Механик») любого персонажа по выбору, включая маньяков</li>
+          <li>Фейковые предпочтения роли — можно подставить любой результат <code>/choosemaniac</code> / <code>/choosesurvivor</code>, не проходя реальный отбор по злости</li>
+          <li>Полный хил по команде, без завязки на способности персонажей</li>
+          <li>Принудительный обрыв текущего раунда</li>
+        </ul>
+        <p style="font-size:11.5px;color:var(--text-faint);margin-top:10px;">Работает в связке с командой <code>/debug</code> (укороченные таймеры) — вместе ускоряют тестовые прогоны любой механики.</p>
+      </div>
+    </section>
+
+    <!-- ========== MECHANICS ========== -->
+    <section class="section" id="sec-mechanics">
+      <div class="eyebrow">справочник</div>
+      <h1 class="title">Механики игры</h1>
+      <p class="subtitle">Полный список системных механик режима — от подготовки карты админом до системы скинов. Версия <span class="wiki-version">2.0</span>.</p>
+
+      <div id="accMechanics"></div>
+    </section>
+
+    <!-- ========== MANIACS ========== -->
+    <section class="section" id="sec-maniacs">
+      <div class="eyebrow">за убийцу</div>
+      <h1 class="title">Убийцы</h1>
+      <p class="subtitle">У всех убийц одинаковое базовое оружие и одинаковое здоровье — убийцу нельзя убить или ранить, только оглушить, замедлить и т.д.</p>
+
+      <div class="panel">
+        <h3>Каменный меч — М1 (общее для всех)</h3>
+        <p>Базовая атака. Откат между ударами <b style="color:var(--text)">5 сек</b> — общий для всех убийц, тратится и на промах, не только на попадание: спамить кликами бесполезно, следующий удар доступен ровно через 5 сек после ЛЮБОГО замаха.</p>
+        <p>Радиус удара: 3 блока. Урон: 5 хп. XP не даёт никогда.</p>
+        <p>Урон игрок → игрок в принципе возможен только через удар именно каменным мечом — голым кулаком или любым другим предметом в руке маньяк урон не наносит. Выжившие друг друга мечом или кулаком убить не могут вообще: весь урон между выжившими отключён.</p>
+      </div>
+
+      <div class="callout"><b>Погоня:</b> при активном преследовании убийца со временем ускоряется — 15 сек = Speed I, 30 сек = Speed II, 45 сек = Speed III. Подробности — в разделе «Механики», п.17.</div>
+
+      <div id="maniacCards"></div>
+    </section>
+
+    <!-- ========== SURVIVORS ========== -->
+    <section class="section" id="sec-survivors">
+      <div class="eyebrow">за выжившего</div>
+      <h1 class="title">Выжившие</h1>
+      <p class="subtitle">Девять персонажей: Выживальщик (рашер), Страж и Поддержка — по три.</p>
+      <div id="survivorClasses"></div>
+    </section>
+
+    <!-- ========== SKINS ========== -->
+    <section class="section" id="sec-skins">
+      <div class="eyebrow">косметика</div>
+      <h1 class="title">Скины</h1>
+      <p class="subtitle">Скин привязан не к игроку, а к персонажу — какого выбрал на раунд, в том и ходишь. Три источника: классический (открыт всем всегда), милстоун (бесплатный разлок на 25/50/75/100 ур. персонажа) и магазинный (за деньги через <code>/skinshop</code>). Как это работает — в разделе «Механики», п.22.</p>
+
+      <div class="callout"><b>История:</b> раньше на месте скинов была механика памятной брони за милстоуны — вместе с ней тянулся и ванильный баг невидимости (модель прячется, надетая броня — нет). В версии 2.1 броню полностью убрали и заменили системой скинов: милстоуны теперь дают именно скин, а не физическую броню, так что и баг с просвечивающей бронёй больше неактуален.</div>
+
+      <div class="panel">
+        <h3>3D-просмотр</h3>
+        <p style="font-size:12.5px;color:var(--text-faint);margin-bottom:14px;">Клик по скину в таблице ниже показывает его на модели. Тяни мышью/пальцем, чтобы повернуть, или жми кнопки сторон. Файлы текстур подгружаются из репозитория — так же, как треки в разделе «Музыка».</p>
+        <div class="sk3d-wrap">
+          <div class="sk3d-viewport" id="sk3dViewport">
+            <div class="sk3d-scene" id="sk3dScene"></div>
+          </div>
+          <p class="sk3d-hint" id="sk3dHint">Перетащи, чтобы вращать</p>
+          <div class="sk3d-current" id="sk3dCurrent">Скин не выбран — кликни по строке в таблице ниже</div>
+          <div class="sk3d-controls">
+            <div class="sk3d-row">
+              <button class="sk3d-btn" data-view="front">Спереди</button>
+              <button class="sk3d-btn" data-view="back">Сзади</button>
+              <button class="sk3d-btn" data-view="left">Слева</button>
+              <button class="sk3d-btn" data-view="right">Справа</button>
+              <button class="sk3d-btn" data-view="top">Сверху</button>
+              <button class="sk3d-btn" data-view="bottom">Снизу</button>
+            </div>
+            <div class="sk3d-row">
+              <button class="sk3d-btn" id="sk3dAutoBtn" style="flex:0 0 100%;">Автовращение</button>
+            </div>
+            <div class="sk3d-zoomrow">
+              <span>Зум</span>
+              <input type="range" id="sk3dZoom" min="60" max="220" value="130">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="skinsTable"></div>
+    </section>
+
+    <!-- ========== MUSIC ========== -->
+    <section class="section" id="sec-music">
+      <div class="eyebrow">справочник</div>
+      <h1 class="title">Музыка</h1>
+      <p class="subtitle">ЛМС-треки, эмбиент карт, музыка погони и лобби. Логика привязана к дистанции убийца↔выживший — подробнее об этой системе в разделе «Механики», п.16 и п.17.</p>
+
+      <div class="panel">
+        <h3>ЛМС-треки — слои приоритета</h3>
+        <p style="margin-bottom:12px;">Все треки ровно 2:15 — под длину таймера финальной дуэли. Выбираются по слоям — первый подходящий слой перекрывает все следующие:</p>
+        <table class="datatable">
+          <tr><th>Слой</th><th>Условие</th><th>Трек</th></tr>
+          <tr><td class="evt">1. Сюжетные пары</td><td class="val">конкретная пара убийца × выживший</td><td class="val"><i>King of TNT</i> (ДэнДэн + Михуилонг) · <i>You Slow</i> (Аномалия + Томас) · <i>Apokalipsis Neo</i> (Некромансик + Маёр)</td></tr>
+          <tr><td class="evt">2. Праздник / BIG GAME</td><td class="val">идёт ивент — или оба финалиста открыли 4-й милстоун (100 ур.) на своём персонаже</td><td class="val"><i>holiday_now_run</i> · <i>big_game</i></td></tr>
+          <tr><td class="evt">3. Обычный</td><td class="val">по умолчанию</td><td class="val"><i>Kladlend, Now Run</i></td></tr>
+          <tr><td class="evt">4. Скины</td><td class="val" style="color:var(--text-faint);">зарезервирован, ещё не реализован</td><td class="val" style="color:var(--text-faint);">—</td></tr>
+        </table>
+        <p style="margin-top:12px;">Праздничный трек (слой 2) подменяет обычный трек на время любого активного ивента, независимо от того, кто участвует в дуэли. BIG GAME (тоже слой 2) не связан с ивентами — срабатывает в любой обычной игре, если оба финалиста прокачали своего персонажа до максимума. Если дуэль кончается раньше таймера — трек принудительно останавливается при завершении раунда, вне зависимости от слоя.</p>
+      </div>
+
+      <div class="jukebox" id="lmsJukebox">
+        <div class="jukebox-track" data-src="assets/audio/lms/king-of-tnt.mp3">
+          <div class="jb-fill"></div><button class="jb-play" aria-label="Играть">▶</button>
+          <div class="jb-info"><div class="jb-name">King of TNT</div><div class="jb-sub">ДэнДэн + Михуилонг</div></div>
+          <div class="jb-time">2:15</div>
+        </div>
+        <div class="jukebox-track" data-src="assets/audio/lms/you-slow.mp3">
+          <div class="jb-fill"></div><button class="jb-play" aria-label="Играть">▶</button>
+          <div class="jb-info"><div class="jb-name">You Slow</div><div class="jb-sub">Аномалия + Томас</div></div>
+          <div class="jb-time">2:15</div>
+        </div>
+        <div class="jukebox-track" data-src="assets/audio/lms/apokalipsis-neo.mp3">
+          <div class="jb-fill"></div><button class="jb-play" aria-label="Играть">▶</button>
+          <div class="jb-info"><div class="jb-name">Apokalipsis Neo</div><div class="jb-sub">Некромансик + Маёр</div></div>
+          <div class="jb-time">2:15</div>
+        </div>
+        <div class="jukebox-track" data-src="assets/audio/lms/holiday-now-run.mp3">
+          <div class="jb-fill"></div><button class="jb-play" aria-label="Играть">▶</button>
+          <div class="jb-info"><div class="jb-name">holiday_now_run</div><div class="jb-sub">слой 2 · праздничный</div></div>
+          <div class="jb-time">2:15</div>
+        </div>
+        <div class="jukebox-track" data-src="assets/audio/lms/big-game.mp3">
+          <div class="jb-fill"></div><button class="jb-play" aria-label="Играть">▶</button>
+          <div class="jb-info"><div class="jb-name">big_game</div><div class="jb-sub">слой 2 · оба на максимуме</div></div>
+          <div class="jb-time">2:15</div>
+        </div>
+        <div class="jukebox-track" data-src="assets/audio/lms/kladlend-now-run.mp3">
+          <div class="jb-fill"></div><button class="jb-play" aria-label="Играть">▶</button>
+          <div class="jb-info"><div class="jb-name">Kladlend, Now Run</div><div class="jb-sub">слой 3 · обычный</div></div>
+          <div class="jb-time">2:15</div>
+        </div>
+        <div class="jukebox-note">Файлы кладутся в <code>assets/audio/lms/</code> в репозитории под именами выше (или поменяйте пути в коде под свои).</div>
+      </div>
+
+      <div class="panel">
+        <h3>Эмбиент, погоня, меню</h3>
+        <p><b>Эмбиент</b> — фоновый звук конкретной карты, задаётся через <code>/setambient</code>, играет в цикле пока раунд идёт на этой карте. Необязателен.</p>
+        <p><b>Музыка погони</b> — своя для каждого выжившего, задаётся через <code>/setchasemusic &lt;убийца&gt;</code>. Раз в секунду считается дистанция до убийцы: ≤15 блоков — трек включается, &gt;20 блоков — выключается, между 15 и 20 — гистерезис, ничего не меняется (чтобы музыка не мигала на границе). Видимость и стены не учитываются.</p>
+        <p><b>Музыка меню</b> — играет всем на сервере, пока раунд не идёт. Глохнет при <code>/startround</code>, мгновенно возобновляется по окончании раунда.</p>
+      </div>
+    </section>
+
+    <!-- ========== FUTURE ========== -->
+    <section class="section" id="sec-future">
+      <div class="eyebrow">в разработке</div>
+      <h1 class="title">Будущие персонажи</h1>
+      <p class="subtitle">Концепт нового выжившего класса «Страж», ещё не добавленный в игру.</p>
+      <div id="futureCards"></div>
+    </section>
+
+    <!-- ========== EVENTS ========== -->
+    <section class="section" id="sec-events">
+      <div class="eyebrow">система ивентов</div>
+      <h1 class="title">Ивенты и Батл Рояль</h1>
+      <p class="subtitle">event.sk обобщён под переиспользование — механика ивентов больше не завязана намертво на один праздник. Батл Рояль теперь общая фича, доступная любому ивенту, а не эксклюзив дня рождения Михаила — просто «День рождения Михаила» пока единственный реализованный ивент. Важно: ивент — это временный режим, включается и выключается вручную, постоянным (всегда активным) он не становится.</p>
+
+      <div class="panel">
+        <h3>Общая механика ивентов</h3>
+        <ul style="color:var(--text-dim);padding-left:18px;">
+          <li><b>Чередование раундов:</b> Пока ивент активен, он автоматически перехватывает старт игры через <code>/startround</code> и запускает праздничный режим через одну катку — чередование корректно работает и через <code>/autoround</code>.</li>
+          <li><b>Управление:</b> Администрация может мгновенно активировать или сбросить текущий ивент командой <code>/eventplay</code>.</li>
+          <li><b>Переиспользуемость (event.sk):</b> Логика ивента обобщена, следующий ивент (например, день рождения Рататуя) не потребует переписывать её с нуля — своя будет только тематика конкретного праздника.</li>
+        </ul>
+      </div>
+
+      <div class="panel" style="border-color:var(--gold);">
+        <h3 style="color:var(--gold);">Батл Рояль — общая механика для любого ивента</h3>
+        <ul style="color:var(--text-dim);padding-left:18px;">
+          <li><b>Каждый сам за себя:</b> Понятия Убийцы и Выживших отменены. Все игроки спавнятся в случайных точках карты (настраиваются через <code>/seteventbatlmod</code>). Каждый играет за своего выбранного выжившего (по умолчанию — Андрей) — Батл Рояль не спец-режим для одного персонажа на техническом уровне, хотя конкретный ивент может поверх этого принудительно форсить выбор персонажа (как это делает День рождения Михаила, см. ниже).</li>
+          <li><b>Ограничение по HP:</b> Здоровье всех участников урезается до 10 сердечек, а естественная регенерация отключается.</li>
+          <li><b>Дуэльный урон:</b> Обычные предметы не наносят урона. Единственное боевое оружие — Деревянный меч, теперь работает по механике каменного меча убийцы: тяжёлый удар, кулдаун 5 сек между хитами, блокируется станом/ошеломлением.</li>
+          <li><b>Способности Стражей и Поддержки:</b> Раньше часть способностей в БР либо вообще не работала против других игроков, потому что была жёстко заточена только под маньяка (Перри/Пинок/Удар Маёра, Турель Сани), либо била по своим, потому что не различала, кто на самом деле союзник, а кто нет — в БР все игроки технически помечены как выжившие (АОЕ-хил МякШмяка лечил бы соперника, бафф-стрелы Томаса баффали бы его же). Теперь всё это переработано под режим и бьёт/лечит/баффает правильных целей.</li>
+          <li><b>Неуязвимость Андрея:</b> Зелье стойкости («полная неуязвимость на 10 сек», механики персонажей) раньше игнорировалось в Батл Рояле — теперь работает как в обычном режиме.</li>
+          <li><b>Блокировка генераторов:</b> Наковальни полностью отключены, чинить нечего.</li>
+          <li><b>Быстрый вылет:</b> Система ранений и дуэлей отключена. При падении HP до нуля игрок сразу переходит в режим наблюдателя, а побеждает последний выживший.</li>
+          <li><b>БР-ЛМС:</b> когда живых остаётся двое — подсветка (Glowing) на 12 сек друг на друга и анонс «Финальная дуэль Батл Рояля».</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>Пример ивента: День рождения Михаила 🎂</h3>
+        <p>Праздничный ивент приурочен ко дню рождения Михаила (Михуилонга) — участника команды и легендарного персонажа нашего режима. На время праздника привычные правила асимметричного хоррора уходят на перерыв, обычные раунды чередуются с Батл Роялем (см. общую механику выше), а игра превращается в хаотичную битву.</p>
+        <ul style="color:var(--text-dim);padding-left:18px;">
+          <li><b>Принудительный выбор:</b> Пока этот ивент активен — весь его срок, а не только перед раундом Батл Рояля — GUI <code>/choosesurvivor</code> выдаёт только Михуилонга. При попытке выбрать через старый селектор игрок получает уведомление «Упс... Видимо в этот день все ушли отдыхать». Выбор маньяка (<code>/choosemaniac</code>) не блокируется и не подменяется никогда — ограничение касается только роли выжившего.</li>
+          <li><b>Меч оглушения (Адаптация):</b> Стандартная способность Михаила переработана специально под Батл Рояль. Теперь она оглушает на 5 секунд любого игрока на поле боя (перезарядка 20 секунд), а не только Убийцу.</li>
+          <li><b>Праздничная карта «THE_MOUNTIS» (Горы):</b> Карта «Горы» преображается в тематическую праздничную локацию — лучшее место для праздника, ведь именно там расположено жилище Михаила.</li>
+          <li><b>Праздничные анонсы:</b> Кастомные экранные титры смерти, особые всплывающие сообщения в чате и автоматические поздравления именинника при включении ивента.</li>
+        </ul>
+      </div>
+
+      <div class="callout"><b>🎉 С днём рождения, Михаил!</b> Ивент активен до завершения праздничного периода. Наслаждайтесь хаосом!</div>
+    </section>
+
+    <!-- ========== MAPS ========== -->
+    <section class="section" id="sec-maps">
+      <div class="eyebrow">локации</div>
+      <h1 class="title">Карты</h1>
+      <p class="subtitle">Список карт режима «Команды Майнкрафта» и их статус готовности.</p>
+      <div id="mapCards"></div>
+    </section>
+
+    <!-- ========== LORE ========== -->
+    <section class="section" id="sec-lore">
+      <div class="eyebrow">история серии</div>
+      <h1 class="title">Лор КладЛенда</h1>
+      <p class="subtitle">КладЛенд — серия Minecraft-серверов, существующая примерно с 2022 года. Хроника от первого сервера до финального «Kladlend АSIM» — асимхоррора, вики которого вы сейчас читаете.</p>
+
+      <div class="panel">
+        <h3>Английские ники игроков</h3>
+        <p style="color:var(--text-dim);font-family:var(--font-m)">Mixiulong · DanDan · Ratatuy · Verstappenk0 · MyakSchmyak</p>
+      </div>
+
+      <div class="panel">
+        <h3>Дружеские отношения</h3>
+        <table class="datatable">
+          <tr><th>Игрок</th><th>Дружит с</th></tr>
+          <tr><td class="evt">Михуилонг</td><td class="val">Саня, МякШмяк, Рататуй</td></tr>
+          <tr><td class="evt">ДэнДэн</td><td class="val">Саня</td></tr>
+          <tr><td class="evt">Рататуй</td><td class="val">Илья, Макс, Михуилонг, МякШмяк</td></tr>
+          <tr><td class="evt">Макс</td><td class="val">Илья, Кирилл (под вопросом)</td></tr>
+          <tr><td class="evt">МякШмяк</td><td class="val">Михуилонг, Рататуй</td></tr>
+          <tr><td class="evt">Саня</td><td class="val">Михуилонг, ДэнДэн</td></tr>
+          <tr><td class="evt">Кирилл</td><td class="val">Макс (братские узы)</td></tr>
+          <tr><td class="evt">Андрей</td><td class="val" style="color:var(--text-faint);">— ни с кем</td></tr>
+          <tr><td class="evt">Илья</td><td class="val">Рататуй, Макс</td></tr>
+        </table>
+      </div>
+
+      <div class="timeline" id="loreTimeline"></div>
+    </section>
+
+    <!-- ========== CHANGES ========== -->
+    <section class="section" id="sec-changes">
+      <div class="eyebrow">changelog</div>
+      <h1 class="title">Последние изменения</h1>
+      <p class="subtitle">Копится с начала текущего крупного обновления (2.0) — сбрасывается только на следующем крупном апдейте. Доска полностью очищена: все записи о предыдущих версиях удалены.</p>
+
+      <div id="changeLog"></div>
+    </section>
+
+  </main>
+</div>
+
+<div class="hud">
+  <span class="lbl">ACTIONBAR:</span>
+  <span class="msg" id="hudMsg">Расстояние до убийцы: ??? блоков</span>
+</div>
+
+<script>
+/* ============ WIKI VERSION — единая точка правки ============ */
+const WIKI_VERSION = '2.4.2';
+document.querySelectorAll('.wiki-version').forEach(el => el.textContent = WIKI_VERSION);
+
+/* ============ SERVER IP COPY ============ */
+const ipEl = document.getElementById('serverIp');
+if(ipEl){
+  ipEl.addEventListener('click', ()=>{
+    const original = ipEl.textContent;
+    navigator.clipboard.writeText(original).then(()=>{
+      ipEl.textContent = 'скопировано ✓';
+      ipEl.style.color = 'var(--support)';
+      setTimeout(()=>{ ipEl.textContent = original; ipEl.style.color = 'var(--text)'; }, 1200);
+    }).catch(()=>{});
+  });
+}
+
+/* ============ NAV ============ */
+const links = document.querySelectorAll('.navlink');
+const sections = document.querySelectorAll('.section');
+const pathLabel = document.getElementById('pathLabel');
+const pathNames = {
+  overview:'обзор',
+  commands:'команды',
+  mechanics:'механики',
+  maniacs:'убийцы',
+  survivors:'выжившие',
+  skins:'скины',
+  music:'музыка',
+  future:'будущие_персонажи',
+  events:'ивенты',
+  maps:'карты',
+  lore:'лор',
+  changes:'последние_изменения'
+};
+
+function setTab(tab){
+  links.forEach(l=>l.classList.toggle('active', l.dataset.tab===tab));
+  sections.forEach(s=>s.classList.toggle('active', s.id==='sec-'+tab));
+  pathLabel.innerHTML = '<b>~/kladlend</b> $ open ' + (pathNames[tab]||tab);
+  window.scrollTo({top:0});
+  closeSidebar();
+}
+links.forEach(l=>l.addEventListener('click',()=>setTab(l.dataset.tab)));
+
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+document.getElementById('burgerBtn').addEventListener('click',()=>{
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+});
+overlay.addEventListener('click', closeSidebar);
+function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+
+/* ============ ACCORDION HELPERS ============ */
+function makeAccordion(container, items){
+  items.forEach((it,i)=>{
+    const acc = document.createElement('div');
+    acc.className='acc';
+    acc.innerHTML = `
+      <div class="acc-head">
+        <div class="acc-num">${it.num}</div>
+        <b>${it.title}</b>
+        <div class="chev">▶</div>
+      </div>
+      <div class="acc-body"><div class="acc-body-inner">${it.body}</div></div>`;
+    const head = acc.querySelector('.acc-head');
+    const body = acc.querySelector('.acc-body');
+    head.addEventListener('click',()=>{
+      const isOpen = acc.classList.contains('open');
+      acc.classList.toggle('open');
+      body.style.maxHeight = isOpen ? null : body.scrollHeight+'px';
+    });
+    container.appendChild(acc);
+  });
+}
+
+/* ============ MECHANICS DATA ============ */
+const mechanics = [
+{num:'01', title:'Подготовка карты (админ)', body:`
+<p>Команды регистрации карты: <code>/addmap &lt;имя&gt;</code>, <code>/setmaniacspawn</code>, <code>/setsurvivorspawn</code> (можно много раз — точки складываются в список), <code>/setitemspawn</code> (необязательно), <code>/setlobby</code>, <code>/setwaitmaniac</code>, <code>/setwaitsurvivor</code>.</p>
+<p><code>/setgensrequired &lt;число&gt;</code> — сколько генераторов нужно починить для победы выживших (по умолчанию 3, в реальной игре настроено на <b>5</b> из всего <b>7</b> на карте).</p>
+<p><code>/checkround &lt;карта&gt;</code> — диагностика, чего не хватает карте для старта. <code>/resetgens</code> — вручную вернуть все наковальни и сбросить прогресс.</p>
+<p>Музыкальные команды карты (эмбиент/погоня/меню) — см. пункт 16.</p>
+<p>Во время раунда: ломать/ставить блоки нельзя (adventure-режим), голод всегда на максимуме. Урон от падения отключён, обычная регенерация хп отключена (лечиться можно только способностями персонажей и предметами), спавн ванильных мобов отключён — на карте появляются только те существа, которых призывают способности персонажей (например зомби Некромансика или крипер ДэнДэна). Урон игрок → игрок отключён полностью, кроме удара маньяка каменным мечом (М1) — выжившие не могут убивать друг друга ни мечом, ни кулаком, и сам маньяк не наносит урон ничем, кроме М1. Способности с уроном (стрелы, капканы, крипер и т.д.) этим правилом не затронуты и работают как обычно.</p>`},
+
+{num:'02', title:'Выбор роли и персонажа', body:`
+<p><code>/choosemaniac</code> и <code>/choosesurvivor</code> открывают GUI-меню (сундук), где игрок выбирает предпочтение персонажа. Это не финальное назначение — оно применяется только при следующем <code>/startround</code>.</p>
+<p>Иконки в GUI выбора выжившего расположены строго по классам, слева направо, с зазором между группами: Рашеры (Андрей, Рататуй, Кирилл) → Стражи (Михуилонг, Илья, Маёр) → Поддержка (МякШмяка, Томас, Саня).</p>`},
+
+{num:'03', title:'Кто становится убийцей', body:`
+<p>При <code>/startround</code> среди всех, кто хоть раз выбрал роль (маньяка или выжившего), убийцей становится игрок с <b style="color:var(--text)">самой большой злостью</b> на этот момент. При равенстве — случайный выбор монеткой между претендентами.</p>
+<p>После назначения злость убийцы обнуляется. У остальных (теперь выживших) злость не трогается — переносится в следующий раунд.</p>`},
+
+{num:'04', title:'Злость — общая метрика игрока', body:`
+<p>Копится только у выживших. У убийцы всегда 0 — за способности убийцы, за старт раунда убийцей и т.д. злость не начисляется.</p>
+<table class="datatable">
+<tr><th>Событие</th><th>Злость</th></tr>
+<tr><td class="evt">Старт раунда выжившим</td><td class="num">+1</td></tr>
+<tr><td class="evt">Починка одного генератора</td><td class="num">+1</td></tr>
+<tr><td class="evt">Победа выживших через гены (каждому живому)</td><td class="num">+2</td></tr>
+<tr><td class="evt">Победа в ЛМС (только победителю)</td><td class="num">+1.5</td></tr>
+<tr><td class="evt">Андрей — любое из 3 зелий</td><td class="num">+0.5</td></tr>
+<tr><td class="evt">Михуилонг — оглушение маньяка</td><td class="num">+1</td></tr>
+<tr><td class="evt">Михуилонг — использование хила</td><td class="num">+0.5</td></tr>
+<tr><td class="evt">МякШмяка — хил (за раненого союзника)</td><td class="num">+0.5</td></tr>
+<tr><td class="evt">МякШмяка — Рывок</td><td class="num">+0.5</td></tr>
+<tr><td class="evt">Томас — попадание любой стрелой</td><td class="num">+0.5</td></tr>
+<tr><td class="evt">Рататуй — завершённый телепорт</td><td class="num">+1</td></tr>
+<tr><td class="evt">Рататуй — использование Силы</td><td class="num">+0.2</td></tr>
+<tr><td class="evt">Илья — удар спереди (замедление)</td><td class="num">+0.5</td></tr>
+<tr><td class="evt">Илья — стан со спины</td><td class="num">+1</td></tr>
+<tr><td class="evt">Илья — стан рывком (после Краски)</td><td class="num">+0.2</td></tr>
+<tr><td class="evt">Илья — возрождение (не ЛМС)</td><td class="num">+1</td></tr>
+<tr><td class="evt">Илья — возрождение в ЛМС (не складывается с обычным)</td><td class="num">+0.5</td></tr>
+</table>`},
+
+{num:'05', title:'Опыт и уровни персонажей', body:`
+<p>Полностью независимая от злости система. XP копится отдельно на каждого персонажа, которого игрок отыгрывал.</p>
+<p>Стоимость уровня N: <b style="color:var(--gold)">50 + 10×(N−1)</b>. Пример: 1 ур. = 50 XP, 2 ур. = 60 XP, 50 ур. = 540 XP — каждый следующий уровень дороже предыдущего на 10 XP.</p>
+<p>XP выживших начисляется за те же события, что и злость, но <b style="color:var(--text)">в 30 раз больше</b> (злость 0.5 → 15 XP, злость 1 → 30 XP).</p>
+<p>XP убийц — отдельная система из трёх типов:</p>
+<ul>
+<li>Технические: убийство выжившего = 50 XP, победа в раунде = 100 XP</li>
+<li>Способность без попадания (юз-тип) = 10 XP за использование</li>
+<li>Способность с попаданием (хит-тип) = 30 XP, только если реально задело выжившего</li>
+</ul>
+<p>Каменный меч (М1) — 0 XP всегда, в любом случае.</p>
+<p>Деньги (игровая валюта) начисляются автоматически как <b style="color:var(--gold)">×1.5 от полученного опыта</b> — на любой источник XP разом, без исключений. Проверить баланс: <code>/money</code>.</p>
+<p>На уровнях <b style="color:var(--text)">25 / 50 / 75 / 100</b> персонаж бесплатно разлочивает милстоун-скин для этого персонажа (раньше на этих уровнях выдавалась памятная броня — теперь заменена скинами, см. п.22). Milestones — не единственный источник скинов: есть ещё классический (открыт всем всегда) и магазинные за деньги.</p>
+<p>Команды: <code>/levels</code> — меню всех персонажей и их уровней, <code>/anger</code> — проверить свою текущую злость.</p>
+<p>В GUI <code>/levels</code> персонажи расположены по рядам: 1-й ряд — все убийцы (ДэнДэн, Некромансик, Аномалия), 2-й ряд — все выжившие, в том же порядке классов, что и в GUI выбора выжившего (п.2).</p>`},
+
+{num:'06', title:'Ход раунда', body:`
+<ol style="padding-left:18px;margin:6px 0;">
+<li><code>/startround &lt;карта&gt;</code> (или <code>random</code>)</li>
+<li>Определяется убийца (п.3), персонажи назначаются всем остальным по предпочтению (или Андрей по умолчанию)</li>
+<li>Всем выдаются стартовые наборы вместе с именным скином назначенного персонажа (см. «Скины персонажей», п.22)</li>
+<li>«Реванш-экран»: 10 сек — показывают, кто убийца и какая карта</li>
+<li>Телепорт по ролям: убийца — на точку маньяка, выжившие — на случайные точки; убийца получает голд</li>
+<li>Обратный отсчёт 5 сек, раунд стартует, все — в adventure</li>
+<li>Если на сервере всего 2 игрока — раунд сразу переходит в ЛМС, минуя обычную фазу</li>
+</ol>
+<p>Никнеймы игроков над головой скрыты на всё время раунда — ни маньяк, ни выжившие не видят имена друг друга, только модели персонажей. Сделано, чтобы нельзя было вычислить убийцу заранее просто прочитав список игроков. С 2.0 эти модели — не силуэты, а именные скины (п.22): имя спрятано, но сам персонаж узнаётся визуально. В лобби между раундами ники видны как обычно, можно спокойно общаться — скрытие работает только пока идёт активный раунд.</p>
+<p>Победа убийцы: все выжившие мертвы. Победа выживших: почищено нужное число генераторов. Ручная остановка: <code>/endround</code>.</p>
+<p>При завершении раунда: все зомби Некромансика убираются, у всех сбрасываются эффекты, персонаж, здоровье, инвентарь — и все возвращаются в лобби.</p>`},
+
+{num:'07', title:'Генераторы (наковальни)', body:`
+<p>Любая наковальня на карте — потенциальный генератор. Первый клик регистрирует её в общий список.</p>
+<p>Клик по наковальне «берёт» её в работу (один игрок за раз). Каждую секунду, пока игрок стоит рядом (в пределах 2 блоков) — прогресс <b style="color:var(--gold)">+4%</b>. Отошёл — прогресс замирает, но не сбрасывается, продолжить может кто угодно.</p>
+<p>При 100% — наковальня превращается в колокол, игрок получает злость+XP, и если общее число починенных генераторов достигло требуемого — выжившие побеждают.</p>`},
+
+{num:'08', title:'Формула стана', body:`
+<p>Базовая длительность: Михуилонг — <b style="color:var(--text)">5 сек</b>, Илья — <b style="color:var(--text)">7 сек</b>, Маёр (стан после успешного Сверхудара) — <b style="color:var(--text)">4.5 сек</b>.</p>
+<p>Считается количество живых «стражей» на карте. Если стражей больше одного, за каждого лишнего длительность снижается на 0.5 сек:</p>
+<p style="font-family:var(--font-d);color:var(--amber);font-size:13px;">длительность = база − (кол-во_стражей − 1) × 0.5</p>
+<p>Минимум — 1 секунда. Чем больше на карте станящих персонажей, тем короче каждый отдельный стан — балансировка против стакинга контроля.</p>
+<p>Во время стана: Slowness 250 + Weakness 10 на всю длительность, способности убийцы недоступны, удар М1 явно заблокирован (не держится на одном только замедлении — раньше ударить во время стана было тяжело, но физически возможно, теперь удар прямо запрещён).</p>
+<p>После окончания стана убийца получает щит от повторных станов — см. п.18.</p>`},
+
+{num:'09', title:'Удар со спины (isBehind)', body:`
+<p>Считается угол между направлением взгляда жертвы и направлением на атакующего. Если разница больше <b style="color:var(--text)">120°</b> — атакующий считается находящимся сзади (бэкстаб), иначе — спереди/сбоку.</p>`},
+
+{num:'10', title:'Финальная дуэль (ЛМС)', body:`
+<p>Запускается, когда живым остался ровно один выживший. Убийца и этот выживший получают Glowing на <b style="color:var(--text)">12 секунд</b> (видят друг друга через стены). Играет тематический звук/анонс.</p>
+<p>Таймер дуэли — <b style="color:var(--text)">2 минуты 15 секунд</b>. Если по истечении таймера раунд ещё активен и выживший жив — засчитывается победа выжившего в ЛМС. Если выживший погибает раньше — обычная победа убийцы.</p>`},
+
+{num:'11', title:'Укрытия (шкафы/бочки)', body:`
+<p><b style="color:var(--rusher)">Выживший:</b> клик по бочке — прячется (Invisibility), повторный клик — выходит (снимает невидимость, Speed I на 2 сек для отрыва). Автовыброс через 15 сек — вечно сидеть нельзя.</p>
+<p><b style="color:var(--maniac)">Убийца:</b> клик по бочке — «обыск». Если там кто-то прячется — выдёргивает (снимает невидимость) и наносит 3 урона. Контрплей против пряток в угол карты.</p>`},
+
+{num:'12', title:'Вижены (actionbar раз в секунду)', body:`
+<ul>
+<li><b>Убийца</b> — расстояние до ближайшего видимого (не под невидимостью) живого выжившего</li>
+<li><b>Рататуй</b> — расстояние до своей метки телепорта</li>
+<li><b>МякШмяка</b> — расстояние до ближайшего живого союзника</li>
+<li><b>Томас</b> — расстояние до убийцы</li>
+</ul>
+<p>Если игрок в этот момент держит генератор — все вижены/пассивки гасятся, вместо них показывается прогресс генератора. Приоритет всегда за геном.</p>`},
+
+{num:'13', title:'Возрождение Ильи', body:`
+<p>После смерти игрок обычно уходит в спектатор и телепортируется в лобби. Исключение — Илья с отложенным возрождением: при заряженной шкале станов (3 полных стана) он вместо этого телепортируется на свою метку возрождения (или на первую точку выживших карты, если метку не ставил), выходит из спектатора и получает Glowing на 15 сек. Этот путь работает только вне финальной дуэли (ЛМС) — там заряды конвертируются в сердца при входе в дуэль (способности п.«Илья»).</p>
+<p>Шкала станов и счётчик после этого сбрасываются — повторное возрождение в этом раунде уже недоступно.</p>`},
+
+{num:'15', title:'Предметы на карте', body:`
+<p>Точечный баланс-патч против убийцы, не привязанный к персонажу или способностям — доступен любому выжившему.</p>
+<p>Два вида, оба одноразовые: <b style="color:var(--support)">Аптечка</b> — лечит на 6 сердец; <b style="color:var(--rusher)">Скорость</b> — Speed I на 10 секунд.</p>
+<p>За раунд появляется максимум 1 аптечка и 2 скорости, в точках из <code>/setitemspawn</code>, позиции выбираются случайно из зарегистрированного списка. Если точки не заданы — предметы просто не появляются.</p>
+<p>Убийца поднять предметы не может. Неподобранные убираются с карты в конце раунда. Никакой злости/XP не дают — чисто утилитарная компенсация.</p>`},
+
+{num:'16', title:'Музыка: ЛМС, эмбиент, погоня, меню', body:`
+<p>Вся музыкальная система (слои приоритета ЛМС-треков, плеер, эмбиент, музыка погони и меню) переехала в отдельный раздел «Музыка» — там же прослушивание треков. Здесь, в механиках, эта система упоминается только как логическая привязка к дистанции убийца↔выживший, на которую опирается и нарастающая скорость погони (см. п.17).</p>`},
+
+{num:'17', title:'Погоня: нарастающая скорость убийцы', body:`
+<p>Пока убийца активно преследует выжившего, он постепенно ускоряется — чем дольше длится погоня, тем убийцу труднее оторвать чистым бегом:</p>
+<table class="datatable">
+<tr><th>Время погони</th><th>Эффект</th></tr>
+<tr><td class="evt">15 сек</td><td class="num">Speed I</td></tr>
+<tr><td class="evt">30 сек</td><td class="num">Speed II</td></tr>
+<tr><td class="evt">45 сек</td><td class="num">Speed III</td></tr>
+</table>
+<p>Логически завязано на ту же систему отслеживания дистанции, что и музыка погони (см. п.16) — оба построены вокруг того, находится ли убийца сейчас «в погоне» за конкретным выжившим.</p>
+<p>Сбрасывается в двух случаях: если в радиусе 15 блоков от убийцы не осталось ни одного выжившего, или если убийца успешно попал М1 по цели.</p>`},
+
+{num:'18', title:'Щит от повторных станов (убийца)', body:`
+<p>После того как убийца отходит от стана, он получает временный щит — следующий стан в течение этого окна просто игнорируется полностью. Цель — не дать двум стражам «тандемить» станы без пауз для убийцы.</p>
+<p>Длительность щита зависит не от конкретного персонажа, а от класса — как и формула стана (п.8), считается по количеству живых стражей (Михуилонг, Илья, Маёр) на карте прямо сейчас:</p>
+<p style="font-family:var(--font-d);color:var(--amber);font-size:13px;">длительность щита = 4 + (кол-во_стражей × 2)</p>
+<table class="datatable">
+<tr><th>Живых стражей</th><th>Длительность щита</th></tr>
+<tr><td class="evt">1</td><td class="num">6 сек</td></tr>
+<tr><td class="evt">2</td><td class="num">8 сек</td></tr>
+<tr><td class="evt">3</td><td class="num">10 сек</td></tr>
+</table>
+<p>Щит виден ВСЕМ игрокам — убийца светится (Glowing) всё время, пока щит активен, плюс общее объявление в чат в момент срабатывания.</p>`},
+
+{num:'19', title:'Ошеломление — отдельный тип контроля', body:`
+<p>Отдельный от стана эффект, средний уровень контроля между полным станом и обычным замедлением. Сам по себе НЕ замедляет движение убийцы, но блокирует его способности на <b style="color:var(--text)">4 секунды</b>. Как и стан (см. п.8) — явно блокирует удар М1, пока активно.</p>
+<p>Источники ошеломления:</p>
+<ul>
+<li>Деревянный клинок Ильи — удар спереди/сбоку (даёт Slowness I на 5 сек + ошеломление)</li>
+<li>Лук: Замедление Томаса — при попадании (даёт Slowness I + Glowing + ошеломление)</li>
+</ul>`},
+
+{num:'20', title:'Предметы-меню в лобби', body:`
+<p>Альтернатива командам в чат — пять именных предметов в инвентаре, доступных только в лобби между раундами. На время раунда пропадают, после раунда возвращаются автоматически.</p>
+<table class="datatable">
+<tr><th>Предмет</th><th>Действие</th></tr>
+<tr><td class="evt">Салатовый краситель</td><td class="val">Выбор выжившего</td></tr>
+<tr><td class="evt">Звезда края</td><td class="val">Выбор маньяка</td></tr>
+<tr><td class="evt">Книга</td><td class="val">Уровень персонажей</td></tr>
+<tr><td class="evt">Пороховая пыль</td><td class="val">Злость игроков</td></tr>
+<tr><td class="evt">Изумруд</td><td class="val">Сколько денег</td></tr>
+<tr><td class="evt">Золотой слиток</td><td class="val">Магазин скинов (/skinshop)</td></tr>
+<tr><td class="evt">Аметистовый осколок</td><td class="val">Выбор скина (/skins)</td></tr>
+</table>
+<p>Все предметы защищены от выброса из инвентаря.</p>
+<p>История предмета «Выбор выжившего»: изначально висел на компасе — заменён на пустую карту после конфликта с Navigation Wand из WorldEdit (компас на серверах с этим плагином по умолчанию телепортирует по направлению взгляда). Затем и пустая карта оказалась проблемной: правый клик по игроку картой триггерил ванильный механизм активации/клонирования карты, из-за чего GUI переставал открываться и выбор персонажа блокировался — заменена на салатовый краситель.</p>`},
+
+{num:'21', title:'Постройки (Инженерный комплекс)', body:`
+<p>Отдельный тип способностей, впервые появившийся у Сани — физические объекты, которые персонаж возводит на карте, а не разовый эффект. Отображаются как стойка для брони в цветном кожаном комплекте (цвет зависит от типа постройки).</p>
+<p>Общие правила для всех построек:</p>
+<ul>
+<li><b>Установка</b> — занимает время (у Сани 6 сек), во время установки персонаж полностью обездвижен (Slowness 250)</li>
+<li><b>Время жизни</b> — бессрочно: работает до уничтожения маньяком, замены на новую постройку того же типа, смерти владельца или конца раунда</li>
+<li><b>Лимит</b> — максимум одна постройка каждого типа на персонажа одновременно; установка новой того же типа автоматически сносит предыдущую</li>
+<li><b>Прочность</b> — ломается ровно с одного удара, но ТОЛЬКО от убийцы; урон от выживших, взрывов и окружения полностью игнорируется</li>
+</ul>`},
+
+{num:'22', title:'Скины персонажей (skins.sk)', body:`
+<p>Система поверх SkinsRestorer — скин привязан не к игроку, а к персонажу: какого выбрал на раунд, в том и ходишь. На всех 12 персонажей (3 убийцы + 9 выживших) — именные скины вместо ванильного Steve/Alex или личного скина игрока.</p>
+<p>Раньше по нику над головой и повадкам можно было только гадать, кто есть кто; ники к тому же скрыты на всё время раунда (п.6). Именной скин снимает эту неопределённость — персонажа теперь видно визуально, даже когда имя игрока спрятано.</p>
+<p><b>Жизненный цикл:</b> скин выдаётся автоматически вместе со стартовым набором (см. «Ход раунда», п.6) и снимается при завершении раунда — правило одинаково работает и в обычном режиме, и в Батл Рояле.</p>
+<p><b>Три источника скинов на персонажа:</b></p>
+<ul>
+<li><b>Классический</b> — id персонажа, открыт всем всегда</li>
+<li><b>Милстоун-скины</b> (<code>charid_1m</code> / <code>_2m</code> / <code>_3m</code> / <code>_4m</code>) — бесплатный разлок на 25/50/75/100 уровне персонажа (п.5). Только через уровни: в магазине не продаются и не отображаются</li>
+<li><b>Магазинные</b> — произвольные id, регистрируются админом, покупаются за деньги через <code>/skinshop</code></li>
+</ul>
+<p>Выбор надетого скина — через <code>/skins</code>: экран персонажей → все его скины (классика, милстоуны со статусом открыт/заблокирован, купленные/некупленные магазинные), клик по разлоченному переключает надетый.</p>
+<p><b>Архитектура:</b> вся логика того, что физически надевается, стянута в единую функцию <code>getCharSkinName()</code> — теперь она возвращает именно тот скин, который выбрал игрок, а не всегда классический, как было раньше.</p>
+<p>Полный список готовых моделей — в разделе «Скины».</p>`},
+];
+makeAccordion(document.getElementById('accMechanics'), mechanics);
+
+/* ============ LMS JUKEBOX ============ */
+(function(){
+  const jb = document.getElementById('lmsJukebox');
+  if(!jb) return;
+  const audio = new Audio();
+  audio.preload = 'none';
+  let activeRow = null;
+
+  function fmt(sec){
+    if(!isFinite(sec)) return '2:15';
+    const m = Math.floor(sec/60), s = Math.floor(sec%60);
+    return m+':'+String(s).padStart(2,'0');
+  }
+  function reset(row){
+    if(!row) return;
+    row.classList.remove('playing');
+    row.querySelector('.jb-play').textContent = '▶';
+    row.querySelector('.jb-fill').style.width = '0%';
+    row.querySelector('.jb-time').textContent = '2:15';
+  }
+  jb.querySelectorAll('.jukebox-track').forEach(row=>{
+    row.querySelector('.jb-play').addEventListener('click', ()=>{
+      const src = row.getAttribute('data-src');
+      if(activeRow === row && !audio.paused){
+        audio.pause();
+        row.classList.remove('playing');
+        row.querySelector('.jb-play').textContent = '▶';
+        return;
+      }
+      if(activeRow === row && audio.paused && audio.currentTime > 0){
+        audio.play().catch(()=>{});
+        row.classList.add('playing');
+        row.querySelector('.jb-play').textContent = '⏸';
+        return;
+      }
+      if(activeRow) reset(activeRow);
+      activeRow = row;
+      audio.src = src;
+      audio.currentTime = 0;
+      audio.play().catch(()=>{
+        row.querySelector('.jb-sub').textContent = 'файл не найден — проверьте путь';
+      });
+      row.classList.add('playing');
+      row.querySelector('.jb-play').textContent = '⏸';
+    });
+  });
+  audio.addEventListener('timeupdate', ()=>{
+    if(!activeRow) return;
+    const dur = audio.duration || 137;
+    activeRow.querySelector('.jb-fill').style.width = (audio.currentTime/dur*100)+'%';
+    activeRow.querySelector('.jb-time').textContent = fmt(dur - audio.currentTime);
+  });
+  audio.addEventListener('ended', ()=>{ reset(activeRow); activeRow=null; });
+})();
+
+/* ============ MANIACS DATA ============ */
+const maniacs = [
+{name:'ДэнДэн', hp:'10 сердец (стандартное)', note:'убийцу нельзя убить или ранить — только оглушить/замедлить и т.д.',
+ starter:'Каменный меч, Крюк, Взрывная месть, Зелье скорости.',
+ abilities:[
+  {n:'0', name:'М1', desc:'Базовая атака, см. выше.'},
+  {n:'1', name:'Крюк', desc:'Хватает цель под прицелом (радиус 20 блоков) и тащит к себе 4 сек по 1 блоку/сек. Откат <span class="num">30 сек</span> (уже включает 4 сек тяги). XP только за реальный хит.'},
+  {n:'2', name:'Взрывная месть', desc:'Призывает крипера со значительно уменьшенным радиусом взрыва, который бежит на ближайшего живого выжившего (маньяка в цели не берёт). Если за 20 сек никого не подорвал — тихо исчезает. Откат <span class="num">45 сек</span>. XP за сам факт призыва.'},
+  {n:'3', name:'Зелье скорости', desc:'Speed II на 15 сек. Откат <span class="num">50 сек</span>. XP за использование.'},
+  {n:'4', name:'Прыгучесть', desc:'Jump Boost II выдаётся автоматически один раз на весь раунд при старте — отдельная способность не нужна.'},
+ ]},
+{name:'Некромансик', hp:'10 сердец (стандартное)',
+ starter:'Каменный меч, Зомби (×3), Магический лук + 64 стрелы, Блок.',
+ abilities:[
+  {n:'0', name:'М1', desc:'Базовая атака, см. выше.'},
+  {n:'1', name:'Зомби', desc:'Призывает зомби рядом с собой, максимум 3 раза за раунд. Зомби не атакуют хозяина и не получают урон от игроков. XP за использование, кулдауна нет — только счётчик призывов.'},
+  {n:'2', name:'Магический лук', desc:'Выстрел мгновенного действия — не настоящий лук, а предмет, который сразу стреляет по клику, без возможности натянуть тетиву в обход кулдауна. Откат <span class="num">30 сек</span>. При попадании — Slowness I + Glowing на 3 сек, урон 6 хп. XP только при попадании.'},
+  {n:'3', name:'Блок', desc:'Активирует блок на 2 сек (сам замедлен Slowness II). Если в это время должен был прилететь стан — стан отражается: получает Speed II на 5 сек вместо стана. Откат <span class="num">35 сек</span>. XP за использование.'},
+ ]},
+{name:'The Anomaly', hp:'10 сердец (стандартное)', note:'класс «Сталкер»',
+ starter:'Каменный меч, «Не ожидал?» (стрела мгновенного действия), Сталк, Капкан, Крик.',
+ abilities:[
+  {n:'0', name:'М1', desc:'Базовая атака, см. выше.'},
+  {n:'1', name:'«Не ожидал?»', desc:'Стрела со свечением. Попадание: Glowing 2 сек, слепота 2 сек, фиксированный урон 2 сердца. Предмет способности — не настоящий лук, а мгновенного действия: клик сразу выпускает стрелу, тетиву натягивать не нужно, кулдаун проверяется до выстрела. Откат <span class="num">40 сек</span>. XP только при попадании.'},
+  {n:'2', name:'Сталк', desc:'Становится невидимым, Speed II на 30 сек. Пока активна — нельзя атаковать и пользоваться другими способностями (включая М1). Повторное нажатие — досрочный выход: невидимость пропадает, 2 сек Slowness V, затем снова можно действовать. Откат <span class="num">1 минута</span> от активации (уже включает все 30 сек). XP за использование, не за досрочный выход.'},
+  {n:'3', name:'Капкан', desc:'Ставит капкан на позиции. Срабатывание: 5 урона + Slowness IV на 4 сек жертве, сам Аномалия получает Speed I на 7 сек, капкан пропадает. Максимум 3 капкана одновременно — 4-й вытесняет самый старый. Откат установки <span class="num">40 сек</span> (XP не даёт), 30 XP при реальном срабатывании.'},
+  {n:'4', name:'Крик', desc:'АОЕ вокруг себя (~5×5 блоков): слепота + свечение на 4 сек всем ближайшим выжившим. Себя и союзников (их нет) не задевает. Откат <span class="num">30 сек</span>. XP за использование.'},
+ ]},
+];
+const maniacWrap = document.getElementById('maniacCards');
+maniacs.forEach(m=>{
+  const el = document.createElement('div');
+  el.className='char-card acc-maniac';
+  el.innerHTML = `
+    <div class="char-head">
+      <h3>${m.name}</h3>
+      <div class="char-tags"><span class="tag hp" style="border-color:var(--maniac-dim);color:var(--maniac)">${m.hp}</span></div>
+    </div>
+    <div class="char-body">
+      ${m.note?`<p style="color:var(--text-faint);font-size:12px;margin:0 0 10px;">${m.note}</p>`:''}
+      <div class="starter"><b>Стартовый набор:</b> ${m.starter}</div>
+      ${m.abilities.map(a=>`<div class="ability"><div class="n">${a.n}</div><div><div class="name">${a.name}</div><div class="desc">${a.desc}</div></div></div>`).join('')}
+    </div>`;
+  maniacWrap.appendChild(el);
+});
+
+/* ============ SURVIVORS DATA ============ */
+const survivorClasses = [
+ {key:'rusher', color:'var(--rusher)', title:'Выживальщик (рашер)', desc:'не дерутся с убийцей напрямую — ставка на побег, скорость и уклонение',
+  chars:[
+   {name:'Андрей', hp:'10 сердец (стандартное)', starter:'Зелье скорости, Зелье стойкости, Зелье невидимости — у всех троих откат 50 сек каждое, друг от друга не зависят.',
+    abilities:[
+     {n:'1', name:'Зелье скорости', desc:'Снимает все стаки замедления с себя, затем Speed I на 10 сек.'},
+     {n:'2', name:'Зелье стойкости', desc:'Полная неуязвимость на 10 сек (не получает урон вообще ни от чего), ценой Slowness V на все те же 10 сек. Откат <span class="num">50 сек</span> (10 сек сам эффект + 40 сек восстановление).'},
+     {n:'3', name:'Зелье невидимости', desc:'Invisibility на 10 сек.'},
+    ]},
+   {name:'Рататуй', hp:'10 сердец (стандартное)', starter:'Метка телепорта, Телепорт, Сила.',
+    abilities:[
+     {n:'1', name:'Метка телепорта', desc:'Ставит метку там, где стоишь. Откат <span class="num">1 сек</span> — можно часто обновлять.'},
+     {n:'2', name:'Телепорт', desc:'6 сек подготовки (Slowness III), прерывается при получении урона. По завершении — телепорт на метку + Glowing на 5 сек. Откат <span class="num">70 сек</span>. Без метки не работает.'},
+     {n:'3', name:'Сила', desc:'Выдаёт сразу два случайных бафа на 4 сек: основной (Скорость / Резист / Невидимость) + дополнительный (Прыгучесть / Регенерация / Ночное зрение / Медленное падение). Откат <span class="num">15 сек</span>.'},
+     {n:'4', name:'Пассивка', desc:'Постоянный вижен расстояния до своей метки телепорта в actionbar. Не работает, пока держишь генератор.'},
+    ]},
+   {name:'Кирилл', hp:'10 сердец (стандартное)', starter:'Вор, Глич, Имплант.',
+    abilities:[
+     {n:'1', name:'Вор', desc:'Рывок в сторону взгляда. Работает по-разному в зависимости от текущего режима Глича — см. ниже. Откат <span class="num">25 сек</span>.'},
+     {n:'2', name:'Глич', desc:'Переключение режима по кругу, откат <span class="num">1 сек</span>: Бампер — столкновение с убийцей во время рывка отбрасывает его на 10 блоков. Призрак — столкновение даёт самому Кириллу Speed III на 5 сек, но базовый рывок укорочен до 3 блоков. Маневренность — рывок увеличен до 10 блоков, но перед ним 2 сек полной подготовки (стоишь на месте), после — Slowness III на 3 сек; без ограничений по перезарядке. У Бампера и Призрака общий заряд спецэффекта — 40 сек, тратится только при реальном попадании (промах заряд не сжигает); пока не заряжен, срабатывает обычный 5-блочный рывок без бонуса.'},
+     {n:'3', name:'Имплант', desc:'Лечит по 1 сердцу в секунду, пока не кончится хп или ячейки. Любой полученный урон обрывает лечение. Тратит по 2 ячейки шкалы за каждое тикнутое сердце. Откат <span class="num">70 сек</span>.'},
+     {n:'—', name:'Пассивка «Железо»', desc:'Кирилл не лечится ничем, кроме своего Импланта — ни аптечками, ни другими способностями союзников.'},
+     {n:'—', name:'Шкала ячеек', desc:'10 ячеек, старт раунда — 6/10. Заряжается починкой генератора и удачным столкновением в заряженном Бампере/Призраке.'},
+    ]},
+  ]},
+ {key:'guard', color:'var(--guard)', title:'Страж', desc:'единственные, кто может напрямую станить убийцу — чем больше живых стражей на карте, тем короче каждый отдельный стан',
+  chars:[
+   {name:'Михуилонг', hp:'10 сердец (стандартное)', starter:'Меч оглушения, Зелье исцеления (2 заряда).',
+    abilities:[
+     {n:'1', name:'Меч оглушения', desc:'Удар по убийце не наносит урона, но полностью станит его (формула стана — механики п.8). После удара сам Михуилонг получает Slowness II на 2 сек — цена за использование, чтобы нельзя было моментально отступить на полной скорости сразу после стана. Откат <span class="num">30 сек</span>, тратится и на промах (замахнулся, но не попал), не только на успешный стан.'},
+     {n:'2', name:'Зелье исцеления', desc:'2 заряда на весь раунд, лечит себя на 4 сердца за использование, без кулдауна — ограничено только зарядами.'},
+    ]},
+   {name:'Илья', hp:'8 сердец (пониженное)', starter:'Деревянный клинок, Краска, Возрождение (тотем).',
+    abilities:[
+     {n:'1', name:'Деревянный клинок', desc:'Откат <span class="num">30 сек</span>, тратится и на промах. Со спины (по направлению взгляда жертвы) — полный стан, +1 к шкале станов, лечит на 1 сердце. После «Краски» (рывок) — гарантированный бэкстаб-стан, доп. рывок вперёд, +1 к шкале, лечит на 1 сердце. Спереди/сбоку — Slowness I на 5 сек + ошеломление на 4 сек (механики п.19), шкала не растёт, лечит на 0.5 сердца.'},
+     {n:'2', name:'Краска', desc:'Slowness I + Invisibility на 5 сек. Откат <span class="num">60 сек</span>. Пока действует — следующий удар клинком автоматически считается рывком-бэкстабом.'},
+     {n:'3', name:'Возрождение', desc:'Ставит метку возрождения на текущей позиции, один раз за раунд. Срабатывает при смерти: если шкала станов заряжена (3 полных стана) — возрождение на метке с 6 сердцами. Число сердец при возрождении фиксированное и не привязано к общему потолку HP режима — в Батл Рояле, где HP всех участников обычно урезано до 10 сердечек (механики п.«Батл Рояль»), это возрождение всё равно даёт полные 6, а не режимный максимум. В финальной дуэли (ЛМС) при входе накопленные заряды шкалы станов мгновенно конвертируются в сердца — за каждый заряд +2 сердца к максимальному HP и +2 сердца хила (база 8 сердец, при 3 зарядах максимум вырастает до 14), после чего заряды обнуляются.'},
+    ]},
+   {name:'Маёр', hp:'11 сердец', starter:'Перри (paper), Пинок (golden sword), Удар (iron sword).',
+    abilities:[
+     {n:'1', name:'Перри', desc:'Активация: 2 сек Slowness V + Resistance V, блокирует ТОЛЬКО М1 маньяка (каменный меч) — прочие способности маньяка урон наносят как обычно. Успешный блок открывает окно Сверхудара на 2 сек и обновляет щит Over Heal до полных +2 золотых сердец через Absorption (щит не стакается сверх +2, тратится при уроне как обычно, но не теряется навсегда после одного попадания — следующее удачное парирование восстанавливает его заново). Неудача (никто не ударил) — штраф Slowness I на 2 сек. Откат <span class="num">23 сек</span> с момента нажатия.'},
+     {n:'2', name:'Пинок', desc:'Попадание по маньяку: сильный откид + ошеломление на 4 сек (механики п.19). Откат <span class="num">45 сек</span>, тратится и при промахе.'},
+     {n:'3', name:'Удар', desc:'Обычное попадание: Slowness I + ошеломление на 3 сек + лёгкий откид. Попадание во время окна Сверхудара (после успешного Перри): полноценный стан (масштабируется как у всех стражей, база 4.5 сек — механики п.8) + сильный откид. Откат <span class="num">60 сек</span>, тратится и при промахе — мгновенно сбрасывается при успешном парировании (Перри).'},
+    ]},
+  ]},
+ {key:'support', color:'var(--support)', title:'Поддержка', desc:'не станят и почти не дерутся напрямую — помогают команде хилом, баффами и информацией',
+  chars:[
+   {name:'МякШмяка', hp:'10 сердец (стандартное)', starter:'Зелье исцеления (сплэш), Рывок (сахар).',
+    abilities:[
+     {n:'1', name:'Зелье исцеления', desc:'Сплэш-зелье, лечит всех в радиусе 4 блоков на 4 сердца (включая себя). Откат <span class="num">60 сек</span>.'},
+     {n:'2', name:'Рывок', desc:'Speed IV на 3 сек. Откат <span class="num">40 сек</span>.'},
+     {n:'3', name:'Пассивный бафф', desc:'Видит расстояние до ближайшего живого союзника в actionbar. Не работает, пока держишь генератор.'},
+    ]},
+   {name:'Томас', hp:'9 сердец (пониженное)', starter:'3 именных лука + 64 стрелы. Ни одна способность не наносит урона, себя бафнуть нельзя.',
+    abilities:[
+     {n:'1', name:'Лук: Скорость', desc:'Откат <span class="num">25 сек</span>. При попадании — Speed I + Absorption I на 3 сек.'},
+     {n:'2', name:'Лук: Замедление', desc:'Откат <span class="num">25 сек</span>. При попадании — Slowness I + Glowing на 5 сек + ошеломление на 4 сек (механики п.19).'},
+     {n:'3', name:'Лук: Стойкость', desc:'Откат <span class="num">35 сек</span>. При попадании — Resistance III на 7 сек цели; сам стрелок получает Slowness I на 4 сек.'},
+     {n:'4', name:'Пассивный бафф', desc:'Видит расстояние до убийцы в actionbar. Не работает, пока держишь генератор.'},
+    ]},
+   {name:'Саня', hp:'9 сердец', starter:'Турель (железный самородок), Раздатчик (золотой самородок). Специализация: перманентный контроль территории и исцеление союзников через постройки.',
+    abilities:[
+     {n:'1', name:'Турель', desc:'Установка — 6 сек (Slowness 250, Саня не может двигаться). Визуально — стойка для брони в красном кожаном комплекте. Раз в 1 сек накладывает Slowness II на 2 сек на всех маньяков в радиусе 10 блоков (зона 20×20) — замедление работает непрерывно, пока маньяк в зоне действия. Откат <span class="num">40 сек</span> с момента начала установки. Общие правила построек — механики п.21.'},
+     {n:'2', name:'Раздатчик', desc:'Установка — 6 сек (полная иммобилизация). Визуально — стойка для брони в зелёном кожаном комплекте. Раз в 5 сек восстанавливает 1 сердце всем живым выжившим в радиусе 2 блоков (зона 4×4). Откат <span class="num">40 сек</span>. Общие правила построек — механики п.21.'},
+     {n:'3', name:'Мастерство', desc:'Пассивная способность. При получении любого реального урона Саня мгновенно получает Resistance II на 3 сек.'},
+    ]},
+  ]},
+];
+const survWrap = document.getElementById('survivorClasses');
+survivorClasses.forEach(cls=>{
+  const banner = document.createElement('div');
+  banner.className='class-banner';
+  banner.innerHTML = `<div class="swatch" style="background:${cls.color}"></div><h2>${cls.title}</h2><span class="desc">— ${cls.desc}</span>`;
+  survWrap.appendChild(banner);
+  cls.chars.forEach(c=>{
+    const el = document.createElement('div');
+    el.className='char-card acc-'+cls.key;
+    el.innerHTML = `
+      <div class="char-head">
+        <h3>${c.name}</h3>
+        <div class="char-tags"><span class="tag hp" style="border-color:${cls.color};color:${cls.color}">${c.hp}</span></div>
+      </div>
+      <div class="char-body">
+        <div class="starter"><b>Стартовый набор:</b> ${c.starter}</div>
+        ${c.abilities.map(a=>`<div class="ability"><div class="n">${a.n}</div><div><div class="name">${a.name}</div><div class="desc">${a.desc}</div></div></div>`).join('')}
+      </div>`;
+    survWrap.appendChild(el);
+  });
+});
+
+/* ============ SKINS ============ */
+const skinsData = [
+ {char:'Некромансик', slug:'nekromansik', skins:[
+   {name:'Базовый', src:'classic', file:'classic.png'},
+ ]},
+ {char:'Аномалия', slug:'anomaly', skins:[
+   {name:'Базовый', src:'classic', file:'classic.png'},
+   {name:'NoFace', src:'shop', price:'2025 монет', file:'noface.png'},
+   {name:'Херобрин', src:'shop', price:'2012 монет', file:'herobrine.png'},
+   {name:'Милстоун 1', src:'milestone', price:'25 ур.', file:'1m.png'},
+   {name:'Милстоун 2', src:'milestone', price:'50 ур.', file:'2m.png'},
+   {name:'Милстоун 3', src:'milestone', price:'75 ур.', file:'3m.png'},
+   {name:'Милстоун 4', src:'milestone', price:'100 ур.', file:'4m.png'},
+ ]},
+ {char:'Рататуй', slug:'ratatuy', skins:[
+   {name:'Базовый (тыква)', src:'classic', file:'classic.png'},
+   {name:'Без тыквы', src:'shop', price:'500 монет', file:'no_pumpkin.png'},
+   {name:'banil_4759', src:'shop', price:'465 монет', file:'banil_4759.png'},
+   {name:'Милстоун 1', src:'milestone', price:'25 ур.', file:'1m.png'},
+   {name:'Милстоун 2', src:'milestone', price:'50 ур.', file:'2m.png'},
+   {name:'Милстоун 3', src:'milestone', price:'75 ур.', file:'3m.png'},
+   {name:'Милстоун 4', src:'milestone', price:'100 ур.', file:'4m.png'},
+ ]},
+ {char:'Маёр', slug:'mayor', skins:[
+   {name:'Базовый', src:'classic', file:'classic.png'},
+ ]},
+];
+/* Пути к текстурам: assets/skins/<slug>/<file> в репозитории — так же, как
+   треки джукбокса лежат в assets/audio/lms/. Положите PNG 64×64 под этими
+   именами, и 3D-просмотр в этой вкладке подхватит их сам. */
+const skinSrcLabel = {classic:'классический', milestone:'милстоун', shop:'магазин'};
+const skinSrcColor = {classic:'var(--text-dim)', milestone:'var(--gold)', shop:'var(--amber)'};
+const skinsWrap = document.getElementById('skinsTable');
+if(skinsWrap){
+  const totalSkins = skinsData.reduce((sum,c)=>sum+c.skins.length, 0);
+  const note = document.createElement('p');
+  note.style.cssText = 'color:var(--text-faint);font-size:12px;margin-bottom:18px;';
+  note.textContent = `${totalSkins} скинов готово на момент записи — на персонажей без своей строки модель ещё не сделана, список пополняется по мере готовности.`;
+  skinsWrap.appendChild(note);
+  skinsData.forEach(c=>{
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.innerHTML = `<h3 style="margin-bottom:12px;">${c.char}</h3>
+      <table class="datatable skin-pick-table">
+        <tr><th>Скин</th><th>Источник</th><th>Цена</th></tr>
+        ${c.skins.map((s,i)=>`<tr data-slug="${c.slug}" data-file="${s.file}" data-char="${c.char}" data-skin="${s.name}">
+          <td class="evt">${s.name}</td>
+          <td class="val" style="color:${skinSrcColor[s.src]}">${skinSrcLabel[s.src]}</td>
+          <td class="val">${s.price || 'открыт всем'}</td>
+        </tr>`).join('')}
+      </table>`;
+    skinsWrap.appendChild(panel);
+  });
+  skinsWrap.querySelectorAll('.skin-pick-table tr[data-slug]').forEach(row=>{
+    row.addEventListener('click', ()=>{
+      if(typeof loadSkin3D === 'function'){
+        loadSkin3D(row.dataset.slug, row.dataset.file, row.dataset.char, row.dataset.skin, row);
+      }
+    });
+  });
+}
+
+/* ============ SKIN 3D VIEWER (display-only) ============ */
+(function(){
+  const viewport = document.getElementById('sk3dViewport');
+  if(!viewport) return;
+  const scene = document.getElementById('sk3dScene');
+  const hint = document.getElementById('sk3dHint');
+  const currentEl = document.getElementById('sk3dCurrent');
+  const PX = 6, TEX_SIZE = 64;
+
+  const PARTS = {
+    head:  {w:8,h:8,d:8, pos:{x:0,y:-10,z:0}, inflate:0,
+      faces:{top:[8,0,8,8],bottom:[16,0,8,8],right:[0,8,8,8],front:[8,8,8,8],left:[16,8,8,8],back:[24,8,8,8]}},
+    body:  {w:8,h:12,d:4, pos:{x:0,y:0,z:0}, inflate:0,
+      faces:{top:[20,16,8,4],bottom:[28,16,8,4],right:[16,20,4,12],front:[20,20,8,12],left:[28,20,4,12],back:[32,20,8,12]}},
+    armR:  {w:4,h:12,d:4, pos:{x:-6,y:0,z:0}, inflate:0,
+      faces:{top:[44,16,4,4],bottom:[48,16,4,4],right:[40,20,4,12],front:[44,20,4,12],left:[48,20,4,12],back:[52,20,4,12]}},
+    legR:  {w:4,h:12,d:4, pos:{x:-2,y:12,z:0}, inflate:0,
+      faces:{top:[4,16,4,4],bottom:[8,16,4,4],right:[0,20,4,12],front:[4,20,4,12],left:[8,20,4,12],back:[12,20,4,12]}},
+    legL:  {w:4,h:12,d:4, pos:{x:2,y:12,z:0}, inflate:0,
+      faces:{top:[20,48,4,4],bottom:[24,48,4,4],right:[16,52,4,12],front:[20,52,4,12],left:[24,52,4,12],back:[28,52,4,12]}},
+    armL:  {w:4,h:12,d:4, pos:{x:6,y:0,z:0}, inflate:0,
+      faces:{top:[36,48,4,4],bottom:[40,48,4,4],right:[32,52,4,12],front:[36,52,4,12],left:[40,52,4,12],back:[44,52,4,12]}},
+    head2: {w:8,h:8,d:8, pos:{x:0,y:-10,z:0}, inflate:0.5,
+      faces:{top:[40,0,8,8],bottom:[48,0,8,8],right:[32,8,8,8],front:[40,8,8,8],left:[48,8,8,8],back:[56,8,8,8]}},
+    body2: {w:8,h:12,d:4, pos:{x:0,y:0,z:0}, inflate:0.5,
+      faces:{top:[20,32,8,4],bottom:[28,32,8,4],right:[16,36,4,12],front:[20,36,8,12],left:[28,36,4,12],back:[32,36,8,12]}},
+    armR2: {w:4,h:12,d:4, pos:{x:-6,y:0,z:0}, inflate:0.5,
+      faces:{top:[44,32,4,4],bottom:[48,32,4,4],right:[40,36,4,12],front:[44,36,4,12],left:[48,36,4,12],back:[52,36,4,12]}},
+    legR2: {w:4,h:12,d:4, pos:{x:-2,y:12,z:0}, inflate:0.5,
+      faces:{top:[4,32,4,4],bottom:[8,32,4,4],right:[0,36,4,12],front:[4,36,4,12],left:[8,36,4,12],back:[12,36,4,12]}},
+    legL2: {w:4,h:12,d:4, pos:{x:2,y:12,z:0}, inflate:0.5,
+      faces:{top:[4,48,4,4],bottom:[8,48,4,4],right:[0,52,4,12],front:[4,52,4,12],left:[8,52,4,12],back:[12,52,4,12]}},
+    armL2: {w:4,h:12,d:4, pos:{x:6,y:0,z:0}, inflate:0.5,
+      faces:{top:[52,48,4,4],bottom:[56,48,4,4],right:[48,52,4,12],front:[52,52,4,12],left:[56,52,4,12],back:[60,52,4,12]}}
+  };
+
+  function makeFace(type, region, w, h, d, inflate, partName){
+    inflate = inflate || 0;
+    const div = document.createElement('div');
+    div.className = 'sk3d-face';
+    const W=(w+inflate*2)*PX, H=(h+inflate*2)*PX, D=(d+inflate*2)*PX;
+    let faceW=W, faceH=H, zDist=D/2;
+    if(type==='right'||type==='left'){ faceW=D; faceH=H; zDist=W/2; }
+    if(type==='top'||type==='bottom'){ faceW=W; faceH=D; zDist=H/2; }
+    div.style.width=faceW+'px'; div.style.height=faceH+'px';
+    const scaleX=faceW/region[2], scaleY=faceH/region[3];
+    div.style.backgroundSize=(TEX_SIZE*scaleX)+'px '+(TEX_SIZE*scaleY)+'px';
+    div.style.backgroundPosition=(-region[0]*scaleX)+'px '+(-region[1]*scaleY)+'px';
+    let t='';
+    if(type==='front'){ t='translate(-50%,-50%) rotateY(0deg) translateZ('+zDist+'px)'; }
+    else if(type==='back'){ t='translate(-50%,-50%) rotateY(180deg) translateZ('+zDist+'px)'; }
+    else if(type==='right'){ t='translate(-50%,-50%) rotateY(-90deg) translateZ('+zDist+'px)'; }
+    else if(type==='left'){ t='translate(-50%,-50%) rotateY(90deg) translateZ('+zDist+'px)'; }
+    else if(type==='top'){ t='translate(-50%,-50%) rotateX(90deg) translateZ('+zDist+'px)'; }
+    else if(type==='bottom'){
+      let extra = (partName==='head'||partName==='head2') ? ' scaleZ(-1)' : '';
+      t='translate(-50%,-50%)'+extra+' rotateX(-90deg) translateZ('+zDist+'px)';
+    }
+    div.style.transform=t; div.style.left='50%'; div.style.top='50%';
+    return div;
+  }
+  function buildPart(def, textureURL, name){
+    const part = document.createElement('div');
+    part.className='sk3d-part';
+    part.style.transform='translate3d('+(def.pos.x*PX)+'px,'+(def.pos.y*PX)+'px,'+(def.pos.z*PX)+'px)';
+    Object.keys(def.faces).forEach(faceType=>{
+      const f = makeFace(faceType, def.faces[faceType], def.w, def.h, def.d, def.inflate, name);
+      f.style.backgroundImage = 'url("'+textureURL+'")';
+      part.appendChild(f);
+    });
+    return part;
+  }
+  function buildScene(textureURL){
+    scene.innerHTML='';
+    Object.keys(PARTS).forEach(name=>{ scene.appendChild(buildPart(PARTS[name], textureURL, name)); });
+  }
+
+  let rotX=-14, rotY=28, zoom=130;
+  let dragging=false, lastX=0, lastY=0, autoRotate=false, autoTimer=null;
+  function applyTransform(){ scene.style.transform = 'translateZ(-'+(280-zoom)+'px) rotateX('+rotX+'deg) rotateY('+rotY+'deg)'; }
+  applyTransform();
+  function pointerDown(e){ dragging=true; viewport.classList.add('dragging'); const p=e.touches?e.touches[0]:e; lastX=p.clientX; lastY=p.clientY; stopAuto(); if(hint) hint.style.opacity='0'; }
+  function pointerMove(e){ if(!dragging) return; e.preventDefault(); const p=e.touches?e.touches[0]:e; const dx=p.clientX-lastX, dy=p.clientY-lastY; lastX=p.clientX; lastY=p.clientY; rotY+=dx*0.5; rotX=Math.max(-89,Math.min(89, rotX-dy*0.5)); applyTransform(); }
+  function pointerUp(){ dragging=false; viewport.classList.remove('dragging'); }
+  viewport.addEventListener('mousedown', pointerDown);
+  window.addEventListener('mousemove', pointerMove);
+  window.addEventListener('mouseup', pointerUp);
+  viewport.addEventListener('touchstart', pointerDown, {passive:true});
+  viewport.addEventListener('touchmove', pointerMove, {passive:false});
+  viewport.addEventListener('touchend', pointerUp);
+
+  const presets = { front:{x:-10,y:0}, back:{x:-10,y:180}, left:{x:-10,y:-90}, right:{x:-10,y:90}, top:{x:-80,y:20}, bottom:{x:80,y:20} };
+  document.querySelectorAll('.sk3d-controls [data-view]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ stopAuto(); const p=presets[btn.getAttribute('data-view')]; rotX=p.x; rotY=p.y; applyTransform(); });
+  });
+  const autoBtn = document.getElementById('sk3dAutoBtn');
+  function stopAuto(){ autoRotate=false; if(autoBtn) autoBtn.textContent='Автовращение'; autoBtn && autoBtn.classList.remove('active'); if(autoTimer){ clearInterval(autoTimer); autoTimer=null; } }
+  if(autoBtn) autoBtn.addEventListener('click', function(){
+    autoRotate = !autoRotate;
+    this.textContent = autoRotate ? 'Остановить' : 'Автовращение';
+    this.classList.toggle('active', autoRotate);
+    if(autoRotate){ autoTimer = setInterval(()=>{ rotY+=0.6; applyTransform(); }, 20); }
+    else if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+  });
+  const zoomSlider = document.getElementById('sk3dZoom');
+  if(zoomSlider) zoomSlider.addEventListener('input', e=>{ zoom=parseInt(e.target.value,10); applyTransform(); });
+
+  // 1x1 прозрачный пиксель — заглушка, пока реальная текстура не подгрузилась/не найдена
+  const FALLBACK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+  window.loadSkin3D = function(slug, file, charName, skinName, row){
+    document.querySelectorAll('.skin-pick-table tr.sk-active').forEach(r=>r.classList.remove('sk-active'));
+    if(row) row.classList.add('sk-active');
+    if(currentEl) currentEl.innerHTML = `Показан: <b>${charName} — ${skinName}</b>`;
+    const url = 'assets/skins/'+slug+'/'+file;
+    const probe = new Image();
+    probe.onload = ()=>buildScene(url);
+    probe.onerror = ()=>{
+      buildScene(FALLBACK);
+      if(currentEl) currentEl.innerHTML = `Показан: <b>${charName} — ${skinName}</b> <span style="color:var(--maniac);">— файл текстуры не найден (${url})</span>`;
+    };
+    probe.src = url;
+  };
+})();
+
+/* ============ FUTURE CHARACTERS ============ */
+const future = [
+ {name:'Mr. Рандом', cls:'Страж', hp:'случайно от 6 до 9 сердец при старте раунда',
+  abilities:[
+   {n:'—', name:'Пассивка: заряды', desc:'Система зарядов — можно копить и тратить, за них открываются способности. Максимум 3, минимум 0.'},
+   {n:'1', name:'Железный слиток', desc:'50/50: медлительность или +1 заряд. Откат <span class="num">1 сек</span>. С каждой неудачей уровень медлительности растёт (I, II...), таймер (10 сек) каждый раз обновляется заново.'},
+   {n:'2', name:'Трезубец', desc:'Требует от 1 заряда, зачарован на верность, урона не наносит сам. Тратит все накопленные заряды. Откат <span class="num">40 сек</span>. Три исхода — Метание / Ничего / Взрыв, шанс зависит от числа зарядов (1: 50/25/25%, 2: 70/15/15%, 3: 90/5/5%). Метание — стан убийце на 8 сек. Ничего — заряды просто тратятся. Взрыв — 8 хп урона себе и находящимся рядом, но если под взрыв попал убийца — стан на 10 сек ему; после взрыва трезубец «сломан» и не работает до Слизи.'},
+   {n:'3', name:'Рерол', desc:'От 1 заряда, тратит все накопленные. Случайно меняет максимум хп в диапазоне 6–12 сердец (текущее хп смещается на ту же разницу). При 2 зарядах — +1 доп. сердце, при 3 — +2. Откат <span class="num">30 сек</span>.'},
+   {n:'4', name:'Слизь', desc:'Снимает все стаки медлительности до I. Можно использовать только при 3 зарядах, тратит все 3. Также чинит сломанный трезубец. Откат <span class="num">70 сек</span>.'},
+  ]},
+];
+const futureWrap = document.getElementById('futureCards');
+future.forEach(c=>{
+  const el = document.createElement('div');
+  el.className='char-card acc-guard';
+  el.innerHTML = `
+    <div class="future-flag">концепт · не в игре</div>
+    <div class="char-head">
+      <h3>${c.name}</h3>
+      <div class="char-tags">
+        <span class="tag hp" style="border-color:var(--guard);color:var(--guard)">класс: ${c.cls}</span>
+        <span class="tag hp">${c.hp}</span>
+      </div>
+    </div>
+    <div class="char-body">
+      ${c.abilities.map(a=>`<div class="ability"><div class="n">${a.n}</div><div><div class="name">${a.name}</div><div class="desc">${a.desc}</div></div></div>`).join('')}
+    </div>`;
+  futureWrap.appendChild(el);
+});
+
+/* ============ MAPS ============ */
+const maps = [
+ {name:'The_bunker', status:'done', statusLabel:'готова', desc:'Основана на бункере из Kladlend Polit Ильи.',
+  rooms:[
+   {name:'Спавн выживших', links:'лавовый коридор, главная комната, белый коридор', fact:'Стоят пару разноцветных коробок.', gen:1},
+   {name:'Лавовый коридор', links:'спавн выживших, огненная комната', fact:'Самый длинный коридор на карте. Пол из стекла, под которым течёт лава.'},
+   {name:'Белый коридор', links:'балкон, спавн выживших', fact:'Длинный вход на балкон, самый яркий на карте.'},
+   {name:'Главная комната', links:'спавн выживших, спуск, факельный коридор, фиолетовая комната', fact:'Самая большая комната, здесь находится балкон и маленький балкончик с ТНТ за клеткой (можно спрыгнуть с балкона).', gen:1},
+   {name:'Спуск', links:'главная комната, балкон', fact:'Объёмная лестница вверх-вниз, недлинная.'},
+   {name:'Балкон', links:'белый коридор, спуск, главная комната (можно упасть)', fact:'В двух местах забор сломан — можно упасть вниз.'},
+   {name:'Факельный коридор', links:'главная комната, комната выхода', fact:'Расставлена куча факелов по стенам, 2 в длину.', gen:1},
+   {name:'Фиолетовая комната', links:'огненная комната, тёмный коридор, главная комната', fact:'Есть окно, через которое видна часть какой-то пещеры.'},
+   {name:'Огненная комната', links:'лавовый коридор, фиолетовая комната, личная комната Ильи', fact:'Открытый огонь и лава, но не тронуть — барьеры ради баланса.', gen:1},
+   {name:'Личная комната Ильи', links:'личный коридор, огненная комната', fact:'Спавн убийцы. Очень обставленная, самая маленькая на карте.', gen:1},
+   {name:'Личный коридор', links:'комната выхода, личная комната Ильи', fact:'Одна из самых быстрых и маленьких коридорных локаций.'},
+   {name:'Тёмный коридор', links:'фиолетовая комната, комната выхода', fact:'Тёмная и короткая.'},
+   {name:'Комната выхода', links:'тёмный коридор, факельный коридор, личный коридор', fact:'Здесь Илья запечатал вход на свою базу. Двери выхода — чистая декорация, геймплейного значения не имеют.', gen:1},
+  ]},
+ {name:'The_mountis', status:'done', statusLabel:'готова', desc:'Условно делится на четыре сектора (угла). Карта в форме квадрата, земляной биом с тремя выпирающими земляными башнями.',
+  rooms:[
+   {name:'Левый верхний угол', links:'—', fact:'Единственный угол без башни — густой лес, в центре костёр с геном. Здесь спавнится убийца.', gen:1},
+   {name:'Правый верхний угол', links:'—', fact:'Небольшой холм с башней, из которой идёт мини-водопад в одну из ТНТ-ям. На холме — место для пикника.', gen:1},
+   {name:'Правый нижний угол', links:'—', fact:'Небольшое озеро под земляной башней, рядом куча ТНТ-кратеров и неровностей, несколько спусков вниз. Здесь спавнятся выжившие.', gen:1},
+   {name:'Левый нижний угол', links:'—', fact:'Разрушенный дом с ТНТ за клеткой; постройка в форме «[» с проходом и костром; недостроенный незер-портал ближе к центру; спуск вниз по лестнице. В башню можно залезть: 1 этаж пуст, на 2-м — жилище Михаила и разрушенный забор для прыжка вниз.', gen:2},
+   {name:'Центр', links:'—', fact:'Часть леса.'},
+   {name:'Подвал («Г»-образная зона)', links:'от центра левой стороны до нижнего левого угла', fact:'Два генератора на двух концах подвала.', gen:2},
+  ]},
+ {name:'The_end', status:'done', statusLabel:'готова', desc:'Основана на Лаборатории Авангарда, из которой сбежал Улей. Карта очень маленькая.',
+  rooms:[
+   {name:'Комната ожидания', links:'научный коридор, заброшенный коридор, растительный коридор, канализация', fact:'Спавн выживших.', gen:1},
+   {name:'Энд-зал', links:'заброшенный коридор, растительный коридор, канализация, комната с лестницей', fact:'Спавн убийцы.', gen:1},
+   {name:'Реактор лаборатории', links:'научный коридор', fact:'', gen:1},
+   {name:'Комната Кристалла', links:'заброшенный коридор', fact:'', gen:1},
+   {name:'Комната с лестницей', links:'канализация, лестничный коридор (внизу лестницы), энд-зал (вверху лестницы)', fact:'', gen:1},
+   {name:'Витрина', links:'канализация, растительный коридор', fact:''},
+   {name:'Канализация', links:'комната ожидания, энд-зал, комната с лестницей, витрина, заброшенный коридор', fact:'Обвивает всю карту маленькими люками — центральный хаб.'},
+   {name:'Научный коридор', links:'комната ожидания, лестничный коридор, реактор лаборатории', fact:'', gen:1},
+   {name:'Лестничный коридор', links:'научный коридор, комната с лестницей', fact:''},
+   {name:'Заброшенный коридор', links:'энд-зал, комната ожидания, комната с кристаллом, растительный коридор (дыра в полу), канализация', fact:''},
+   {name:'Растительный коридор', links:'витрина, энд-зал, комната ожидания', fact:'', gen:1},
+  ]},
+ {name:'The_complex', status:'wip', statusLabel:'строится', desc:'В процессе постройки — детали появятся по мере готовности.', rooms:[]},
+];
+const mapWrap = document.getElementById('mapCards');
+maps.forEach(m=>{
+  const el = document.createElement('div');
+  el.className='map-card';
+  let roomsHtml = '';
+  if(m.rooms.length){
+    roomsHtml = `<div class="rooms">${m.rooms.map(r=>`
+      <div class="room">
+        <div class="rname">${r.name}${r.gen?`<span class="gen-mark">⚙ генератор${r.gen>1?' ×'+r.gen:''}</span>`:''}</div>
+        ${r.links!=='—'?`<div class="rlinks">→ <b>${r.links}</b></div>`:''}
+        <div class="rfact">${r.fact}</div>
+      </div>`).join('')}</div>`;
+  } else {
+    roomsHtml = `<div class="rooms"><p style="color:var(--text-faint);font-size:13px;margin:0;">${m.desc}</p></div>`;
+  }
+  el.innerHTML = `
+    <div class="map-head">
+      <h3>${m.name}</h3>
+      <span class="status ${m.status}">${m.statusLabel}</span>
+    </div>
+    ${m.rooms.length?`<div style="padding:14px 20px 0;color:var(--text-dim);font-size:13px;">${m.desc}</div>`:''}
+    ${roomsHtml}`;
+  mapWrap.appendChild(el);
+});
+
+/* ============ LORE TIMELINE ============ */
+const lore = [
+ {title:'Kladlend 1', meta:'Первый сервер — не собственный', names:'Тыщя (будущий Ratatuy) · Михуилонг · ДэнДэн · Саня',
+  html:`<p>Первый сервер принадлежал ДэнДэну. Расклад сил: Михуилонг был главным противником ДэнДэна и грезил уничтожить его базу — он объединился с Саней ради общей цели тотально уничтожить Федю (ДэнДэна). Тыщя (будущий Ratatuy) появился на сервере за 2 дня до плана Михаила.</p>
+  <p>База Михаила — огромные столбы грязи со случайными блоками по всей ширине («Бурдж-Халифа для нас»). База ДэнДэна — замок из обсидиана в аду. Операция: Тыщя строит ТНТ-машину, вместе с Михаилом они полностью взрывают базу Дена.</p>
+  <p>Операция прошла гладко, но ДэнДэн обиделся и всех забанил. На этом же сервере пришлось два часа копать туннель от «Великих земных башен» до предполагаемого портала в ад — оценили его и на следующий день взорвали.</p>`},
+
+ {title:'Kladlend 2', meta:'Первый собственный сервер Ratatuy', names:'Рататуй · Verstappenk0 (Макс) · Кирилл (брат Макса)',
+  html:`<p>Ничего фантастического не происходило: у Рататуя был двухэтажный дом на холме с зельеварней на втором этаже, у Макса с Кириллом — «бет-пещера». Развивались быстро, но после ссоры Кирилл больше не вернулся, и сервер закрылся.</p>
+  <p><b>«Олимп»</b> — здание в форме, по словам Макса, «письки», если смотреть снизу вверх (на самом деле скорее Т-образное). Мрамор, золото, колонны — по лору строение богов, высоко над базами игроков. Внутри стояли командные блоки, управлявшие погодой и временем и способные телепортировать всех мобов к ближайшему игроку. Разгневанные боги в итоге его разрушили.</p>
+  <p>На сервере существовали «легендарные оружия Олимпа»: <b>Экскалибур</b> — очень сильный меч Рататуя, и <b>Волына</b> — очень сильный арбалет Макса.</p>
+  <div class="callout">«Олимп не нужно запоминать, но это важный элемент для будущего — просто он был, есть и будет».</div>`},
+
+ {title:'???', meta:'обрывок — источник неизвестен', names:'—',
+  html:`<div class="callout" style="font-style:italic;">«Когда Я разрушился и стал разумным. Моё тело из мрамора и золота, моя голова — это блок, в котором можно писать команды. Мои родители гордятся мной. Но он тот, кто описывает всё. Тот, кто причисляет себе слишком много услуг. Я служу им и поклялся уничтожить того, кто тоже важен для мира, как и я — ratatuy. Я механизм, созданный самой вселенной против кого-то — все знаки. Теперь меня зовут <b>Project</b>. Я здесь не так долго. Но долгий ли я?»</div>`},
+
+ {title:'Kladlend 3', meta:'Открытие: 16.07.2024 · кланы', names:'Михуилонг · ДэнДэн · Рататуй · Verstappenk0 · Кирилл · Андрей',
+  html:`<p>Образовались два клана: Самураи (почти все) и Купцы (один Рататуй). Рататуй захватил остров и поселился на горе — построил «Великий Тыщин мост» из сотен блоков дерева до резиденции купцов и ТНТ-пушку на задней стороне горы, чтобы уничтожить ДэнДэна.</p>
+  <p>Кирилл и Макс поселились в пещере-овраге с сакурой и основали самураев. ДэнДэн сначала жил в берёзовом лесу, потом переехал к самураям. Михуилонг строил каменную крепость у самураев и снова грезил взорвать ДэнДэна. Андрей сначала жил в холмах, потом тоже переехал к самураям.</p>
+  <p>Самураи пытались избавиться от Андрея, Михуилонг хотел взорвать всех самураев — в итоге очередной «анарха-апокалипсис» от Макса и Михуилонга уничтожил всё, включая Тыщин мост.</p>
+  <p class="names">Уровень игроков от лучшего до худшего: <b>Verstappenk0 → ДэнДэн → Кирилл → Рататуй → Михуилонг → Андрей</b>.</p>`},
+
+ {title:'Kladlend Polit', meta:'Политический сервер', names:'Рататуй · Михуилонг · Verstappenk0 · Илья · ДэнДэн',
+  html:`<p>Тематика — захват территорий и стран. Карта была сжата барьером ради задумки; все на неё в итоге забили, но сервер от этого стал интереснее. Проходило параллельное видео на YouTube (впоследствии удалено).</p>
+  <p>Рататуй поселился на льдине в центре холодного океана и захватывал острова (Великобритания). Михуилонг — на горе у болота, строил машины-убийцы (Ватикан). ДэнДэн и Макс поселились на юге у вишен и основали деревню из трёх домов (Макс — Южный Судан). Илья присоединился под конец и построил бункер у края карты — тот самый, что стал прообразом карты <b>The_bunker</b>.</p>
+  <p>Финал: Рататуй с Михуилонгом взорвали базу ДэнДэна и Макса. ДэнДэн предал Макса и захотел его смерти, подорвал бункер Ильи. Макс пошёл мстить ледяному дворцу Рататуя. В финальной сцене на горе Михуилонга Илья с Максом взрывают его базу — под дождём Макс в одиночку сражается против всех троих и побеждает.</p>
+  <p style="color:var(--text-faint);font-size:12.5px;">Разок на этот сервер на полчаса заходил друг Рататуя Владимир — с компьютера Рататуя. Больше с командой не играет.</p>`},
+
+ {title:'Kladlend Reboot', meta:'Пустыня', names:'Рататуй · Verstappenk0 · Михуилонг · Илья · ДэнДэн · МякШмяк',
+  html:`<p>Идея пришла во сне. Мир заперт в вечной пустыне — только песок и жара — развитие началось заново уже в этих условиях.</p>
+  <p>Позже «боги» прислали Арену — событие в духе Brawl Stars: режимы захвата кристаллов, нокаута и арены, набор «бравлеров» (по сути — выданные предметы), лут-боксы за ключи испытаний. Был быстрый телепорт к разным базам рядом с ареной. Михуилонг и МякШмяк постоянно дрались без причины и ломали труды богов. Сервер закрылся, когда все просто перестали играть — недоигранным остался следующий ивент, посвящённый «Олимпу».</p>
+  <div class="callout">Уточнение по лору: командные блоки — это инструменты богов, а не сами боги. Боги КладЛенда безлики.</div>
+  <p>После закрытия сама Арена упала, а предметы «бравлеров» стали живыми. Не найдя выхода, бойцы поубивали друг друга — остался один, любимчик МякШмяка, чьи вещи тот хранил у себя в инвентаре. МякШмяк относится с добром ко всем без исключения, но когда он ушёл в один конец, этот бравлер решил найти его любой ценой. Теперь его зовут <b>Последний Боец</b>.</p>`},
+
+ {title:'Kladlend Zone', meta:'Секретный, недоделанный проект', names:'—',
+  html:`<p>Некая аномалия захватывает мир и забирает людей из реального мира к себе. Игрок должен вступить в одну из четырёх группировок — среди них Фанатики, чья церковная локация буквально провалилась под землю.</p>
+  <p>Проект закрылся недоделанным — реализована была только одна локация. По лору Zone — это карманное измерение самой Аномалии; «Аномалия» — не настоящее имя сущности, а прозвище, закрепившееся из-за того, что её же карманное измерение называется «Аномалия» (настоящее имя пока не раскрыто).</p>
+  <p>В мире остались двое: сама Аномалия и её единственный проповедник, названный <b>Томас</b> — единственный NPC-фанатик сервера, молившийся и молившийся, пока не нашёл выход. Сама Аномалия, искавшая развлечений, осталась заперта в собственном мире без единого развлечения — цель её проста: найти хоть что-то интересное, будучи запертой навеки.</p>
+  <div class="callout"><b>Мета-связь:</b> имена «Томас» и «The Anomaly» из этой заброшенной истории впоследствии стали именами выжившего класса Поддержка и убийцы класса «Сталкер» в асимхорроре.</div>`},
+
+ {title:'Kladlend Apocalypse', meta:'Мутанты и группировки · город Одоград', names:'—',
+  html:`<p>Город, кишащий мутантами: убивать монстров, покупать более крутое оружие, снова убивать — стать лучшим охотником. Город современный — скорее российский, с пятиэтажками — и носит гордое название <b>Одоград</b>. В городе действуют группировки:</p>
+  <ul>
+   <li><b>Авангард</b> — военно-научная группировка на военной базе, в прошлом причастна к распространению заразы; изучает мир КладЛенда. После апокалипсиса всё руководство покинуло город, оставив военную базу некоему Маёру Авангарда</li>
+   <li><b>СС (Сознание сталкеров)</b> — база в прачечной для обычных «доходяг», рады всем</li>
+   <li><b>Бандиты</b> — нашли в ситуации выгоду и зарабатывают на мертвецах</li>
+   <li><b>Улей</b> — коллективный разум всех мутантов. Однажды захватил человека настолько сильного духом и телом, что Улью не удалось поработить его разум до конца — пришлось избавиться от всего лица этого человека, отстранив его разум от собственного тела. В будущем его обозначают как <b>«Незрячий»</b></li>
+   <li><b>Некромансик</b> — древний маг (~347 лет), возродивший себя ради нежити, нейтральная третья сторона конфликта людей и мутантов, недоволен нападками «молодёжи»; управляет зомби, скелетами, криперами и прочими ванильными монстрами</li>
+  </ul>
+  <p>Статус проекта: нейтральный, можно включить. Проблема — нет игроков, а также тяжёлые моды, которые не тянут слабые устройства.</p>
+  <p>До того как Улей вылез из Лаборатории Авангарда на карте <b>The_end</b>, Одоград был единственным постоянным поселением разумных существ, кроме игроков. Жители города знают о КладЛенде, о персонажах и о богах — но только с религиозной точки зрения, и не вмешиваются в дела игроков: во время игры барьер не даёт им взаимодействовать друг с другом.</p>
+  <div class="callout"><b>Мета-связь:</b> «Некромансик» отсюда напрямую стал одним из трёх убийц асимхоррора, а Маёр Авангарда — одним из выживших класса Страж.</div>`},
+
+ {title:'???', meta:'обрывок — источник неизвестен', names:'—',
+  html:`<div class="callout" style="font-style:italic;">«Я вдыхаю вкус, не понятного для меня смысла.»</div>`},
+
+ {title:'Устройство мира', meta:'мета-лор · игроки, персонажи и город', names:'—',
+  html:`<p>Хронология серверов идёт так, как описана выше — за исключением карманного измерения Аномалии и Одограда до аварии, которые существуют вне этой хронологии.</p>
+  <p><b>Игроки и персонажи — разные вещи.</b> Игроки — это люди, то есть мы: Тыщя может выйти из компьютера, закрыть сервер, пойти на улицу. Персонаж существует в игре: Рататуй заперт в КладЛенде и никак не может оттуда выйти, поэтому начинает жить своей жизнью, не управляемой игроком. При этом личность у игрока и персонажа одна и та же — просто они находятся на разных уровнях реальности.</p>
+  <p>Игроки не являются богами КладЛенда. Да, условный ДэнДэн на своём сервере обладал бесконечной властью админа — но это не значит, что игроки и есть боги. Это просто условность конкретной местности. Обычно после закрытия сервера все персонажи возрождаются в городе и кладут свои находки в свои квартиры — для жителей это небольшое рядовое событие. Разные сервера — это один мир: история у них разная, но все они объединены в одном мире, просто в разных его участках.</p>
+  <p><b>Жители Одограда</b> отличаются от жителей классического ванильного Майнкрафта: для них Minecraft — реальная жизнь, они знают об игроках и осознают, что персонажи и игроки — разные вещи. В отличие от персонажей, запертых на своих локациях (от серверов до города), жители и другие существа не ограничены в передвижении. Как и настоящие люди, они не могут смириться с тем, что «это просто есть» — они хотят узнать всё. Так и появился <b>Авангард</b>: научно-военная группировка для изучения собственного мира.</p>
+  <p>Боги КладЛенда не любят Авангард, но не могут помешать ему напрямую. Персонажи о существовании Авангарда не знают. Сам Авангард не знает наверняка, но предполагает, что существует карманное измерение Аномалии.</p>`},
+
+ {title:'???', meta:'обрывок — источник неизвестен', names:'—',
+  html:`<div class="callout" style="font-style:italic;">«Так ли тяжело забыть то, что создаётся за твоей спиной?»</div>`},
+
+ {title:'Kladlend АSIM', meta:'Финальный сервер — асимметричный хоррор · прежде «Kladlend ???»', names:'вы здесь',
+  html:`<p>Майнкрафт-сервер жанра асимхоррор: один маньяк, несколько выживших. Маньяку нужно убить всех, выжившим — выжить.</p>
+  <p>Но сеттинг здесь не обычный, а сеттинг самого КладЛенда: локации, выжившие, убийцы и их способности основаны на реальной истории серии — это сага о том, что и есть такое КладЛенд. Персонажи этого раздела вики — Михуилонг, ДэнДэн, Рататуй, Илья, МякШмяка, Томас, Некромансик, The Anomaly и другие — все родом из хроники выше. Безликие боги и создали этот сервер.</p>
+  <p style="color:var(--text-faint);font-size:12px;margin-top:14px;">— Часть текста Книги Рататуя, лежащей под его кроватью в городе.</p>`},
+];
+const tlWrap = document.getElementById('loreTimeline');
+lore.forEach(item=>{
+  const el = document.createElement('div');
+  el.className='tl-item';
+  el.innerHTML = `
+    <h4>${item.title}</h4>
+    <div class="meta">${item.meta}</div>
+    ${item.names!=='—'?`<div class="names"><b>Игроки:</b> ${item.names}</div>`:''}
+    ${item.html}`;
+  tlWrap.appendChild(el);
+});
+
+/* ============ CHANGELOG ============ */
+const changelog = [
+  { type:'nerf', title:'2.4.2 — таймер ЛМС укорочен', desc:'Финальная дуэль теперь 2 минуты 15 секунд вместо 2:17. Все ЛМС-треки соответственно подрезаны под новую длину.'},
+  { type:'added', title:'2.4.1 — первая партия моделей скинов', desc:'Готовы 16 скинов: классические на Некромансика, Аномалию, Рататуя и Маёра, плюс магазинные (NoFace и Херобрин для Аномалии, Без тыквы и banil_4759 для Рататуя) и все 4 милстоун-скина для Аномалии и Рататуя. Полный список — в разделе «Скины».'},
+  { type:'added', title:'2.4.1 — обновление лора', desc:'Уточнения и новые фрагменты: происхождение «Олимпа», судьба Арены после Reboot («Последний Боец»), Маёр во главе базы Авангарда, история «Незрячего» из Улья, переименование финального сервера в Kladlend АSIM. Раздел «Лор» дополнен несколькими загадочными обрывками без явного источника.'},
+  { type:'added', title:'Версия 2.4 — «Кирилл возвращается»', desc:'Новый выживший класса Рашер: Кирилл. Стандартное здоровье, три способности — Вор, Глич, Имплант, плюс уникальная шкала ячеек и пассивка «Железо». Подробности в разделе «Выжившие».'},
+  { type:'added', title:'Кирилл — Вор и Глич', desc:'Рывок в сторону взгляда, поведение которого зависит от текущего режима Глича: Бампер (откид убийцы на 10 блоков при столкновении), Призрак (Speed III себе на 5 сек, но короткий 3-блочный рывок), Маневренность (10-блочный рывок с 2 сек подготовки и замедлением после, без ограничений по перезарядке). У Бампера и Призрака общий 40-секундный заряд спецэффекта, тратится только при реальном попадании.'},
+  { type:'added', title:'Кирилл — Имплант и «Железо»', desc:'Имплант лечит по 1 сердцу в секунду, пока не кончится хп или ячейки шкалы; любой полученный урон обрывает лечение. Пассивка «Железо» — Кирилл не лечится ничем, кроме своего Импланта, ни аптечками, ни способностями союзников.'},
+  { type:'added', title:'Кирилл — шкала ячеек', desc:'10 ячеек, старт раунда — 6/10. Заряжается починкой генератора и удачным столкновением в заряженном Бампере/Призраке. Имплант тратит по 2 ячейки за каждое тикнутое сердце лечения.'},
+];
+const clWrap = document.getElementById('changeLog');
+const clBuff = changelog.filter(c=>c.type==='buff');
+const clNerf = changelog.filter(c=>c.type==='nerf');
+const clAdded = changelog.filter(c=>c.type==='added');
+const clFixed = changelog.filter(c=>c.type==='fixed');
+const clChanged = changelog.filter(c=>c.type==='changed');
+const clRemoved = changelog.filter(c=>c.type==='removed');
+function renderChangeGroup(title, color, items){
+  if(!items.length) return;
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '26px';
+  wrap.innerHTML = `<div class="class-banner" style="margin:0 0 14px;"><div class="swatch" style="background:${color}"></div><h2 style="font-size:15px;">${title}</h2></div>`;
+  items.forEach(it=>{
+    const p = document.createElement('div');
+    p.className = 'panel';
+    p.innerHTML = `<h3 style="color:${color};font-size:14px;">${it.title}</h3><p>${it.desc}</p>`;
+    wrap.appendChild(p);
+  });
+  clWrap.appendChild(wrap);
+}
+renderChangeGroup('Баффы', 'var(--support)', clBuff);
+renderChangeGroup('Нерфы', 'var(--maniac)', clNerf);
+renderChangeGroup('Добавлено', 'var(--amber)', clAdded);
+renderChangeGroup('Изменено', 'var(--guard)', clChanged);
+renderChangeGroup('Удалено', 'var(--text-faint)', clRemoved);
+renderChangeGroup('Исправлено', 'var(--rusher)', clFixed);
+
+/* ============ HUD TICKER ============ */
+const hudMessages = [
+ 'Расстояние до убийцы: 47 блоков',
+ 'Генератор: прогресс 68%',
+ 'Расстояние до метки телепорта: 12 блоков',
+ 'Ближайший союзник: 23 блока',
+ 'Шкала станов Ильи: 2 / 3',
+ 'До конца невидимости: 4 сек',
+ 'Злость накоплена: 3.5',
+ '«Не зря же меня называют Пивоваром»',
+ 'Стражей на карте: 2 — стан сокращён на 0.5 сек',
+ 'ЛМС: таймер дуэли 2:15',
+];
+let hudIdx = 0;
+const hudEl = document.getElementById('hudMsg');
+setInterval(()=>{
+  hudIdx = (hudIdx+1) % hudMessages.length;
+  hudEl.style.opacity = 0;
+  setTimeout(()=>{ hudEl.textContent = hudMessages[hudIdx]; hudEl.style.opacity = 1; }, 220);
+},3400);
+hudEl.style.transition='opacity .22s';
+</script>
+</body>
+</html>
