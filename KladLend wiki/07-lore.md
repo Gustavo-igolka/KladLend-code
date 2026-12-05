@@ -55,4 +55,4 @@
 
 Незавершённые проекты, которые ещё не получили завершённую историю и утверждённую связь с общей вселенной, не включаются в этот каталог как лорные главы.
 
-<details class="secret-quest"><summary aria-label="Секретная кнопка 10">✦</summary><p>Квест завершён. Ты нашёл все десять отметок. <a href="{{ '/secret-archive-7f3a.html' | relative_url }}">Открыть секретную статью</a>.</p></details>
+<div class="secret-quest" data-secret-quest-step="10"><button class="secret-quest-button" type="button" aria-label="Открыть скрытую отметку">✦</button><p data-secret-quest-clue hidden>Найди страницу, которая отделяет слова автора от их систематизированного пересказа. Не путай свидетельство с указателем. <a href="{{ '/secret-archive-7f3a.html' | relative_url }}">Открыть архив</a>.</p></div>
