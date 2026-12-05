@@ -76,11 +76,11 @@ a{color:var(--gold2);text-decoration:none}a:hover{color:#ffe0a6}
 .audio-pending{border-left-color:#8b7770}
 @media(max-width:650px){.audio-catalog{grid-template-columns:1fr}.audio-player,.audio-entry{padding:14px}}
 
-/* Hidden ten-step archive quest */
+
+/* Sequential hidden archive quest */
 .secret-quest{margin:28px 0 8px;padding:0;border:0;max-width:680px}
-.secret-quest summary{list-style:none;display:inline-grid;place-items:center;width:27px;height:27px;border:1px solid #6f5a40;border-radius:50%;color:#b99a70;background:#17171b;cursor:pointer;font:14px 'DM Mono',monospace;opacity:.72;transition:.2s}
-.secret-quest summary::-webkit-details-marker{display:none}
-.secret-quest summary:hover,.secret-quest[open] summary{opacity:1;border-color:var(--gold);color:var(--gold2);box-shadow:0 0 15px #e5a84f20}
+.secret-quest[hidden],.secret-quest-button[hidden],[data-secret-quest-clue][hidden]{display:none!important}
+.secret-quest-button{display:inline-grid;place-items:center;width:27px;height:27px;border:1px solid #6f5a40;border-radius:50%;color:#b99a70;background:#17171b;cursor:pointer;font:14px 'DM Mono',monospace;opacity:.72;transition:.2s}
+.secret-quest-button:hover{opacity:1;border-color:var(--gold);color:var(--gold2);box-shadow:0 0 15px #e5a84f20}
 .secret-quest p{margin:12px 0 0;padding:13px 16px;border-left:2px solid #8e704b;background:#ffffff06;color:#c8c3bd;font-size:12px;line-height:1.75}
 .secret-quest a{color:var(--gold2);font-weight:800}
-.archive-whisper{margin:22px 0 0;color:#77716d;font:10px/1.7 'DM Mono',monospace;letter-spacing:.04em;opacity:.8}
