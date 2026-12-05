@@ -8,7 +8,7 @@ title: "Divine Game"
 <div class="audio-player">
   <p><strong>Прослушать трек</strong></p>
   <audio controls preload="none"><source src="{{ '/music/raw/Divine%20game.mp3' | relative_url }}" type="audio/mpeg">Ваш браузер не поддерживает воспроизведение аудио.</audio>
-<details class="secret-quest"><summary aria-label="Секретная кнопка 3">✦</summary><p>Боги перенесли туда существ из других мест. Ищи статью о пространстве с гостиничным лобби, где проходят матчи ASIM.</p></details>
+<div class="secret-quest" data-secret-quest-step="3"><button class="secret-quest-button" type="button" aria-label="Открыть скрытую отметку">✦</button><p data-secret-quest-clue hidden>Есть место, куда попадают те, кого вырвали из привычных миров. Там встречают прибывших не у ворот, а в гостиничном лобби.</p></div>
 </div>
 <p>Отображаемое название в ASIM — <strong>Divine Game</strong>. Трек назначен сюжетной паре The Project — Рататуй.</p>
 <h2>Почему в коде используется <code>hacker</code></h2><p><code>hacker</code> — историческое техническое название Ратутая, использовавшееся на раннем этапе разработки. Это не отдельный персонаж и не другая личность: в настройке LMS внутренний идентификатор <code>hacker</code> обозначает именно Ратутая.</p>
