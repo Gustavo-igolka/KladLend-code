@@ -107,15 +107,30 @@
             localStorage.removeItem(storageKey);
             return;
           }
-          const quests = document.querySelectorAll('[data-secret-quest-step]');
+          const quests = Array.from(article.querySelectorAll('[data-secret-quest-step]'));
           if (!quests.length) return;
-          let progress = Number.parseInt(localStorage.getItem(storageKey) || '1', 10);
+
+          // Keep quest controls outside infoboxes and other nested article components.
+          // Some older article fragments had unclosed infobox wrappers.
+          quests.forEach(function (quest) { article.appendChild(quest); });
+
+          let progress = 1;
+          try {
+            progress = Number.parseInt(localStorage.getItem(storageKey) || '1', 10);
+          } catch (error) {
+            progress = 1;
+          }
           if (!Number.isInteger(progress) || progress < 1 || progress > 11) progress = 1;
+
           quests.forEach(function (quest) {
             const step = Number.parseInt(quest.dataset.secretQuestStep, 10);
             const button = quest.querySelector('.secret-quest-button');
             const clue = quest.querySelector('[data-secret-quest-clue]');
-            if (!button || !clue) return;
+            if (!button || !clue || !Number.isInteger(step) || step < 1 || step > 10) {
+              quest.hidden = true;
+              return;
+            }
+
             if (step < progress) {
               button.hidden = true;
               clue.hidden = false;
@@ -125,10 +140,16 @@
             } else {
               quest.hidden = true;
             }
+
             button.addEventListener('click', function () {
               clue.hidden = false;
               button.hidden = true;
-              localStorage.setItem(storageKey, String(step + 1));
+              progress = step + 1;
+              try {
+                localStorage.setItem(storageKey, String(progress));
+              } catch (error) {
+                // The clue still opens for this page if browser storage is unavailable.
+              }
             });
           });
         });
