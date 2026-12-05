@@ -49,4 +49,4 @@ title: "LMS — финальные дуэли"
 
 <p class="source-note">Источник технического перечня: <code>KladLend ASIM/lms.sk</code>, прочитан без внесения изменений. Страница описывает фактические правила выбора музыки, а не только лорные названия.</p>
 
-<details class="secret-quest"><summary aria-label="Секретная кнопка 7">✦</summary><p>Ищи карточку персонажа, который также известен как Александр. Он появился ещё на первом KladLend.</p></details>
+<div class="secret-quest" data-secret-quest-step="7"><button class="secret-quest-button" type="button" aria-label="Открыть скрытую отметку">✦</button><p data-secret-quest-clue hidden>Музыка знает больше, чем биографии. Открой перечень последних дуэлей — там записаны пары, которым посвящены отдельные темы.</p></div>
