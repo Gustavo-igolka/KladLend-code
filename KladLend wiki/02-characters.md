@@ -11,13 +11,13 @@ title: "Персонажи KladLend"
 <a href="characters/ratatuy.html"><b>Рататуй</b><span>Создатель KladLend</span></a>
 <a href="characters/mihuilong.html"><b>Михуилонг</b><span>Ранние серверы, Горы</span></a>
 <a href="characters/denden.html"><b>ДэнДэн</b><span>Владелец первого сервера</span></a>
-<a href="characters/max.html"><b>Макс</b><span>Брат Кирилла, Самураи</span></a>
-<a href="characters/kirill.html"><b>Кирилл</b><span>Брат Макса, Самураи</span></a>
+<a href="characters/max.html"><b>Макс</b><span>Брат Кирилла, Самураи KladLend 3</span></a>
+<a href="characters/kirill.html"><b>Кирилл</b><span>Брат Макса, Самураи KladLend 3</span></a>
 <a href="characters/andrey.html"><b>Андрей</b><span>KladLend 3</span></a>
 <a href="characters/ilya.html"><b>Илья</b><span>Polit, Бункер</span></a>
 <a href="characters/alexey.html"><b>МякШмяк</b><span>Rebut, Последний Боец</span></a>
 <a href="characters/sanya.html"><b>Саня / Александр</b><span>Один персонаж, два имени</span></a>
-<a href="characters/vladimir.html"><b>Владимир</b><span>Одоград</span></a>
+<a href="characters/vladimir.html"><b>Владимир</b><span>Polit (предположительно), Одоград</span></a>
 </div>
 <h2>Персонажи, связанные с лором и ASIM</h2>
 <div class="catalog-grid">
@@ -25,11 +25,11 @@ title: "Персонажи KladLend"
 <a href="characters/anomaly.html"><b>Аномалия / The Anomaly</b><span>Карманное измерение Zone</span></a>
 <a href="characters/blind.html"><b>Незрячий</b><span>Улей и лаборатория The End</span></a>
 <a href="characters/necromancer.html"><b>Некромансик</b><span>Нежить Одограда</span></a>
-<a href="characters/samurai.html"><b>Самураи</b><span>Коллективный образ клана</span></a>
+<a href="characters/samurai.html"><b>Самураи Одограда</b><span>Коллективный убийца ASIM</span></a>
 <a href="characters/mayor.html"><b>Маёр / Майор Авангарда</b><span>Связь требует уточнения</span></a>
 <a href="characters/thomas.html"><b>Томас</b><span>Фанатик Zone и поддержка ASIM</span></a>
-<a href="characters/dartikil.html"><b>Dartikil</b><span>Ранний период KladLend</span></a>
-<a href="characters/detective.html"><b>Детектив</b><span>Исследовательская тематика ASIM</span></a>
+<a href="characters/dartikil.html"><b>Даткил</b><span>Игрок KladLend 1</span></a>
+<a href="characters/detective.html"><b>Детектив</b><span>Житель Одограда, убитый Самураями</span></a>
 </div>
 <h2>Лорные персонажи без подтверждённой реализации в ASIM</h2>
 <div class="catalog-grid">
@@ -43,4 +43,4 @@ title: "Персонажи KladLend"
 <li><strong>Изменения</strong> заполняются только по подтверждённым записям обновлений.</li>
 <li><strong>Связи</strong> не означают тождество персонажей, если источник этого не подтверждает.</li>
 </ul>
-<p class="source-note">Основные источники — оригинальный лор и отдельная справочная база. Технические файлы игры для составления биографий не использовались.</p>
+<p class="source-note">Основные источники — оригинальный лор, отдельная справочная база и уточнения автора проекта. Технические файлы игры для составления биографий не использовались.</p>
