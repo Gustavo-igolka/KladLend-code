@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/wiki.css' | relative_url }}">
 </head>
-<body>
+<body id="top">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark">K</span><span class="brand-copy"><b>KLADLEND</b><small>THE PROJECT ARCHIVE</small></span></a>
@@ -63,6 +63,37 @@
       <article class="article">
         {{ content }}
       </article>
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const article = document.querySelector('.article');
+          if (!article) return;
+          const headings = Array.from(article.querySelectorAll('h2'));
+          if (headings.length < 3) return;
+          const toc = document.createElement('nav');
+          toc.className = 'article-toc';
+          toc.setAttribute('aria-label', 'Содержание статьи');
+          const title = document.createElement('strong');
+          title.className = 'article-toc-title';
+          title.textContent = 'СОДЕРЖАНИЕ';
+          const list = document.createElement('ol');
+          headings.forEach(function (heading, index) {
+            if (!heading.id) heading.id = 'section-' + (index + 1);
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = '#' + heading.id;
+            link.textContent = heading.textContent;
+            item.appendChild(link);
+            list.appendChild(item);
+          });
+          toc.appendChild(title);
+          toc.appendChild(list);
+          const lead = article.querySelector('.lead');
+          const infobox = article.querySelector('.character-infobox');
+          const anchor = infobox || lead || article.querySelector('h1');
+          if (anchor) anchor.insertAdjacentElement('afterend', toc);
+          else article.prepend(toc);
+        });
+      </script>
       <footer class="page-footer"><span>KLADLEND WIKI · v0.3</span><span>Документация авторского проекта</span><a href="{{ '/13-wiki-history.html' | relative_url }}">ИСТОРИЯ ВЕРСИЙ ↗</a><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">НАВЕРХ ↑</a></footer>
     </main>
   </div>
