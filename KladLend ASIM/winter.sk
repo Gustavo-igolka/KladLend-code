@@ -6,6 +6,9 @@
 command /winterevent:
     permission: op
     trigger:
+        if {winterpass.eventEnded} is true:
+            send "&cЗимний ивент уже завершён. Используй /winterpassend off для повторного запуска." to sender
+            stop
         if {event.winter.active} is true:
             set {event.winter.active} to false
             broadcast "&b❄ Зимний ивент выключен. Уже начавшийся раунд не затронут."
