@@ -299,6 +299,11 @@ function refillWinterPassQuest(p: player, slot: number, excluded: text):
 
 function initializeWinterPassQuests(p: player):
     loop 3 times:
+        set {_id} to {winterpass.quest.%{_p}%.%loop-number%.id}
+        if {_id} is set:
+            if {winterpass.quest.%{_id}%.char} is not set:
+                delete {winterpass.quest.%{_p}%.%loop-number%.id}
+                delete {winterpass.quest.%{_p}%.%loop-number%.progress}
         if {winterpass.quest.%{_p}%.%loop-number%.id} is not set:
             refillWinterPassQuest({_p}, loop-number, "")
 
@@ -463,6 +468,9 @@ on inventory click:
             set {_slot} to index of clicked slot
             set {_type} to {winterpass.gui.type.%player%}
             if {_type} is "menu":
+                if {_slot} is 22:
+                    close player's inventory
+                    stop
                 if {_slot} is 11:
                     wait 1 tick
                     openWinterPassPage(player, 1)
@@ -640,6 +648,19 @@ command /winterpasscomplete <player> <number>:
         set {winterpass.quest.%arg-1%.%arg-2%.progress} to {_target} - 1
         progressWinterPassQuest(arg-1, {_char}, {_action}, 1)
         send "&aЗадание в слоте %arg-2% завершено для %arg-1%." to sender
+
+command /winterpassskinurl <text> <text>:
+    permission: op
+    trigger:
+        if {winterpass.skinchar.%arg-1%} is not set:
+            send "&cНеизвестный ID зимнего скина. Проверь один из шести ID в /skinbackup list." to sender
+            stop
+        set {_char} to {winterpass.skinchar.%arg-1%}
+        set {_display} to "Зимний скин %getCharDisplayName({_char})%"
+        set {winterpass.skinurl.%arg-1%} to arg-2
+        addSkinBackupEntry(arg-1, {_char}, {_display}, {@winterSkinPrice}, arg-2, "classic")
+        execute console command "sr createcustom %arg-1% ""%arg-2%"" classic"
+        send "&aСкин %{arg-1}% добавлен в реестр. Команда регистрации отправлена в SkinsRestorer." to sender
 
 command /winterpassend <text>:
     permission: op
