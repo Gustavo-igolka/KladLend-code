@@ -80,6 +80,20 @@ on load:
     addSkinBackupEntry("mihuilong", "mihuilong", "Михуиллонг", 0, "https://minesk.in/b7a354c929e8475a8bcf8d6b3f0e83f3", "classic")
     addSkinBackupEntry("bez_kurtki", "mihuilong", "Без куртки", 500, "https://minesk.in/4b87466d9b5a477c932f922bb4bc30de", "classic")
 
+    # Сезонные текстуры добавляются администратором через /winterpassskinurl.
+    if {winterpass.skinurl.andrey_winter} is set:
+        addSkinBackupEntry("andrey_winter", "andrey", "Зимний Андрей", 750, {winterpass.skinurl.andrey_winter}, "classic")
+    if {winterpass.skinurl.alexey_winter} is set:
+        addSkinBackupEntry("alexey_winter", "alexey", "Зимний МякШмяк", 750, {winterpass.skinurl.alexey_winter}, "classic")
+    if {winterpass.skinurl.mihuilong_winter} is set:
+        addSkinBackupEntry("mihuilong_winter", "mihuilong", "Зимний Михуилонг", 750, {winterpass.skinurl.mihuilong_winter}, "classic")
+    if {winterpass.skinurl.kirill_winter} is set:
+        addSkinBackupEntry("kirill_winter", "kirill", "Зимний Кирилл", 750, {winterpass.skinurl.kirill_winter}, "classic")
+    if {winterpass.skinurl.denden_winter} is set:
+        addSkinBackupEntry("denden_winter", "denden", "Зимний ДэнДэн", 750, {winterpass.skinurl.denden_winter}, "classic")
+    if {winterpass.skinurl.necromancer_winter} is set:
+        addSkinBackupEntry("necromancer_winter", "necromancer", "Зимний Некромансик", 750, {winterpass.skinurl.necromancer_winter}, "classic")
+
     delete {skinbackup.running}
 
 # /skinbackup list
