@@ -271,13 +271,13 @@ function maxRunExcalibur(p: player):
                 if block at {_lowCheck} is not snow:
                     set {_lowBlockType} to "%type of block at {_lowCheck}%"
                     if {_lowBlockType} does not contain "carpet":
-                        if block at {_lowCheck} is not stairs:
+                        if {_lowBlockType} does not contain "stairs":
                             if block at {_lowCheck} is not slab:
                                 set {_blocked} to true
         if block at {_highCheck} is not passable:
             set {_highBlockType} to "%type of block at {_highCheck}%"
             if {_highBlockType} does not contain "carpet":
-                if block at {_highCheck} is not stairs:
+                if {_highBlockType} does not contain "stairs":
                     if block at {_highCheck} is not slab:
                         set {_blocked} to true
         if {_blocked} is true:
