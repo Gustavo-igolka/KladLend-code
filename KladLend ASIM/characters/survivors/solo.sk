@@ -26,6 +26,7 @@ on right click holding potion:
                 send "&aИспользовано: Зелье скорости" to player
                 addAnger(player, 0.5)
                 awardXP(player, "andrey", 15)
+                progressWinterPassQuest(player, "andrey", "potion", 1)
                 wait 50 seconds
                 send "&a✔ Зелье скорости снова готово!" to player
 
@@ -46,6 +47,8 @@ on right click holding potion:
                 send "&eИспользовано: Зелье стойкости — полная неуязвимость на 10 сек!" to player
                 addAnger(player, 0.5)
                 awardXP(player, "andrey", 15)
+                progressWinterPassQuest(player, "andrey", "potion", 1)
+                progressWinterPassQuest(player, "andrey", "resist", 1)
                 wait 10 seconds
                 delete {andrey.invincible.%player%}
                 wait 40 seconds
@@ -67,6 +70,7 @@ on right click holding potion:
                 send "&fИспользовано: Зелье невидимости" to player
                 addAnger(player, 0.5)
                 awardXP(player, "andrey", 15)
+                progressWinterPassQuest(player, "andrey", "potion", 1)
                 wait 40 seconds
                 send "&a✔ Зелье невидимости снова готово!" to player
 
@@ -109,6 +113,7 @@ on right click holding chorus fruit:
                 if {hacker.teleporting.%player%} is true:
                     delete {hacker.teleporting.%player%}
                     teleport player to {hacker.mark.%player%}
+                    progressWinterPassQuest(player, "hacker", "teleport", 1)
                     apply glowing to player for 5 seconds
                     send "&bТелепортация завершена!" to player
                     addAnger(player, 1)
@@ -137,6 +142,7 @@ on right click holding redstone:
     if name of player's tool is "&bСила":
         if {char.%player%} is "hacker":
             if tryCooldown(player, "hacker_cheat", 15) is true:
+                progressWinterPassQuest(player, "hacker", "strength", 1)
                 addAnger(player, 0.2)
                 awardXP(player, "hacker", 6)
                 # --- Основной эффект: Скорость / Резист / Невидимость ---
@@ -204,11 +210,13 @@ function kirillStartModeRecharge(p: player):
 # --- Эффект попадания при рывке в конкретном разрешённом режиме ---
 function kirillOnCollision(p: player, m: player, mode: text):
     if {_mode} is "bumper":
+        progressWinterPassQuest({_p}, "kirill", "charged_dash", 1)
         push {_m} away from {_p} with speed 3.2
         send "&6Бампер! Убийца отброшен." to {_p}
         chargeKirillCell({_p})
         kirillStartModeRecharge({_p})
     else if {_mode} is "ghost":
+        progressWinterPassQuest({_p}, "kirill", "charged_dash", 1)
         apply speed 3 to {_p} for 5 seconds
         send "&bПризрак! Получена скорость." to {_p}
         chargeKirillCell({_p})
@@ -375,6 +383,7 @@ on right click holding netherite scrap:
                 send "&7Здоровье уже полное — Имплант не нужен." to player
                 stop
             if tryCooldown(player, "kirill_implant", 70) is true:
+                progressWinterPassQuest(player, "kirill", "implant", 1)
                 set {kirill.implantActive.%player%} to true
                 send "&cИмплант активирован!" to player
                 set {_elapsedImplant} to 0 seconds
