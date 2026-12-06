@@ -261,6 +261,21 @@ function addWinterPassCurrency(p: player, amount: number):
         stop
     add {_amount} to {winterpass.currency.%{_p}%}
 
+# Проверка тех же блокировок, которые проверяет stunPlayer() в mechanics.sk.
+# Нужна для заданий, где засчитывается именно успешное оглушение, а не попытка.
+function winterCanStun(p: player) :: boolean:
+    if {samurai.grabbing.%{_p}%} is true:
+        return false
+    if {samurai.stunImmune.%{_p}%} is true:
+        return false
+    if {stunShield.%{_p}%} is true:
+        return false
+    if {project.stunImmune.%{_p}%} is true:
+        return false
+    if {blocking.%{_p}%} is true:
+        return false
+    return true
+
 # -------------------- Квесты --------------------
 
 function refillWinterPassQuest(p: player, slot: number, excluded: text):
