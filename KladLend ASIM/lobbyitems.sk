@@ -1,78 +1,75 @@
 # =========================================================
-# lobbyitems.sk — меню через предметы в хотбаре (вместо команд в чат),
-# для ОБЫЧНЫХ игроков, не админ-инструмент.
-# Семь НЕЗАВИСИМЫХ друг от друга предметов:
-#   Салатовый краситель — Выбор Выжившего   (открывает GUI /choosesurvivor)
-#   Незеритовая звезда  — Выбор Убийцы      (открывает GUI /choosemaniac)
-#   Книга               — Лвл               (то же самое, что /levels)
-#   Пороховая пыль      — Злоба             (то же самое, что /anger)
-#   Изумруд             — Деньги            (то же самое, что /money)
-#   Золотой слиток       — Магазин скинов    (то же самое, что /skinshop)
-#   Аметистовый осколок  — Выбор скина       (то же самое, что /skins)
+# lobbyitems.sk — пять основных предметов управления в лобби.
 #
-# ВАЖНО: раньше вместо карты стоял compass — убрано, т.к. компас на серверах
-# с WorldEdit по умолчанию является "Navigation Wand" (правый клик —
-# raycast-телепорт по направлению взгляда для тех, у кого есть право
-# worldedit.navigation.*), и конфликтовал с нашим меню. Потом вместо
-# компаса поставили пустую карту (map) — тоже убрано: правый клик пустой
-# картой по игроку триггерит ванильный механизм активации/клонирования
-# карты, предмет фактически подменяется на другой (без нужного имени), из-за
-# чего GUI переставало открываться, а выбор персонажа блокировался. Теперь
-# краситель — простой предмет без скрытой ванильной механики. Если решишь
-# менять материал ещё раз — избегай также golden/wooden axe (Selection Wand
-# WorldEdit по умолчанию), это же правило.
+# Главное меню:
+#   Краситель — Выбор персонажа (выживший / убийца).
+#   Порох     — Злость.
+#   Сундук    — Гардероб (магазин скинов / выбор скинов / баланс).
+#   Морское сердце — Справочник.
+#   Снежок    — Зимний пасс.
 #
-# Жизненный цикл: выдаются on join и в stopRound(), пока {round.active}
-# ложно (т.е. только в лобби). При /startround убираются у ВСЕХ игроков —
-# у тех, кому назначена роль, это происходит через "clear inventory" внутри
-# give_X_kit(), у зрителей без роли — явной очисткой в самом round.sk.
+# Уровень каждого персонажа отображается прямо на его иконке в меню выбора.
+# Команда /levels сохранена для совместимости, но отдельного предмета для неё нет.
+#
+# Предметы выдаются в лобби через giveLobbyItems(). Старые и новые предметы
+# управления удаляются перед выдачей, чтобы после обновления не оставались
+# дубликаты и устаревшие иконки.
 # =========================================================
 
 function giveLobbyItems(p: player):
-    give lime dye named "&a&lВыбор: Выживший" to {_p}
-    give nether star named "&c&lВыбор: Убийца" to {_p}
-    give book named "&5&lУровни" to {_p}
-    give blaze powder named "&6&lЗлоба" to {_p}
-    give emerald named "&a&lДеньги" to {_p}
-    give gold ingot named "&6&lМагазин скинов" to {_p}
-    give amethyst shard named "&d&lВыбор скина" to {_p}
+    # Удаляем только предметы управления старой и новой версии.
+    loop 36 times:
+        set {_slot} to loop-number - 1
+        set {_item} to slot {_slot} of {_p}'s inventory
+        if name of {_item} is "&a&lВыбор: Выживший" or "&c&lВыбор: Убийца" or "&5&lУровни" or "&6&lЗлоба" or "&a&lДеньги" or "&6&lМагазин скинов" or "&d&lВыбор скина" or "&b&lСправочник" or "&b&lЗимний пасс" or "&a&lВыбор персонажа" or "&6&lЗлость" or "&6&lГардероб":
+            set slot {_slot} of {_p}'s inventory to air
+
+    give lime dye named "&a&lВыбор персонажа" to {_p}
+    give blaze powder named "&6&lЗлость" to {_p}
+    give chest named "&6&lГардероб" to {_p}
     give heart of the sea named "&b&lСправочник" to {_p}
     give snowball named "&b&lЗимний пасс" to {_p}
 
+# ---------------------------------------------------------
+# Подменю выбора персонажа
+# ---------------------------------------------------------
+function openCharacterRoleMenu(p: player):
+    set {_inv} to a new chest inventory with 3 rows named "&a&lВыбор персонажа"
+    set slot 11 of {_inv} to iron sword named "&a&lВыживший" with lore "&7Выбрать предпочтительного выжившего"
+    set slot 15 of {_inv} to stone sword named "&c&lУбийца" with lore "&7Выбрать предпочтительного убийцу"
+    set {lobbyitems.menu.%{_p}%} to {_inv}
+    set {lobbyitems.menu.type.%{_p}%} to "character"
+    open {_inv} to {_p}
+
+# ---------------------------------------------------------
+# Гардероб: баланс, магазин и выбор скинов
+# ---------------------------------------------------------
+function openWardrobeMenu(p: player):
+    set {_inv} to a new chest inventory with 3 rows named "&6&lГардероб"
+    set slot 11 of {_inv} to gold ingot named "&e&lМагазин скинов" with lore "&7Покупка новых скинов"
+    set slot 13 of {_inv} to emerald named "&a&lДеньги" with lore "&7Текущий баланс: &e%getMoney({_p})% монет" and "&8Наведи на иконку, чтобы посмотреть баланс."
+    set slot 15 of {_inv} to amethyst shard named "&d&lВыбор скинов" with lore "&7Выбрать уже открытый скин"
+    set {lobbyitems.menu.%{_p}%} to {_inv}
+    set {lobbyitems.menu.type.%{_p}%} to "wardrobe"
+    open {_inv} to {_p}
+
+# ---------------------------------------------------------
+# Взаимодействие с пятью предметами главного меню
+# ---------------------------------------------------------
 on right click holding lime dye:
-    if name of player's tool is "&a&lВыбор: Выживший":
+    if name of player's tool is "&a&lВыбор персонажа":
         cancel event
-        openSurvivorChoiceMenu(player)
-
-on right click holding nether star:
-    if name of player's tool is "&c&lВыбор: Убийца":
-        cancel event
-        openManiacChoiceMenu(player)
-
-on right click holding book:
-    if name of player's tool is "&5&lУровни":
-        cancel event
-        make player execute command "/levels"
+        openCharacterRoleMenu(player)
 
 on right click holding blaze powder:
-    if name of player's tool is "&6&lЗлоба":
+    if name of player's tool is "&6&lЗлость":
         cancel event
         make player execute command "/anger"
 
-on right click holding emerald:
-    if name of player's tool is "&a&lДеньги":
+on right click holding chest:
+    if name of player's tool is "&6&lГардероб":
         cancel event
-        make player execute command "/money"
-
-on right click holding gold ingot:
-    if name of player's tool is "&6&lМагазин скинов":
-        cancel event
-        openSkinCharSelect(player, "shop")
-
-on right click holding amethyst shard:
-    if name of player's tool is "&d&lВыбор скина":
-        cancel event
-        openSkinCharSelect(player, "select")
+        openWardrobeMenu(player)
 
 on right click holding heart of the sea:
     if name of player's tool is "&b&lСправочник":
@@ -84,8 +81,54 @@ on right click holding snowball:
         cancel event
         make player execute command "/winterpass"
 
-# Меню-предметы нельзя выбросить/потерять (Q или перетаскивание за пределы инвентаря)
-on drop:
-    if name of event-item is "&a&lВыбор: Выживший" or "&c&lВыбор: Убийца" or "&5&lУровни" or "&6&lЗлоба" or "&a&lДеньги" or "&6&lМагазин скинов" or "&d&lВыбор скина" or "&b&lСправочник" or "&b&lЗимний пасс":
-        cancel event
+# ---------------------------------------------------------
+# Клики по подменю
+# ---------------------------------------------------------
+on inventory click:
+    if {lobbyitems.menu.%player%} is set:
+        if event-inventory is {lobbyitems.menu.%player%}:
+            cancel event
+            set {_slot} to index of clicked slot
+            set {_type} to {lobbyitems.menu.type.%player%}
 
+            if {_type} is "character":
+                if {_slot} is 11:
+                    delete {lobbyitems.menu.%player%}
+                    delete {lobbyitems.menu.type.%player%}
+                    wait 1 tick
+                    openSurvivorChoiceMenu(player)
+                    stop
+                if {_slot} is 15:
+                    delete {lobbyitems.menu.%player%}
+                    delete {lobbyitems.menu.type.%player%}
+                    wait 1 tick
+                    openManiacChoiceMenu(player)
+                    stop
+
+            else if {_type} is "wardrobe":
+                if {_slot} is 11:
+                    delete {lobbyitems.menu.%player%}
+                    delete {lobbyitems.menu.type.%player%}
+                    wait 1 tick
+                    openSkinCharSelect(player, "shop")
+                    stop
+                if {_slot} is 13:
+                    send "&6Твой баланс: &e%getMoney(player)% монет." to player
+                    stop
+                if {_slot} is 15:
+                    delete {lobbyitems.menu.%player%}
+                    delete {lobbyitems.menu.type.%player%}
+                    wait 1 tick
+                    openSkinCharSelect(player, "select")
+                    stop
+
+on inventory close:
+    if {lobbyitems.menu.%player%} is set:
+        if event-inventory is {lobbyitems.menu.%player%}:
+            delete {lobbyitems.menu.%player%}
+            delete {lobbyitems.menu.type.%player%}
+
+# Меню-предметы нельзя выбросить.
+on drop:
+    if name of event-item is "&a&lВыбор персонажа" or "&6&lЗлость" or "&6&lГардероб" or "&b&lСправочник" or "&b&lЗимний пасс":
+        cancel event
