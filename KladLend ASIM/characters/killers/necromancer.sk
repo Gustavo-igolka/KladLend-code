@@ -23,6 +23,7 @@ on right click holding rotten flesh:
                 set helmet of {_zombie} to leather helmet
                 set {necroOwner.%{_zombie}%} to player
                 add {_zombie} to {necro.activeZombies::*}
+                progressWinterPassQuest(player, "necromancer", "zombie", 1)
                 send "&5Зомби призван! Осталось призывов: %{necro.zombies.%player%}%" to player
                 awardXP(player, "necromancer", 10)
             else:
@@ -71,6 +72,8 @@ on right click holding blaze rod:
                     if distance between player and {_target} <= {@necroBowRange}:
                         set {_hit} to true
                 if {_hit} is true:
+                    if {_target} is a player:
+                        progressWinterPassQuest(player, "necromancer", "magic_bow", 1)
                     set {_len} to distance between player and {_target}
                     necroBeam(player, {_len})
                     apply slowness 2 to {_target} for 5 seconds
