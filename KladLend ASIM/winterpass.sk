@@ -278,7 +278,9 @@ function initializeWinterPassQuests(p: player):
             refillWinterPassQuest({_p}, loop-number, "")
 
 function refreshWinterPassQuests(p: player):
-    delete {winterpass.quest.%{_p}%::*}
+    loop 3 times:
+        delete {winterpass.quest.%{_p}%.%loop-number%.id}
+        delete {winterpass.quest.%{_p}%.%loop-number%.progress}
     loop 3 times:
         refillWinterPassQuest({_p}, loop-number, "")
 
@@ -387,6 +389,8 @@ function openWinterPassQuests(p: player):
     open {_inv} to {_p}
 
 function openWinterPassPage(p: player, page: number):
+    loop 54 times:
+        delete {winterpass.gui.level.%{_p}%.%loop-number - 1%}
     if {_page} < 1:
         set {_page} to 1
     if {_page} > 5:
@@ -473,7 +477,8 @@ on inventory close:
             delete {winterpass.gui.inv.%player%}
             delete {winterpass.gui.type.%player%}
             delete {winterpass.gui.page.%player%}
-            delete {winterpass.gui.level.%player%::*}
+            loop 54 times:
+                delete {winterpass.gui.level.%player%.%loop-number - 1%}
 
 # -------------------- Игроки --------------------
 
@@ -545,8 +550,11 @@ command /winterpassreset <player>:
         delete {winterpass.xp.%arg-1%}
         delete {winterpass.currency.%arg-1%}
         delete {winterpass.level.%arg-1%}
-        delete {winterpass.claimed.%arg-1%::*}
-        delete {winterpass.quest.%arg-1%::*}
+        loop 20 times:
+            delete {winterpass.claimed.%arg-1%.%loop-number%}
+        loop 3 times:
+            delete {winterpass.quest.%arg-1%.%loop-number%.id}
+            delete {winterpass.quest.%arg-1%.%loop-number%.progress}
         set {winterpass.xp.%arg-1%} to 0
         set {winterpass.currency.%arg-1%} to 0
         if arg-1 is online:
