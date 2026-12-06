@@ -80,6 +80,7 @@ function maxVolynaHitScan(p: player, cx: number, cy: number, cz: number, dx: num
                             if {_height} >= -1:
                                 if {_height} <= 3:
                                     set {max.volynaHit.%{_p}%::%{_s}%} to true
+                                    progressWinterPassQuest({_p}, "max", "volyna_hit", 1)
                                     set {_dist} to distance between {_p} and {_s}
                                     set {_dmg} to 3
                                     if {_dist} <= 2:
@@ -293,6 +294,7 @@ function maxRunExcalibur(p: player):
                         if {_vertical} >= -1.5:
                             if {_vertical} <= 1.5:
                                 add {_s} to {max.captured.%{_p}%::*}
+                                progressWinterPassQuest({_p}, "max", "excalibur", 1)
                                 set {max.captured.%{_s}%} to true
                                 damage {_s} by 0.5
                                 awardXP({_p}, "max", 20)
