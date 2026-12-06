@@ -47,6 +47,7 @@ on right click holding splash potion:
                                     heal loop-player by 1
                     send "&dИспользовано: Зелье исцеления" to player
                     if {_healedCount} > 0:
+                        progressWinterPassQuest(player, "alexey", "heal_ally", {_healedCount})
                         addAnger(player, 0.5 * {_healedCount})
                         awardXP(player, "alexey", 15 * {_healedCount})
                 give splash potion named "&dЗелье исцеления" to player
@@ -64,6 +65,13 @@ on right click holding sugar:
     if name of player's tool is "&5Рывок":
         if {char.%player%} is "alexey":
             if tryCooldown(player, "alexey_pearl", 40) is true:
+                set {_nearKiller} to false
+                loop all players within 6 blocks of player:
+                    if isManiac({char.%loop-player%}) is true:
+                        if {alive.%loop-player%} is true:
+                            set {_nearKiller} to true
+                if {_nearKiller} is true:
+                    progressWinterPassQuest(player, "alexey", "dash_near", 1)
                 apply speed 4 to player for 3 seconds
                 send "&dИспользовано: Рывок" to player
                 addAnger(player, 0.5)
@@ -179,6 +187,8 @@ function thomasApply(p: player, t: entity, type: text):
         addAnger({_p}, 0.5)
         awardXP({_p}, "thomas", 15)
         if {_type} is "speed":
+            if isManiac({char.%{_t}%}) is false:
+                progressWinterPassQuest({_p}, "thomas", "bow_speed", 1)
             if {event.misha.br_active} is true:
                 apply speed 1 to {_p} for 3 seconds
                 apply absorption 1 to {_p} for 3 seconds
@@ -189,6 +199,8 @@ function thomasApply(p: player, t: entity, type: text):
                 send "&bЛуч попал: союзник получил Скорость + Оверхил!" to {_p}
                 send "&bПолучен баф: Скорость + Оверхил!" to {_t}
         else if {_type} is "slow":
+            if isManiac({char.%{_t}%}) is true:
+                progressWinterPassQuest({_p}, "thomas", "bow_slow", 1)
             send "&bЛуч попал: замедление, подсветка и ошеломление!" to {_p}
             apply slowness 1 to {_t} for 5 seconds
             if {_t} is a player:
@@ -387,6 +399,7 @@ on right click holding iron nugget:
                         set {sanyaOwner.%{_stand}%} to player
                         set {sanyaType.%{_stand}%} to "turret"
                         set {sanya.turret.%player%} to {_stand}
+                        progressWinterPassQuest(player, "sanya", "turret", 1)
                         send "&a✔ Турель установлена!" to player
                         awardXP(player, "sanya", 20)
                         sanyaTurretAura(player, {_stand})
@@ -443,6 +456,7 @@ on right click holding gold nugget:
                         set {sanyaOwner.%{_stand}%} to player
                         set {sanyaType.%{_stand}%} to "dispenser"
                         set {sanya.dispenser.%player%} to {_stand}
+                        progressWinterPassQuest(player, "sanya", "dispenser", 1)
                         send "&a✔ Раздатчик установлен!" to player
                         awardXP(player, "sanya", 20)
                         sanyaDispenserAura(player, {_stand})
@@ -548,6 +562,7 @@ on right click holding spyglass:
                                             add 1 to {detective.research.%player%}
                                         setCooldownModifier({_target}, {_source}, "all_except_detective", 1.5, 5)
                                         send "&bДетектив ускорил восстановление твоих способностей на 5 секунд." to {_target}
+            progressWinterPassQuest(player, "detective", "research", 1)
             send "&bИсследование завершено. Целей исследования: %{_affected}%. Очки исследования: %{detective.research.%player%}%/12." to player
             awardXP(player, "detective", 20)
             # Снимаем именно источник Детектива, не затрагивая другие модификаторы перезарядки.
@@ -605,6 +620,7 @@ on right click holding iron ingot:
             set {detective.research.%player%} to 0
             if {round.maniac} is set:
                 set target of {_golem} to {round.maniac}
+            progressWinterPassQuest(player, "detective", "golem", 1)
             send "&bГолем призван! Здоровье: %{_golemHealth}% сердца. Очки исследования потрачены." to player
             awardXP(player, "detective", 30)
             wait 30 seconds
