@@ -380,9 +380,11 @@ function claimWinterPassReward(p: player, level: number):
     remove {_cost} from {winterpass.currency.%{_p}%}
 
     if {_type} is "money":
-        addMoney({_p}, {_value} parsed as number)
+        set {_amount} to {_value} parsed as number
+        addMoney({_p}, {_amount})
     else if {_type} is "anger":
-        addAnger({_p}, {_value} parsed as number)
+        set {_amount} to {_value} parsed as number
+        addAnger({_p}, {_amount})
     else if {_type} is "skin":
         set {_parts::*} to split {_value} at "|"
         unlockSkin({_p}, {_parts::1}, {_parts::2})
