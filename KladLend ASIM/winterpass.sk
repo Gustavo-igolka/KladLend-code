@@ -1,35 +1,213 @@
 # =========================================================
-# winterpass.sk — фундамент Зимнего пропуска
-#
-# Опыт автоматически открывает уровни (1–20).
-# Валюта пропуска отдельно тратится на получение награды.
-# Квесты: 3 активных слота, очередь случайная и бесконечно
-# пополняется из настроенного пула. Любой квест может относиться
-# к любому персонажу — прогресс передаётся через тип события.
-#
-# ВАЖНО: конкретные XP-пороги, награды, цены и пул заданий
-# настраиваются отдельно. Здесь намеренно нет придуманных значений.
-# Для награды Владимира на 20-м уровне команда выдачи:
-# vladimirunlock {player}
-# После ивента цену обычной покупки можно задать командой:
-# /setvladimirprice <монеты>
-# Стоимость награды пропуска задаётся отдельно после утверждения баланса.
+# winterpass.sk — полный зимний пропуск KladLend.
+# Опыт не тратится; крендели тратятся на получение наград.
+# Три персональных задания с мгновенной заменой после выполнения.
 # =========================================================
 
 options:
     winterPassMaxLevel: 20
     winterPassQuestSlots: 3
+    winterPassQuestXP: 250
+    winterPassQuestPretzels: 100
+    winterSkinPrice: 750
+    vladimirDefaultPrice: 1000
+
+# -------------------- Настройка данных --------------------
+
+function winterPassSetQuest(id: text, charid: text, action: text, name: text, description: text, target: number):
+    set {winterpass.quest.%{_id}%.char} to {_charid}
+    set {winterpass.quest.%{_id}%.action} to {_action}
+    set {winterpass.quest.%{_id}%.name} to {_name}
+    set {winterpass.quest.%{_id}%.description} to {_description}
+    set {winterpass.quest.%{_id}%.target} to {_target}
+    set {winterpass.quest.%{_id}%.xp} to {@winterPassQuestXP}
+    set {winterpass.quest.%{_id}%.currency} to {@winterPassQuestPretzels}
+    add {_id} to {winterpass.quest.pool::*}
+
+function winterPassSetup():
+    loop 20 times:
+        set {winterpass.levelxp.%loop-number%} to 150 * loop-number
+        set {winterpass.reward.%loop-number%.cost} to 75 * loop-number
+    clear {winterpass.quest.pool::*}
+
+    # Выжившие — ровно два задания на каждого персонажа.
+    winterPassSetQuest("mihuilong_stun", "mihuilong", "stun", "Меч оглушения", "Застань убийцу Мечом оглушения", 3)
+    winterPassSetQuest("mihuilong_heal", "mihuilong", "heal_self", "Зелье исцеления", "Используй Зелье исцеления на себе", 4)
+    winterPassSetQuest("alexey_heal", "alexey", "heal_ally", "Помощь союзникам", "Вылечи союзников Зельем исцеления", 5)
+    winterPassSetQuest("alexey_dash", "alexey", "dash_near", "Рывок", "Используй Рывок рядом с убийцей", 2)
+    winterPassSetQuest("andrey_potions", "andrey", "potion", "Любые зелья", "Используй любые зелья Андрея", 6)
+    winterPassSetQuest("andrey_resist", "andrey", "resist", "Зелье стойкости", "Используй Зелье стойкости", 3)
+    winterPassSetQuest("hacker_teleport", "hacker", "teleport", "Телепортация", "Успешно телепортируйся", 3)
+    winterPassSetQuest("hacker_strength", "hacker", "strength", "Сила", "Используй способность «Сила»", 6)
+    winterPassSetQuest("kirill_contact", "kirill", "charged_dash", "Заряженный рывок", "Коснись убийцы заряженным Бампером или Призраком", 3)
+    winterPassSetQuest("kirill_implant", "kirill", "implant", "Имплант", "Активируй Имплант", 4)
+    winterPassSetQuest("ilya_backstab", "ilya", "backstab", "Удар в спину", "Ударь убийцу Деревянным клинком в спину", 2)
+    winterPassSetQuest("ilya_paint", "ilya", "paint_stun", "Краска и рывок", "Оглуши убийцу рывком после Краски", 2)
+    winterPassSetQuest("mayor_parry", "mayor", "parry", "Перри", "Успешно парируй атаку", 2)
+    winterPassSetQuest("mayor_kick", "mayor", "kick", "Пинок", "Попади по убийце Пинком", 3)
+    winterPassSetQuest("dartikil_pistol", "dartikil", "pistol_hit", "Пистолет", "Попади по убийце выстрелом из Пистолета", 2)
+    winterPassSetQuest("dartikil_coin", "dartikil", "coin", "Монета", "Используй Монету", 8)
+    winterPassSetQuest("thomas_slow", "thomas", "bow_slow", "Лук: Замедление", "Попади по убийце Луком: Замедление", 3)
+    winterPassSetQuest("thomas_speed", "thomas", "bow_speed", "Лук: Скорость", "Попади по союзнику Луком: Скорость", 3)
+    winterPassSetQuest("sanya_turret", "sanya", "turret", "Турель", "Установи Турель", 3)
+    winterPassSetQuest("sanya_dispenser", "sanya", "dispenser", "Раздатчик", "Установи Раздатчик", 3)
+    winterPassSetQuest("detective_research", "detective", "research", "Исследование", "Используй Исследование", 4)
+    winterPassSetQuest("detective_golem", "detective", "golem", "Голем", "Призови голема", 2)
+
+    # Убийцы — ровно два задания на каждого персонажа.
+    winterPassSetQuest("denden_hook", "denden", "hook_hit", "Крюк", "Притяни выживших Крюком", 4)
+    winterPassSetQuest("denden_revenge", "denden", "revenge_hit", "Взрывная месть", "Нанеси урон выжившим Взрывной местью", 3)
+    winterPassSetQuest("necromancer_bow", "necromancer", "magic_bow", "Магический лук", "Попади Магическим луком по выжившим", 4)
+    winterPassSetQuest("necromancer_zombie", "necromancer", "zombie", "Зомби", "Призови зомби", 4)
+    winterPassSetQuest("anomaly_arrow", "anomaly", "unexpected", "Не ожидал?", "Попади по выжившим способностью «Не ожидал?»", 3)
+    winterPassSetQuest("anomaly_trap", "anomaly", "trap_hit", "Капкан", "Поймай выживших в Капкан", 3)
+    winterPassSetQuest("project_infect", "project", "infect", "Заражение", "Зарази генераторы", 5)
+    winterPassSetQuest("project_rush", "project", "rush_hit", "Хакер раш", "Попади по выжившим Хакер рашем", 3)
+    winterPassSetQuest("max_volyna", "max", "volyna_hit", "Волына", "Попади по выжившим Волыной", 3)
+    winterPassSetQuest("max_excalibur", "max", "excalibur", "Экскалибур", "Схвати выживших Экскалибуром", 3)
+    winterPassSetQuest("samurai_mark", "samurai", "mark", "Метка", "Поставь Метку на выживших", 4)
+    winterPassSetQuest("samurai_slash", "samurai", "slash", "Разрезание", "Успешно проведи Разрезание", 3)
+    winterPassSetQuest("blind_spore", "blind", "spore", "Споры", "Зарази выживших спорами", 5)
+    winterPassSetQuest("blind_veil", "blind", "veil", "Споровая завеса", "Используй Споровую завесу", 3)
+
+function winterPassSetupRewards():
+    loop 20 times:
+        set {_level} to loop-number
+        set {winterpass.reward.%{_level}%.name} to getWinterPassRewardName({_level})
+        set {winterpass.reward.%{_level}%.type} to getWinterPassRewardType({_level})
+        set {winterpass.reward.%{_level}%.value} to getWinterPassRewardValue({_level})
+
+function getWinterPassRewardName(level: number) :: text:
+    if {_level} is 1:
+        return "100 игровых монет"
+    else if {_level} is 2:
+        return "5 злости"
+    else if {_level} is 3:
+        return "150 игровых монет"
+    else if {_level} is 4:
+        return "Зимний скин Андрея"
+    else if {_level} is 5:
+        return "200 игровых монет"
+    else if {_level} is 6:
+        return "250 игровых монет"
+    else if {_level} is 7:
+        return "Зимний скин МякШмяка"
+    else if {_level} is 8:
+        return "300 игровых монет"
+    else if {_level} is 9:
+        return "10 злости"
+    else if {_level} is 10:
+        return "350 игровых монет"
+    else if {_level} is 11:
+        return "Зимний скин Михуилонга"
+    else if {_level} is 12:
+        return "400 игровых монет"
+    else if {_level} is 13:
+        return "12 злости"
+    else if {_level} is 14:
+        return "Зимний скин Кирилла"
+    else if {_level} is 15:
+        return "450 игровых монет"
+    else if {_level} is 16:
+        return "Зимний скин ДэнДэна"
+    else if {_level} is 17:
+        return "500 игровых монет"
+    else if {_level} is 18:
+        return "Зимний скин Некромансика"
+    else if {_level} is 19:
+        return "600 игровых монет"
+    else if {_level} is 20:
+        return "Персонаж Владимир"
+    return "Неизвестная награда"
+
+function getWinterPassRewardType(level: number) :: text:
+    if {_level} is 2 or 9 or 13:
+        return "anger"
+    else if {_level} is 4 or 7 or 11 or 14 or 16 or 18:
+        return "skin"
+    else if {_level} is 20:
+        return "vladimir"
+    return "money"
+
+function getWinterPassRewardValue(level: number) :: text:
+    if {_level} is 1:
+        return "100"
+    else if {_level} is 2:
+        return "5"
+    else if {_level} is 3:
+        return "150"
+    else if {_level} is 4:
+        return "andrey|andrey_winter"
+    else if {_level} is 5:
+        return "200"
+    else if {_level} is 6:
+        return "250"
+    else if {_level} is 7:
+        return "alexey|alexey_winter"
+    else if {_level} is 8:
+        return "300"
+    else if {_level} is 9:
+        return "10"
+    else if {_level} is 10:
+        return "350"
+    else if {_level} is 11:
+        return "mihuilong|mihuilong_winter"
+    else if {_level} is 12:
+        return "400"
+    else if {_level} is 13:
+        return "12"
+    else if {_level} is 14:
+        return "kirill|kirill_winter"
+    else if {_level} is 15:
+        return "450"
+    else if {_level} is 16:
+        return "denden|denden_winter"
+    else if {_level} is 17:
+        return "500"
+    else if {_level} is 18:
+        return "necromancer|necromancer_winter"
+    else if {_level} is 19:
+        return "600"
+    return "vladimir"
+
+# -------------------- Ивент и сезонные скины --------------------
+
+function winterPassRegisterShopSkins():
+    set {shop.skin.andrey.andrey_winter.price} to {@winterSkinPrice}
+    set {shop.skin.alexey.alexey_winter.price} to {@winterSkinPrice}
+    set {shop.skin.mihuilong.mihuilong_winter.price} to {@winterSkinPrice}
+    set {shop.skin.kirill.kirill_winter.price} to {@winterSkinPrice}
+    set {shop.skin.denden.denden_winter.price} to {@winterSkinPrice}
+    set {shop.skin.necromancer.necromancer_winter.price} to {@winterSkinPrice}
+    if {shop.skinlist.andrey::*} does not contain "andrey_winter":
+        add "andrey_winter" to {shop.skinlist.andrey::*}
+    if {shop.skinlist.alexey::*} does not contain "alexey_winter":
+        add "alexey_winter" to {shop.skinlist.alexey::*}
+    if {shop.skinlist.mihuilong::*} does not contain "mihuilong_winter":
+        add "mihuilong_winter" to {shop.skinlist.mihuilong::*}
+    if {shop.skinlist.kirill::*} does not contain "kirill_winter":
+        add "kirill_winter" to {shop.skinlist.kirill::*}
+    if {shop.skinlist.denden::*} does not contain "denden_winter":
+        add "denden_winter" to {shop.skinlist.denden::*}
+    if {shop.skinlist.necromancer::*} does not contain "necromancer_winter":
+        add "necromancer_winter" to {shop.skinlist.necromancer::*}
+
+function winterPassRemoveShopSkins():
+    remove "andrey_winter" from {shop.skinlist.andrey::*}
+    remove "alexey_winter" from {shop.skinlist.alexey::*}
+    remove "mihuilong_winter" from {shop.skinlist.mihuilong::*}
+    remove "kirill_winter" from {shop.skinlist.kirill::*}
+    remove "denden_winter" from {shop.skinlist.denden::*}
+    remove "necromancer_winter" from {shop.skinlist.necromancer::*}
 
 # -------------------- Уровень и ресурсы --------------------
 
 function getWinterPassLevel(p: player) :: number:
     set {_level} to 0
     loop 20 times:
-        set {_next} to loop-number
-        if {winterpass.levelxp.%{_next}%} is not set:
-            stop loop
-        if {winterpass.xp.%{_p}%} >= {winterpass.levelxp.%{_next}%}:
-            set {_level} to {_next}
+        set {_need} to 150 * loop-number
+        if getWinterPassXP({_p}) >= {_need}:
+            set {_level} to loop-number
         else:
             stop loop
     return {_level}
@@ -50,13 +228,7 @@ function addWinterPassXP(p: player, amount: number):
     if {winterpass.active} is not true:
         stop
     add {_amount} to {winterpass.xp.%{_p}%}
-    set {_before} to {winterpass.level.%{_p}%}
-    if {_before} is not set:
-        set {_before} to 0
-    set {_after} to getWinterPassLevel({_p})
-    set {winterpass.level.%{_p}%} to {_after}
-    if {_after} > {_before}:
-        send "&b&lЗИМНИЙ ПРОПУСК &7» &aОткрыт уровень %{_after}%!" to {_p}
+    set {winterpass.level.%{_p}%} to getWinterPassLevel({_p})
 
 function addWinterPassCurrency(p: player, amount: number):
     if {_amount} <= 0:
@@ -65,43 +237,55 @@ function addWinterPassCurrency(p: player, amount: number):
         stop
     add {_amount} to {winterpass.currency.%{_p}%}
 
-# -------------------- Квесты и очередь --------------------
+# -------------------- Квесты --------------------
 
-# Тип события — произвольный идентификатор, который вызывается
-# из игровых механик через progressWinterPassQuest().
-# Один квест выдаёт оба ресурса одновременно.
-
-function refillWinterPassQuest(p: player, slot: number):
-    if {winterpass.quest.pool::*} is not set:
-        stop
+function refillWinterPassQuest(p: player, slot: number, excluded: text):
+    delete {_eligible::*}
     delete {_available::*}
     loop {winterpass.quest.pool::*}:
+        set {_id} to loop-value
+        set {_char} to {winterpass.quest.%{_id}%.char}
+        if isCharacterOwned({_p}, {_char}) is true:
+            add {_id} to {_eligible::*}
+    # Если у игрока слишком мало доступных персональных заданий для трёх слотов,
+    # используем общий пул, чтобы не оставлять слот пустым.
+    if size of {_eligible::*} < 3:
+        delete {_eligible::*}
+        loop {winterpass.quest.pool::*}:
+            add loop-value to {_eligible::*}
+
+    loop {_eligible::*}:
         set {_candidate} to loop-value
         set {_used} to false
+        if {_candidate} is {_excluded}:
+            set {_used} to true
         loop 3 times:
             if {winterpass.quest.%{_p}%.%loop-number%.id} is {_candidate}:
                 set {_used} to true
         if {_used} is false:
             add {_candidate} to {_available::*}
-    if size of {_available::*} <= 0:
-        # Если пул меньше числа слотов, разрешаем повторы,
-        # но не перезаписываем уже назначенные квесты.
-        loop {winterpass.quest.pool::*}:
-            add loop-value to {_available::*}
+
     if size of {_available::*} <= 0:
         stop
-    set {_index} to random integer between 1 and size of {_available::*}
-    set {_id} to {_available::%{_index}%}
+    set {_pick} to random integer between 1 and size of {_available::*}
+    set {_id} to {_available::%{_pick}%}
     set {winterpass.quest.%{_p}%.%{_slot}%.id} to {_id}
     set {winterpass.quest.%{_p}%.%{_slot}%.progress} to 0
 
 function initializeWinterPassQuests(p: player):
     loop 3 times:
         if {winterpass.quest.%{_p}%.%loop-number%.id} is not set:
-            refillWinterPassQuest({_p}, loop-number)
+            refillWinterPassQuest({_p}, loop-number, "")
 
-function progressWinterPassQuest(p: player, eventType: text, amount: number):
+function refreshWinterPassQuests(p: player):
+    delete {winterpass.quest.%{_p}%::*}
+    loop 3 times:
+        refillWinterPassQuest({_p}, loop-number, "")
+
+function progressWinterPassQuest(p: player, charid: text, action: text, amount: number):
     if {winterpass.active} is not true:
+        stop
+    if {winterpass.eventEnded} is true:
         stop
     if {_amount} <= 0:
         stop
@@ -110,21 +294,97 @@ function progressWinterPassQuest(p: player, eventType: text, amount: number):
         set {_slot} to loop-number
         set {_id} to {winterpass.quest.%{_p}%.%{_slot}%.id}
         if {_id} is set:
-            if {winterpass.quest.%{_id}%.type} is {_eventType}:
-                add {_amount} to {winterpass.quest.%{_p}%.%{_slot}%.progress}
-                if {winterpass.quest.%{_p}%.%{_slot}%.progress} >= {winterpass.quest.%{_id}%.target}:
-                    addWinterPassXP({_p}, {winterpass.quest.%{_id}%.xp})
-                    addWinterPassCurrency({_p}, {winterpass.quest.%{_id}%.currency})
-                    send "&aКвест выполнен: &f%{winterpass.quest.%{_id}%.name}%&a." to {_p}
-                    send "&b+%{winterpass.quest.%{_id}%.xp}% опыта пропуска &7| &6+%{winterpass.quest.%{_id}%.currency}% валюты пропуска" to {_p}
-                    delete {winterpass.quest.%{_p}%.%{_slot}%.id}
-                    delete {winterpass.quest.%{_p}%.%{_slot}%.progress}
-                    refillWinterPassQuest({_p}, {_slot})
+            if {winterpass.quest.%{_id}%.char} is {_charid}:
+                if {winterpass.quest.%{_id}%.action} is {_action}:
+                    add {_amount} to {winterpass.quest.%{_p}%.%{_slot}%.progress}
+                    if {winterpass.quest.%{_p}%.%{_slot}%.progress} >= {winterpass.quest.%{_id}%.target}:
+                        set {_xp} to {winterpass.quest.%{_id}%.xp}
+                        set {_pretzels} to {winterpass.quest.%{_id}%.currency}
+                        set {_name} to {winterpass.quest.%{_id}%.name}
+                        addWinterPassXP({_p}, {_xp})
+                        addWinterPassCurrency({_p}, {_pretzels})
+                        send "&a&lЗадание выполнено! &f%{_name}%" to {_p}
+                        send "&b+%{_xp}% зимнего опыта &7| &6+%{_pretzels}% кренделей" to {_p}
+                        delete {winterpass.quest.%{_p}%.%{_slot}%.id}
+                        delete {winterpass.quest.%{_p}%.%{_slot}%.progress}
+                        refillWinterPassQuest({_p}, {_slot}, {_id})
 
-# -------------------- Команды игрока --------------------
+# -------------------- Награды --------------------
 
+function claimWinterPassReward(p: player, level: number):
+    if {winterpass.eventEnded} is true or {winterpass.active} is not true:
+        send "&cЗимний ивент завершён. Получение наград пропуска закрыто." to {_p}
+        stop
+    if {_level} < 1 or {_level} > 20:
+        send "&cУровень должен быть от 1 до 20." to {_p}
+        stop
+    set {_needXP} to 150 * {_level}
+    if getWinterPassXP({_p}) < {_needXP}:
+        send "&cНедостаточно зимнего опыта. Нужно %{_needXP}%." to {_p}
+        stop
+    if {winterpass.claimed.%{_p}%.%{_level}%} is true:
+        send "&eНаграда этого уровня уже получена." to {_p}
+        stop
+    set {_cost} to 75 * {_level}
+    if getWinterPassCurrency({_p}) < {_cost}:
+        send "&cНедостаточно кренделей. Нужно %{_cost}%." to {_p}
+        stop
 
-# -------------------- GUI Зимнего пропуска --------------------
+    # Флаг и списание выполняются до выдачи: повторный клик не может задублировать награду.
+    set {winterpass.claimed.%{_p}%.%{_level}%} to true
+    remove {_cost} from {winterpass.currency.%{_p}%}
+    set {_type} to getWinterPassRewardType({_level})
+    set {_value} to getWinterPassRewardValue({_level})
+
+    if {_type} is "money":
+        addMoney({_p}, {_value} parsed as number)
+    else if {_type} is "anger":
+        addAnger({_p}, {_value} parsed as number)
+    else if {_type} is "skin":
+        set {_parts::*} to split {_value} at "|"
+        unlockSkin({_p}, {_parts::1}, {_parts::2})
+        send "&bЗимний скин открыт: %{_parts::2}%." to {_p}
+    else if {_type} is "vladimir":
+        set {character.owned.%{_p}%.vladimir} to true
+        send "&b&lВладимир разблокирован! Теперь он доступен в выборе выжившего." to {_p}
+
+    send "&aНаграда уровня %{_level}% получена: &f%getWinterPassRewardName({_level})%&a." to {_p}
+
+# -------------------- GUI: главное меню, задания, пасс --------------------
+
+function openWinterPassMenu(p: player):
+    set {_inv} to a new chest inventory with 3 rows named "&b&lЗимний пропуск"
+    loop 27 times:
+        set slot (loop-number - 1) of {_inv} to gray stained glass pane named "&8 "
+    set slot 11 of {_inv} to chest named "&b&lПасс" with lore "&7Двадцать уровней наград" and "&7Зимний опыт: &b%getWinterPassXP({_p})%" and "&7Крендели: &6%getWinterPassCurrency({_p})%" and "" and "&eНажми, чтобы открыть."
+    set slot 15 of {_inv} to book named "&e&lЗадания" with lore "&7Активные задания: &f3" and "&7Награда за каждое: &b250 опыта &7и &6100 кренделей" and "" and "&eНажми, чтобы посмотреть."
+    set slot 22 of {_inv} to barrier named "&cЗакрыть"
+    set {winterpass.gui.inv.%{_p}%} to {_inv}
+    set {winterpass.gui.type.%{_p}%} to "menu"
+    open {_inv} to {_p}
+
+function openWinterPassQuests(p: player):
+    initializeWinterPassQuests({_p})
+    set {_inv} to a new chest inventory with 3 rows named "&e&lЗадания зимнего пропуска"
+    loop 27 times:
+        set slot (loop-number - 1) of {_inv} to gray stained glass pane named "&8 "
+    loop 3 times:
+        set {_slot} to 10 + ((loop-number - 1) * 3)
+        set {_id} to {winterpass.quest.%{_p}%.%loop-number%.id}
+        if {_id} is set:
+            set {_char} to {winterpass.quest.%{_id}%.char}
+            set {_progress} to {winterpass.quest.%{_p}%.%loop-number%.progress}
+            set {_target} to {winterpass.quest.%{_id}%.target}
+            set {_name} to {winterpass.quest.%{_id}%.name}
+            set {_description} to {winterpass.quest.%{_id}%.description}
+            set slot {_slot} of {_inv} to book named "&e%{_name}%" with lore "&7Персонаж: &f%getCharDisplayName({_char})%" and "&7%{_description}%" and "&7Прогресс: &b%{_progress}%/%{_target}%" and "" and "&7Награда: &b250 зимнего опыта" and "&7          &6100 кренделей"
+        else:
+            set slot {_slot} of {_inv} to barrier named "&cЗадание не назначено"
+    set slot 4 of {_inv} to snowball named "&bРесурсы" with lore "&7Зимний опыт: &b%getWinterPassXP({_p})%" and "&7Крендели: &6%getWinterPassCurrency({_p})%"
+    set slot 22 of {_inv} to arrow named "&e← Назад"
+    set {winterpass.gui.inv.%{_p}%} to {_inv}
+    set {winterpass.gui.type.%{_p}%} to "quests"
+    open {_inv} to {_p}
 
 function openWinterPassPage(p: player, page: number):
     if {_page} < 1:
@@ -132,187 +392,105 @@ function openWinterPassPage(p: player, page: number):
     if {_page} > 5:
         set {_page} to 5
     set {_inv} to a new chest inventory with 6 rows named "&b&lЗимний пропуск &8| &fСтраница %{_page}%/5"
-
-    # Декоративная рамка
     loop 54 times:
         set slot (loop-number - 1) of {_inv} to gray stained glass pane named "&8 "
-    set slot 4 of {_inv} to snowball named "&b&lЗИМНИЙ ПРОПУСК" with lore "&7Уровень: &f%getWinterPassLevel({_p})%&7/20" and "&7Опыт: &b%getWinterPassXP({_p})%" and "&7Валюта: &6%getWinterPassCurrency({_p})%" and "" and "&eОпыт открывает уровни." and "&eВалюта нужна для получения наград."
-    set slot 22 of {_inv} to book named "&fЗадания" with lore "&7Активные задания: &f3" and "&7Подробности: &e/winterpass"
-
+    set slot 4 of {_inv} to snowball named "&b&lЗИМНИЙ ПРОПУСК" with lore "&7Уровень: &f%getWinterPassLevel({_p})%&7/20" and "&7Зимний опыт: &b%getWinterPassXP({_p})%" and "&7Крендели: &6%getWinterPassCurrency({_p})%" and "" and "&eОпыт открывает уровни и не тратится." and "&eКрендели расходуются при получении наград."
     set {_first} to ({_page} - 1) * 4 + 1
     loop 4 times:
         set {_level} to {_first} + loop-number - 1
-        set {_slot} to 9 + loop-number * 2
-        set {_cost} to {winterpass.reward.%{_level}%.cost}
-        if {_cost} is not set:
-            set {_cost} to "не задана"
-        set {_rewardName} to {winterpass.reward.%{_level}%.name}
-        if {_rewardName} is not set:
-            set {_rewardName} to "Награда уровня %{_level}%"
+        set {_slot} to 10 + (loop-number * 2)
+        set {_needXP} to 150 * {_level}
+        set {_cost} to 75 * {_level}
+        set {_rewardName} to getWinterPassRewardName({_level})
         if {winterpass.claimed.%{_p}%.%{_level}%} is true:
-            set slot {_slot} of {_inv} to ender chest named "&a&lУровень %{_level}% — получено" with lore "&7Награда уже забрана."
-        else if getWinterPassLevel({_p}) >= {_level}:
-            set slot {_slot} of {_inv} to chest named "&e&lУровень %{_level}% — доступно" with lore "&7Награда: &f%{_rewardName}%" and "&7Стоимость: &6%{_cost}% валюты" and "" and "&aНажми, чтобы получить награду."
+            set slot {_slot} of {_inv} to ender chest named "&a&lУровень %{_level}% — забрана" with lore "&7Награда: &f%{_rewardName}%" and "&7Нужно опыта: &b%{_needXP}%" and "&7Цена: &6%{_cost}% кренделей" and "" and "&aНаграда уже получена."
+        else if getWinterPassXP({_p}) >= {_needXP}:
+            set slot {_slot} of {_inv} to chest named "&e&lУровень %{_level}% — можно забрать" with lore "&7Награда: &f%{_rewardName}%" and "&7Нужно опыта: &b%{_needXP}%" and "&7Цена: &6%{_cost}% кренделей" and "" and "&eНажми, чтобы получить."
         else:
-            set slot {_slot} of {_inv} to barrel named "&8Уровень %{_level}% — закрыто" with lore "&7Открой уровень, накопив опыт." and "&7Текущий уровень: &f%getWinterPassLevel({_p})%"
+            set slot {_slot} of {_inv} to barrel named "&8Уровень %{_level}% — закрыт" with lore "&7Награда: &f%{_rewardName}%" and "&7Нужно опыта: &b%{_needXP}%" and "&7Цена: &6%{_cost}% кренделей" and "&7Твой опыт: &b%getWinterPassXP({_p})%"
         set {winterpass.gui.level.%{_p}%.%{_slot}%} to {_level}
-
+    set slot 40 of {_inv} to arrow named "&e← Назад"
     if {_page} > 1:
         set slot 45 of {_inv} to arrow named "&e← Предыдущая страница"
     else:
-        set slot 45 of {_inv} to barrier named "&8Это первая страница"
-    set slot 49 of {_inv} to paper named "&bСтраница %{_page}% из 5" with lore "&720 уровней пропуска"
+        set slot 45 of {_inv} to barrier named "&8Первая страница"
+    set slot 49 of {_inv} to paper named "&bСтраница %{_page}% из 5"
     if {_page} < 5:
         set slot 53 of {_inv} to arrow named "&eСледующая страница →"
     else:
-        set slot 53 of {_inv} to barrier named "&8Это последняя страница"
-
+        set slot 53 of {_inv} to barrier named "&8Последняя страница"
     set {winterpass.gui.inv.%{_p}%} to {_inv}
+    set {winterpass.gui.type.%{_p}%} to "pass"
     set {winterpass.gui.page.%{_p}%} to {_page}
     open {_inv} to {_p}
 
-function claimWinterPassReward(p: player, level: number):
-    if {_level} < 1:
-        send "&cУровень должен быть от 1 до 20." to {_p}
-        stop
-    if {_level} > 20:
-        send "&cУровень должен быть от 1 до 20." to {_p}
-        stop
-    if getWinterPassLevel({_p}) < {_level}:
-        send "&cСначала открой этот уровень опытом пропуска." to {_p}
-        stop
-    if {winterpass.reward.%{_level}%.cost} is not set:
-        send "&cНаграда этого уровня ещё не настроена." to {_p}
-        stop
-    if {winterpass.reward.%{_level}%.command} is not set:
-        send "&cДля награды этого уровня не настроена выдача." to {_p}
-        stop
-    if {winterpass.claimed.%{_p}%.%{_level}%} is true:
-        send "&eНаграда этого уровня уже получена." to {_p}
-        stop
-    set {_cost} to {winterpass.reward.%{_level}%.cost}
-    if getWinterPassCurrency({_p}) < {_cost}:
-        send "&cНедостаточно валюты пропуска. Нужно: %{_cost}%." to {_p}
-        stop
-    remove {_cost} from {winterpass.currency.%{_p}%}
-    set {_command} to {winterpass.reward.%{_level}%.command}
-    replace all "{player}" with "%{_p}%" in {_command}
-    execute console command "%{_command}%"
-    set {winterpass.claimed.%{_p}%.%{_level}%} to true
-    send "&aНаграда уровня %{_level}% получена!" to {_p}
+# -------------------- Клики и закрытие GUI --------------------
 
 on inventory click:
     if {winterpass.gui.inv.%player%} is set:
         if event-inventory is {winterpass.gui.inv.%player%}:
             cancel event
             set {_slot} to index of clicked slot
-            set {_page} to {winterpass.gui.page.%player%}
-            if {_slot} is 45:
-                if {_page} > 1:
+            set {_type} to {winterpass.gui.type.%player%}
+            if {_type} is "menu":
+                if {_slot} is 11:
                     wait 1 tick
-                    openWinterPassPage(player, {_page} - 1)
-                stop
-            if {_slot} is 53:
-                if {_page} < 5:
+                    openWinterPassPage(player, 1)
+                else if {_slot} is 15:
                     wait 1 tick
-                    openWinterPassPage(player, {_page} + 1)
+                    openWinterPassQuests(player)
                 stop
-            if {winterpass.gui.level.%player%.%{_slot}%} is set:
-                set {_level} to {winterpass.gui.level.%player%.%{_slot}%}
-                claimWinterPassReward(player, {_level})
-                wait 1 tick
-                openWinterPassPage(player, {_page})
+            if {_type} is "quests":
+                if {_slot} is 22:
+                    wait 1 tick
+                    openWinterPassMenu(player)
+                stop
+            if {_type} is "pass":
+                set {_page} to {winterpass.gui.page.%player%}
+                if {_slot} is 40:
+                    wait 1 tick
+                    openWinterPassMenu(player)
+                    stop
+                if {_slot} is 45:
+                    if {_page} > 1:
+                        wait 1 tick
+                        openWinterPassPage(player, {_page} - 1)
+                    stop
+                if {_slot} is 53:
+                    if {_page} < 5:
+                        wait 1 tick
+                        openWinterPassPage(player, {_page} + 1)
+                    stop
+                if {winterpass.gui.level.%player%.%{_slot}%} is set:
+                    set {_level} to {winterpass.gui.level.%player%.%{_slot}%}
+                    claimWinterPassReward(player, {_level})
+                    wait 1 tick
+                    openWinterPassPage(player, {_page})
 
 on inventory close:
     if {winterpass.gui.inv.%player%} is set:
         if event-inventory is {winterpass.gui.inv.%player%}:
             delete {winterpass.gui.inv.%player%}
+            delete {winterpass.gui.type.%player%}
             delete {winterpass.gui.page.%player%}
             delete {winterpass.gui.level.%player%::*}
 
+# -------------------- Игроки --------------------
+
 command /winterpass:
     trigger:
-        if {winterpass.xp.%player%} is not set:
-            set {winterpass.xp.%player%} to 0
-        if {winterpass.currency.%player%} is not set:
-            set {winterpass.currency.%player%} to 0
-        if {winterpass.active} is true:
-            initializeWinterPassQuests(player)
-        openWinterPassPage(player, 1)
+        if {winterpass.eventEnded} is true:
+            send "&cЗимний ивент завершён. Просмотр пропуска закрыт." to player
+            stop
+        if {winterpass.active} is not true:
+            send "&cЗимний пропуск сейчас выключен." to player
+            stop
+        initializeWinterPassQuests(player)
+        openWinterPassMenu(player)
 
 command /winterpassclaim <number>:
     trigger:
         claimWinterPassReward(player, arg-1)
-
-# -------------------- Администрирование / настройка --------------------
-
-command /winterpassadmin <text>:
-    permission: op
-    trigger:
-        if arg-1 is "on":
-            set {winterpass.active} to true
-            broadcast "&bЗимний пропуск включён."
-        else if arg-1 is "off":
-            set {winterpass.active} to false
-            broadcast "&cЗимний пропуск выключен. Прогресс сохранён."
-        else:
-            send "&e/winterpassadmin on|off" to player
-            send "&7Пороги уровней: /winterpassxp <уровень> <опыт>" to player
-            send "&7Добавить шаблон задания: /winterpassquest <id> <тип> <цель> <xp> <валюта>" to player
-            send "&7Настроить награду: /winterpassreward <уровень> <цена> <команда>" to player
-
-command /winterpassxp <number> <number>:
-    permission: op
-    trigger:
-        if arg-1 < 1:
-            send "&cУровень должен быть от 1 до 20." to player
-            stop
-        if arg-1 > 20:
-            send "&cМаксимальный уровень — 20." to player
-            stop
-        if arg-2 < 0:
-            send "&cПорог опыта не может быть отрицательным." to player
-            stop
-        set {winterpass.levelxp.%arg-1%} to arg-2
-        send "&aПорог опыта для уровня %arg-1% установлен: %arg-2%." to player
-
-command /winterpassquest <text> <text> <number> <number> <number>:
-    permission: op
-    trigger:
-        if arg-3 <= 0:
-            send "&cЦель задания должна быть больше нуля." to player
-            stop
-        if arg-4 < 0:
-            send "&cОпыт не может быть отрицательным." to player
-            stop
-        if arg-5 < 0:
-            send "&cВалюта не может быть отрицательной." to player
-            stop
-        set {winterpass.quest.%arg-1%.type} to arg-2
-        set {winterpass.quest.%arg-1%.target} to arg-3
-        set {winterpass.quest.%arg-1%.xp} to arg-4
-        set {winterpass.quest.%arg-1%.currency} to arg-5
-        set {winterpass.quest.%arg-1%.name} to arg-1
-        if {winterpass.quest.pool::*} does not contain arg-1:
-            add arg-1 to {winterpass.quest.pool::*}
-        send "&aШаблон квеста %arg-1% сохранён. Тип: %arg-2%, цель: %arg-3%, награды: %arg-4% XP и %arg-5% валюты." to player
-
-command /winterpassreward <number> <number> <text>:
-    permission: op
-    trigger:
-        if arg-1 < 1:
-            send "&cУровень должен быть от 1 до 20." to player
-            stop
-        if arg-1 > 20:
-            send "&cМаксимальный уровень — 20." to player
-            stop
-        if arg-2 < 0:
-            send "&cЦена не может быть отрицательной." to player
-            stop
-        set {winterpass.reward.%arg-1%.cost} to arg-2
-        set {winterpass.reward.%arg-1%.command} to arg-3
-        set {winterpass.reward.%arg-1%.name} to "Награда уровня %arg-1%"
-        send "&aНаграда уровня %arg-1% настроена. Цена: %arg-2%. Команда выдачи сохранена." to player
 
 on join:
     if {winterpass.xp.%player%} is not set:
@@ -320,3 +498,148 @@ on join:
     if {winterpass.currency.%player%} is not set:
         set {winterpass.currency.%player%} to 0
     set {winterpass.level.%player%} to getWinterPassLevel(player)
+    if {winterpass.active} is true and {winterpass.eventEnded} is not true:
+        initializeWinterPassQuests(player)
+
+# -------------------- Администрирование (только OP) --------------------
+
+command /winterpassadmin <text>:
+    permission: op
+    trigger:
+        if arg-1 is "on":
+            if {winterpass.eventEnded} is true:
+                send "&cСначала включи ивент: /winterpassend off" to sender
+                stop
+            set {winterpass.active} to true
+            broadcast "&bЗимний пропуск включён."
+        else if arg-1 is "off":
+            set {winterpass.active} to false
+            broadcast "&cЗимний пропуск выключен. Прогресс сохранён."
+        else:
+            send "&e/winterpassadmin on|off" to sender
+
+command /winterpassgivexp <player> <number>:
+    permission: op
+    trigger:
+        if arg-2 <= 0:
+            send "&cКоличество опыта должно быть больше нуля." to sender
+            stop
+        add arg-2 to {winterpass.xp.%arg-1%}
+        set {winterpass.level.%arg-1%} to getWinterPassLevel(arg-1)
+        send "&aВыдано %{arg-2}% зимнего опыта игроку %arg-1%." to sender
+        send "&bПолучено %{arg-2}% зимнего опыта." to arg-1
+
+command /winterpassgivepretzels <player> <number>:
+    permission: op
+    trigger:
+        if arg-2 <= 0:
+            send "&cКоличество кренделей должно быть больше нуля." to sender
+            stop
+        add arg-2 to {winterpass.currency.%arg-1%}
+        send "&aВыдано %{arg-2}% кренделей игроку %arg-1%." to sender
+        send "&6Получено %{arg-2}% кренделей." to arg-1
+
+command /winterpassreset <player>:
+    permission: op
+    trigger:
+        delete {winterpass.xp.%arg-1%}
+        delete {winterpass.currency.%arg-1%}
+        delete {winterpass.level.%arg-1%}
+        delete {winterpass.claimed.%arg-1%::*}
+        delete {winterpass.quest.%arg-1%::*}
+        set {winterpass.xp.%arg-1%} to 0
+        set {winterpass.currency.%arg-1%} to 0
+        if arg-1 is online:
+            initializeWinterPassQuests(arg-1)
+        send "&aПрогресс зимнего пропуска игрока %arg-1% сброшен." to sender
+
+command /winterpassrewardadmin <player> <number> <text>:
+    permission: op
+    trigger:
+        if arg-2 < 1 or arg-2 > 20:
+            send "&cУровень должен быть от 1 до 20." to sender
+            stop
+        if arg-3 is "give":
+            if {winterpass.claimed.%arg-1%.%arg-2%} is true:
+                send "&eЭта награда уже отмечена как полученная." to sender
+                stop
+            set {winterpass.claimed.%arg-1%.%arg-2%} to true
+            set {_type} to getWinterPassRewardType(arg-2)
+            set {_value} to getWinterPassRewardValue(arg-2)
+            if {_type} is "money":
+                addMoney(arg-1, {_value} parsed as number)
+            else if {_type} is "anger":
+                addAnger(arg-1, {_value} parsed as number)
+            else if {_type} is "skin":
+                set {_parts::*} to split {_value} at "|"
+                unlockSkin(arg-1, {_parts::1}, {_parts::2})
+            else if {_type} is "vladimir":
+                set {character.owned.%arg-1%.vladimir} to true
+            send "&aНаграда уровня %arg-2% выдана игроку %arg-1%." to sender
+        else if arg-3 is "reset":
+            delete {winterpass.claimed.%arg-1%.%arg-2%}
+            send "&aОтметка получения награды уровня %arg-2% сброшена для %arg-1%." to sender
+        else:
+            send "&e/winterpassrewardadmin <игрок> <уровень> give|reset" to sender
+
+command /winterpassrefresh <player>:
+    permission: op
+    trigger:
+        refreshWinterPassQuests(arg-1)
+        send "&aТри задания игрока %arg-1% обновлены." to sender
+
+command /winterpasscomplete <player> <number>:
+    permission: op
+    trigger:
+        if arg-2 < 1 or arg-2 > 3:
+            send "&cСлот задания должен быть от 1 до 3." to sender
+            stop
+        initializeWinterPassQuests(arg-1)
+        set {_id} to {winterpass.quest.%arg-1%.%arg-2%.id}
+        if {_id} is not set:
+            send "&cВ этом слоте нет задания." to sender
+            stop
+        set {_char} to {winterpass.quest.%{_id}%.char}
+        set {_action} to {winterpass.quest.%{_id}%.action}
+        set {_target} to {winterpass.quest.%{_id}%.target}
+        set {winterpass.quest.%arg-1%.%arg-2%.progress} to {_target} - 1
+        progressWinterPassQuest(arg-1, {_char}, {_action}, 1)
+        send "&aЗадание в слоте %arg-2% завершено для %arg-1%." to sender
+
+command /winterpassend <text>:
+    permission: op
+    trigger:
+        if arg-1 is "on":
+            set {winterpass.eventEnded} to true
+            set {winterpass.active} to false
+            set {event.winter.active} to false
+            winterPassRemoveShopSkins()
+            if {vladimir.shopPrice} is not set:
+                set {vladimir.shopPrice} to {@vladimirDefaultPrice}
+            broadcast "&c&lЗимний ивент завершён. Зимние задания и награды закрыты; Владимир появился в магазине."
+        else if arg-1 is "off":
+            set {winterpass.eventEnded} to false
+            set {winterpass.active} to true
+            set {event.winter.active} to true
+            winterPassRegisterShopSkins()
+            broadcast "&b&lЗимний ивент снова включён!"
+        else:
+            send "&e/winterpassend on|off" to sender
+
+# -------------------- Инициализация --------------------
+
+on load:
+    winterPassSetup()
+    winterPassSetupRewards()
+    if {winterpass.eventEnded} is true:
+        set {winterpass.active} to false
+        set {event.winter.active} to false
+        winterPassRemoveShopSkins()
+        if {vladimir.shopPrice} is not set:
+            set {vladimir.shopPrice} to {@vladimirDefaultPrice}
+    else:
+        if {winterpass.active} is not set:
+            set {winterpass.active} to true
+        if {event.winter.active} is not set:
+            set {event.winter.active} to true
+        winterPassRegisterShopSkins()
