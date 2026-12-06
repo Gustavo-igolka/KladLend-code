@@ -38,6 +38,9 @@ function sporeInfect(t: player):
     if isManiac({char.%{_t}%}) is true:
         stop
     set {spore.stage.%{_t}%} to 1
+    if {round.maniac} is set:
+        if {char.%{round.maniac}%} is "blind":
+            progressWinterPassQuest({round.maniac}, "blind", "spore", 1)
     set {spore.t.%{_t}%} to 15
     delete {spore.near.%{_t}%}
     send "&2Ты заражён спорами!" to {_t}
@@ -238,6 +241,7 @@ on right click holding green dye:
                 send "&eТы ошеломлён и не можешь использовать способности!" to player
                 stop
             if tryCooldown(player, "blind_veil", 50) is true:
+                progressWinterPassQuest(player, "blind", "veil", 1)
                 send "&2Споровая завеса раскрылась!" to player
                 awardXP(player, "blind", 10)
                 blindVeil(player, location of player)
