@@ -471,9 +471,13 @@ function openWinterPassPage(p: player, page: number):
         set {_cost} to 75 * {_level}
         set {_rewardName} to getWinterPassRewardName({_level})
         set {_rewardType} to getWinterPassRewardType({_level})
+        set {_seasonalLocked} to false
+        if {winterpass.eventEnded} is true:
+            if {_rewardType} is "skin" or {_rewardType} is "vladimir":
+                set {_seasonalLocked} to true
         if {winterpass.claimed.%{_p}%.%{_level}%} is true:
             set slot {_slot} of {_inv} to ender chest named "&a&lУровень %{_level}% — забрана" with lore "&7Награда: &f%{_rewardName}%" and "&7Нужно опыта: &b%{_needXP}%" and "&7Цена: &6%{_cost}% кренделей" and "" and "&aНаграда уже получена."
-        else if {winterpass.eventEnded} is true and ({_rewardType} is "skin" or {_rewardType} is "vladimir"):
+        else if {_seasonalLocked} is true:
             set slot {_slot} of {_inv} to barrier named "&8Уровень %{_level}% — ивент завершён" with lore "&7Награда: &f%{_rewardName}%" and "&7Нужно опыта: &b%{_needXP}%" and "&7Цена: &6%{_cost}% кренделей" and "" and "&cСезонная награда больше не выдаётся."
         else if getWinterPassXP({_p}) >= {_needXP}:
             set slot {_slot} of {_inv} to chest named "&e&lУровень %{_level}% — можно забрать" with lore "&7Награда: &f%{_rewardName}%" and "&7Нужно опыта: &b%{_needXP}%" and "&7Цена: &6%{_cost}% кренделей" and "" and "&eНажми, чтобы получить."
