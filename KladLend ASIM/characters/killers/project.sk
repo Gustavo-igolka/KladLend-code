@@ -175,6 +175,7 @@ every 1 second:
 # отдельно — рывки можно "стакать", проходясь по разным целям подряд.
 # ===========================================================
 function projectRushOnHit(p: player, s: player):
+    progressWinterPassQuest({_p}, "project", "rush_hit", 1)
     if {project.dashStack.%{_s}%} is true:
         damage {_s} by 3
         set {project.dashStack.%{_s}%} to false
