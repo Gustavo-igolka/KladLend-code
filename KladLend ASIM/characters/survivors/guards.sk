@@ -48,8 +48,9 @@ on damage:
                         cancel event
                         if tryCooldown(attacker, "mihu_stun", 40) is true:
                             send "&9Ты оглушил маньяка!" to attacker
+                            if winterCanStun(victim) is true:
+                                progressWinterPassQuest(attacker, "mihuilong", "stun", 1)
                             stunPlayer(victim, getGuardStunDuration("mihuilong"))
-                            progressWinterPassQuest(attacker, "mihuilong", "stun", 1)
                             apply slowness 2 to attacker for 2 seconds
                             addAnger(attacker, 1)
                             awardXP(attacker, "mihuilong", 30)
@@ -156,8 +157,9 @@ on damage:
                         if tryCooldown(attacker, "ilya_blade", 30) is true:
                             if {ilya_buffed.%attacker%} is true:
                                 push attacker in direction of attacker at speed 1.5
+                                if winterCanStun(victim) is true:
+                                    progressWinterPassQuest(attacker, "ilya", "paint_stun", 1)
                                 stunPlayer(victim, getGuardStunDuration("ilya"))
-                                progressWinterPassQuest(attacker, "ilya", "paint_stun", 1)
                                 heal attacker by 1
                                 add 1 to {ilya_stunCount.%attacker%}
                                 send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
@@ -168,8 +170,9 @@ on damage:
                                     set {ilya_charged.%attacker%} to true
                                     send "&6Шкала заряжена! Ты сможешь возродиться при смерти." to attacker
                             else if isBehind(attacker, victim) is true:
+                                if winterCanStun(victim) is true:
+                                    progressWinterPassQuest(attacker, "ilya", "backstab", 1)
                                 stunPlayer(victim, getGuardStunDuration("ilya"))
-                                progressWinterPassQuest(attacker, "ilya", "backstab", 1)
                                 heal attacker by 1
                                 add 1 to {ilya_stunCount.%attacker%}
                                 send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
