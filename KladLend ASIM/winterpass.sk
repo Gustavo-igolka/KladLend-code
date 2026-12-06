@@ -566,8 +566,8 @@ command /winterpassgivexp <player> <number>:
             stop
         add arg-2 to {winterpass.xp.%arg-1%}
         set {winterpass.level.%arg-1%} to getWinterPassLevel(arg-1)
-        send "&aВыдано %{arg-2}% зимнего опыта игроку %arg-1%." to sender
-        send "&bПолучено %{arg-2}% зимнего опыта." to arg-1
+        send "&aВыдано %arg-2% зимнего опыта игроку %arg-1%." to sender
+        send "&bПолучено %arg-2% зимнего опыта." to arg-1
 
 command /winterpassgivepretzels <player> <number>:
     permission: op
@@ -576,8 +576,8 @@ command /winterpassgivepretzels <player> <number>:
             send "&cКоличество кренделей должно быть больше нуля." to sender
             stop
         add arg-2 to {winterpass.currency.%arg-1%}
-        send "&aВыдано %{arg-2}% кренделей игроку %arg-1%." to sender
-        send "&6Получено %{arg-2}% кренделей." to arg-1
+        send "&aВыдано %arg-2% кренделей игроку %arg-1%." to sender
+        send "&6Получено %arg-2% кренделей." to arg-1
 
 command /winterpassreset <player>:
     permission: op
@@ -610,9 +610,11 @@ command /winterpassrewardadmin <player> <number> <text>:
             set {_type} to getWinterPassRewardType(arg-2)
             set {_value} to getWinterPassRewardValue(arg-2)
             if {_type} is "money":
-                addMoney(arg-1, {_value} parsed as number)
+                set {_amount} to {_value} parsed as number
+                addMoney(arg-1, {_amount})
             else if {_type} is "anger":
-                addAnger(arg-1, {_value} parsed as number)
+                set {_amount} to {_value} parsed as number
+                addAnger(arg-1, {_amount})
             else if {_type} is "skin":
                 set {_parts::*} to split {_value} at "|"
                 unlockSkin(arg-1, {_parts::1}, {_parts::2})
@@ -660,7 +662,7 @@ command /winterpassskinurl <text> <text>:
         set {winterpass.skinurl.%arg-1%} to arg-2
         addSkinBackupEntry(arg-1, {_char}, {_display}, {@winterSkinPrice}, arg-2, "classic")
         execute console command "sr createcustom %arg-1% ""%arg-2%"" classic"
-        send "&aСкин %{arg-1}% добавлен в реестр. Команда регистрации отправлена в SkinsRestorer." to sender
+        send "&aСкин %arg-1% добавлен в реестр. Команда регистрации отправлена в SkinsRestorer." to sender
 
 command /winterpassend <text>:
     permission: op
