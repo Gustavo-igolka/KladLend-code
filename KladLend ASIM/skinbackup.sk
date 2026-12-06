@@ -56,6 +56,7 @@ on load:
     # ANDREY
     addSkinBackupEntry("andrey", "andrey", "Андрей", 0, "https://minesk.in/9bbcef4ee2dd40f9973680affc238a32", "classic")
     addSkinBackupEntry("andrey_winter", "andrey", "Зимний Андрей", 750, "https://minesk.in/275badec714d424abb3c2469bbb1d8ea", "classic")
+    execute console command "sr createcustom andrey_winter ""https://minesk.in/275badec714d424abb3c2469bbb1d8ea"" classic"
 
     # ANOMALY
     addSkinBackupEntry("anomaly", "anomaly", "Аномалия", 0, "https://minesk.in/bb3a084d270b4bfaa55ac20c8aec1c42", "classic")
