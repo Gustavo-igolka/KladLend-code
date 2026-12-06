@@ -401,6 +401,24 @@ function buildSkinListMenu(p: player, charid: text, mode: text):
             set {skinmenu.slotType.%{_p}%::%{_slot}%} to "shop"
         add 1 to {_i}
 
+    # Сезонные скины убираются из магазина после ивента, но уже открытые
+    # остаются доступными в обычном меню выбора.
+    if {_mode} is "select":
+        loop {winterpass.skins::*}:
+            set {_winterSkin} to loop-value
+            if {winterpass.skinchar.%{_winterSkin}%} is {_charid}:
+                if {shop.skinlist.%{_charid}%::*} does not contain {_winterSkin}:
+                    if isSkinUnlocked({_p}, {_charid}, {_winterSkin}) is true:
+                        set {_slot} to 9 + {_i}
+                        if {_slot} <= 26:
+                            set {_name} to "&a%{_winterSkin}% (зимний, открыт)"
+                            if {_cur} is {_winterSkin}:
+                                set {_name} to "&a&l✔ %{_winterSkin}% (зимний)"
+                            putSkinItem({_inv}, {_slot}, {_name}, getSkinNote({_charid}, {_winterSkin}))
+                            set {skinmenu.slotSkin.%{_p}%::%{_slot}%} to {_winterSkin}
+                            set {skinmenu.slotType.%{_p}%::%{_slot}%} to "seasonal"
+                            add 1 to {_i}
+
     set {skinmenu.inv.%{_p}%} to {_inv}
     set {skinmenu.mode.%{_p}%} to {_mode}
     set {skinmenu.stage.%{_p}%} to "list"
