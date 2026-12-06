@@ -482,6 +482,7 @@ on inventory click:
             set {_type} to {winterpass.gui.type.%player%}
             if {_type} is "menu":
                 if {_slot} is 22:
+                    wait 1 tick
                     close player's inventory
                     stop
                 if {_slot} is 11:
