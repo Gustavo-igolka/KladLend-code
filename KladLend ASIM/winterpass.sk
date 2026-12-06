@@ -373,7 +373,10 @@ function claimWinterPassReward(p: player, level: number):
     if {winterpass.active} is not true:
         send "&cЗимний пропуск выключен." to {_p}
         stop
-    if {_level} < 1 or {_level} > 20:
+    if {_level} < 1:
+        send "&cУровень должен быть от 1 до 20." to {_p}
+        stop
+    if {_level} > 20:
         send "&cУровень должен быть от 1 до 20." to {_p}
         stop
     set {_needXP} to 150 * {_level}
@@ -390,7 +393,10 @@ function claimWinterPassReward(p: player, level: number):
     set {_type} to getWinterPassRewardType({_level})
     set {_value} to getWinterPassRewardValue({_level})
     if {winterpass.eventEnded} is true:
-        if {_type} is "skin" or {_type} is "vladimir":
+        if {_type} is "skin":
+            send "&cЭта сезонная награда больше не выдаётся после завершения ивента." to {_p}
+            stop
+        if {_type} is "vladimir":
             send "&cЭта сезонная награда больше не выдаётся после завершения ивента." to {_p}
             stop
     if {_type} is "skin":
@@ -481,7 +487,9 @@ function openWinterPassPage(p: player, page: number):
         set {_rewardType} to getWinterPassRewardType({_level})
         set {_seasonalLocked} to false
         if {winterpass.eventEnded} is true:
-            if {_rewardType} is "skin" or {_rewardType} is "vladimir":
+            if {_rewardType} is "skin":
+                set {_seasonalLocked} to true
+            if {_rewardType} is "vladimir":
                 set {_seasonalLocked} to true
         if {winterpass.claimed.%{_p}%.%{_level}%} is true:
             set slot {_slot} of {_inv} to ender chest named "&a&lУровень %{_level}% — забрана" with lore "&7Награда: &f%{_rewardName}%" and "&7Нужно опыта: &b%{_needXP}%" and "&7Цена: &6%{_cost}% кренделей" and "" and "&aНаграда уже получена."
@@ -585,8 +593,9 @@ on join:
     if {winterpass.currency.%player%} is not set:
         set {winterpass.currency.%player%} to 0
     set {winterpass.level.%player%} to getWinterPassLevel(player)
-    if {winterpass.active} is true and {winterpass.eventEnded} is not true:
-        initializeWinterPassQuests(player)
+    if {winterpass.active} is true:
+        if {winterpass.eventEnded} is not true:
+            initializeWinterPassQuests(player)
 
 # -------------------- Администрирование (только OP) --------------------
 
@@ -608,7 +617,7 @@ command /winterpassadmin <text>:
 command /winterpassgivexp <player> <number>:
     permission: op
     trigger:
-        if arg-2 <= 0:
+        if argument 2 <= 0:
             send "&cКоличество опыта должно быть больше нуля." to sender
             stop
         add arg-2 to {winterpass.xp.%arg-1%}
@@ -647,7 +656,10 @@ command /winterpassreset <player>:
 command /winterpassrewardadmin <player> <number> <text>:
     permission: op
     trigger:
-        if arg-2 < 1 or arg-2 > 20:
+        if argument 2 < 1:
+            send "&cУровень должен быть от 1 до 20." to sender
+            stop
+        if argument 2 > 20:
             send "&cУровень должен быть от 1 до 20." to sender
             stop
         if arg-3 is "give":
@@ -690,7 +702,10 @@ command /winterpasscomplete <player> <number>:
         if {winterpass.eventEnded} is true:
             send "&cИвент завершён: задания больше нельзя завершать." to sender
             stop
-        if arg-2 < 1 or arg-2 > 3:
+        if argument 2 < 1:
+            send "&cСлот задания должен быть от 1 до 3." to sender
+            stop
+        if argument 2 > 3:
             send "&cСлот задания должен быть от 1 до 3." to sender
             stop
         initializeWinterPassQuests(arg-1)
