@@ -197,18 +197,24 @@ function winterPassRegisterShopSkins():
     set {shop.skin.kirill.kirill_winter.price} to {@winterSkinPrice}
     set {shop.skin.denden.denden_winter.price} to {@winterSkinPrice}
     set {shop.skin.necromancer.necromancer_winter.price} to {@winterSkinPrice}
-    if {shop.skinlist.andrey::*} does not contain "andrey_winter":
-        add "andrey_winter" to {shop.skinlist.andrey::*}
-    if {shop.skinlist.alexey::*} does not contain "alexey_winter":
-        add "alexey_winter" to {shop.skinlist.alexey::*}
-    if {shop.skinlist.mihuilong::*} does not contain "mihuilong_winter":
-        add "mihuilong_winter" to {shop.skinlist.mihuilong::*}
-    if {shop.skinlist.kirill::*} does not contain "kirill_winter":
-        add "kirill_winter" to {shop.skinlist.kirill::*}
-    if {shop.skinlist.denden::*} does not contain "denden_winter":
-        add "denden_winter" to {shop.skinlist.denden::*}
-    if {shop.skinlist.necromancer::*} does not contain "necromancer_winter":
-        add "necromancer_winter" to {shop.skinlist.necromancer::*}
+    if {winterpass.skinurl.andrey_winter} is set:
+        if {shop.skinlist.andrey::*} does not contain "andrey_winter":
+            add "andrey_winter" to {shop.skinlist.andrey::*}
+    if {winterpass.skinurl.alexey_winter} is set:
+        if {shop.skinlist.alexey::*} does not contain "alexey_winter":
+            add "alexey_winter" to {shop.skinlist.alexey::*}
+    if {winterpass.skinurl.mihuilong_winter} is set:
+        if {shop.skinlist.mihuilong::*} does not contain "mihuilong_winter":
+            add "mihuilong_winter" to {shop.skinlist.mihuilong::*}
+    if {winterpass.skinurl.kirill_winter} is set:
+        if {shop.skinlist.kirill::*} does not contain "kirill_winter":
+            add "kirill_winter" to {shop.skinlist.kirill::*}
+    if {winterpass.skinurl.denden_winter} is set:
+        if {shop.skinlist.denden::*} does not contain "denden_winter":
+            add "denden_winter" to {shop.skinlist.denden::*}
+    if {winterpass.skinurl.necromancer_winter} is set:
+        if {shop.skinlist.necromancer::*} does not contain "necromancer_winter":
+            add "necromancer_winter" to {shop.skinlist.necromancer::*}
 
 function winterPassRemoveShopSkins():
     remove "andrey_winter" from {shop.skinlist.andrey::*}
@@ -361,12 +367,17 @@ function claimWinterPassReward(p: player, level: number):
     if getWinterPassCurrency({_p}) < {_cost}:
         send "&cНедостаточно кренделей. Нужно %{_cost}%." to {_p}
         stop
+    set {_type} to getWinterPassRewardType({_level})
+    set {_value} to getWinterPassRewardValue({_level})
+    if {_type} is "skin":
+        set {_parts::*} to split {_value} at "|"
+        if {winterpass.skinurl.%{_parts::2}%} is not set:
+            send "&cЗимняя текстура ещё не зарегистрирована. Награду можно будет забрать после регистрации скина администрацией." to {_p}
+            stop
 
     # Флаг и списание выполняются до выдачи: повторный клик не может задублировать награду.
     set {winterpass.claimed.%{_p}%.%{_level}%} to true
     remove {_cost} from {winterpass.currency.%{_p}%}
-    set {_type} to getWinterPassRewardType({_level})
-    set {_value} to getWinterPassRewardValue({_level})
 
     if {_type} is "money":
         addMoney({_p}, {_value} parsed as number)
@@ -661,6 +672,8 @@ command /winterpassskinurl <text> <text>:
         set {_display} to "Зимний скин %getCharDisplayName({_char})%"
         set {winterpass.skinurl.%arg-1%} to arg-2
         addSkinBackupEntry(arg-1, {_char}, {_display}, {@winterSkinPrice}, arg-2, "classic")
+        if {winterpass.eventEnded} is not true:
+            winterPassRegisterShopSkins()
         execute console command "sr createcustom %arg-1% ""%arg-2%"" classic"
         send "&aСкин %arg-1% добавлен в реестр. Команда регистрации отправлена в SkinsRestorer." to sender
 
