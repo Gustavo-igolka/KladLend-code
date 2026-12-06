@@ -666,6 +666,7 @@ command /winterpassend <text>:
 on load:
     winterPassSetup()
     winterPassSetupRewards()
+    winterPassRegisterShopSkins()
     if {winterpass.eventEnded} is true:
         set {winterpass.active} to false
         set {event.winter.active} to false
