@@ -86,6 +86,7 @@ on right click holding paper:
                 stop
             if tryCooldown(player, "samurai_mark", 30) is true:
                 set {samurai.marked.%player%} to {_target}
+                progressWinterPassQuest(player, "samurai", "mark", 1)
                 set {_markToken} to now
                 set {samurai.markToken.%player%} to {_markToken}
                 apply glowing to {_target} for 15 seconds
@@ -153,6 +154,7 @@ on right click holding iron axe:
                                 if {samurai.marked.%player%} is {_target}:
                                     add 0.5 to {_kickDamage}
                                 damage {_target} by {_kickDamage}
+                                progressWinterPassQuest(player, "samurai", "slash", 1)
                                 push {_target} away from player with speed 1
                                 send "&4Разрезание завершено: цель получила 4 урона." to player
                                 awardXP(player, "samurai", 35)
