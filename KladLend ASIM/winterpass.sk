@@ -742,8 +742,7 @@ command /winterpassend <text>:
 # -------------------- Инициализация --------------------
 
 on load:
-    if {winterpass.skinurl.andrey_winter} is not set:
-        set {winterpass.skinurl.andrey_winter} to "https://minesk.in/275badec714d424abb3c2469bbb1d8ea"
+    set {winterpass.skinurl.andrey_winter} to "https://minesk.in/275badec714d424abb3c2469bbb1d8ea"
     winterPassSetup()
     winterPassSetupRewards()
     winterPassRegisterShopSkins()
