@@ -114,6 +114,12 @@ function getCharacterMenuLabel(p: player, charid: text) :: text:
         return "&a%{_name}% &7[Куплен]"
     return "&c%{_name}% &7[%{_price}% монет]"
 
+# Добавляет уровень к подписи персонажа прямо в меню выбора.
+function getCharacterMenuLabelWithLevel(p: player, charid: text) :: text:
+    set {_label} to getCharacterMenuLabel({_p}, {_charid})
+    set {_level} to getCharLevel({_p}, {_charid})
+    return "%{_label}% &8| &eУр. %{_level}%"
+
 # Покупка и выбор выполняются одним нажатием в меню.
 function chooseCharacter(p: player, role: text, charid: text):
     if {_charid} is "vladimir":
@@ -146,19 +152,19 @@ function chooseCharacter(p: player, role: text, charid: text):
 
 function openManiacChoiceMenu(p: player):
     set {_inv} to a new chest inventory with 1 row named "&4Убийца (предпочтение)"
-    set {_label} to getCharacterMenuLabel({_p}, "denden")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "denden")
     set slot 0 of {_inv} to stone sword named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "necromancer")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "necromancer")
     set slot 1 of {_inv} to bow named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "anomaly")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "anomaly")
     set slot 2 of {_inv} to trident named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "project")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "project")
     set slot 3 of {_inv} to iron axe named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "blind")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "blind")
     set slot 4 of {_inv} to fermented spider eye named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "samurai")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "samurai")
     set slot 5 of {_inv} to stone sword named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "max")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "max")
     set slot 6 of {_inv} to netherite sword named "%{_label}%"
     set {choose.inv.%{_p}%} to {_inv}
     set {choose.role.%{_p}%} to "maniac"
@@ -166,29 +172,29 @@ function openManiacChoiceMenu(p: player):
 
 function openSurvivorChoiceMenu(p: player):
     set {_inv} to a new chest inventory with 2 rows named "&aВыживший (предпочтение)"
-    set {_label} to getCharacterMenuLabel({_p}, "andrey")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "andrey")
     set slot 0 of {_inv} to bow named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "alexey")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "alexey")
     set slot 1 of {_inv} to sugar named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "mihuilong")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "mihuilong")
     set slot 2 of {_inv} to iron sword named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "ilya")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "ilya")
     set slot 3 of {_inv} to wooden sword named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "hacker")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "hacker")
     set slot 4 of {_inv} to clock named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "thomas")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "thomas")
     set slot 5 of {_inv} to bow named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "mayor")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "mayor")
     set slot 6 of {_inv} to golden sword named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "sanya")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "sanya")
     set slot 7 of {_inv} to iron nugget named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "kirill")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "kirill")
     set slot 8 of {_inv} to leather named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "dartikil")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "dartikil")
     set slot 9 of {_inv} to crossbow named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "detective")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "detective")
     set slot 10 of {_inv} to spyglass named "%{_label}%"
-    set {_label} to getCharacterMenuLabel({_p}, "vladimir")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "vladimir")
     set slot 11 of {_inv} to honey bottle named "%{_label}%"
     set {choose.inv.%{_p}%} to {_inv}
     set {choose.role.%{_p}%} to "survivor"
