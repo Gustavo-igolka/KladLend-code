@@ -37,7 +37,7 @@ function giveLobbyItems(p: player):
     give gold ingot named "&6&lМагазин скинов" to {_p}
     give amethyst shard named "&d&lВыбор скина" to {_p}
     give heart of the sea named "&b&lСправочник" to {_p}
-    give snowball named "&b&lЗимний пропуск" to {_p}
+    give snowball named "&b&lЗимний пасс" to {_p}
 
 on right click holding lime dye:
     if name of player's tool is "&a&lВыбор: Выживший":
@@ -80,12 +80,12 @@ on right click holding heart of the sea:
         openGuideMenu(player)
 
 on right click holding snowball:
-    if name of player's tool is "&b&lЗимний пропуск":
+    if name of player's tool is "&b&lЗимний пасс":
         cancel event
         make player execute command "/winterpass"
 
 # Меню-предметы нельзя выбросить/потерять (Q или перетаскивание за пределы инвентаря)
 on drop:
-    if name of event-item is "&a&lВыбор: Выживший" or "&c&lВыбор: Убийца" or "&5&lУровни" or "&6&lЗлоба" or "&a&lДеньги" or "&6&lМагазин скинов" or "&d&lВыбор скина" or "&b&lСправочник" or "&b&lЗимний пропуск":
+    if name of event-item is "&a&lВыбор: Выживший" or "&c&lВыбор: Убийца" or "&5&lУровни" or "&6&lЗлоба" or "&a&lДеньги" or "&6&lМагазин скинов" or "&d&lВыбор скина" or "&b&lСправочник" or "&b&lЗимний пасс":
         cancel event
 
