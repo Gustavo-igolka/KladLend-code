@@ -723,7 +723,7 @@ command /winterpassend <text>:
             winterPassRemoveShopSkins()
             if {vladimir.shopPrice} is not set:
                 set {vladimir.shopPrice} to {@vladimirDefaultPrice}
-            broadcast "&c&lЗимний ивент завершён. Зимние задания и награды закрыты; Владимир появился в магазине."
+            broadcast "&c&lЗимний ивент завершён. Новые задания остановлены, сезонные награды закрыты; заработанные обычные награды можно забрать. Владимир появился в магазине."
         else if arg-1 is "off":
             set {winterpass.eventEnded} to false
             set {winterpass.active} to true
