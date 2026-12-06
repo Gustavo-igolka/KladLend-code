@@ -155,6 +155,7 @@ on damage:
                             if {ilya_buffed.%attacker%} is true:
                                 push attacker in direction of attacker at speed 1.5
                                 stunPlayer(victim, getGuardStunDuration("ilya"))
+                                progressWinterPassQuest(attacker, "ilya", "paint_stun", 1)
                                 heal attacker by 1
                                 add 1 to {ilya_stunCount.%attacker%}
                                 send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
@@ -166,6 +167,7 @@ on damage:
                                     send "&6Шкала заряжена! Ты сможешь возродиться при смерти." to attacker
                             else if isBehind(attacker, victim) is true:
                                 stunPlayer(victim, getGuardStunDuration("ilya"))
+                                progressWinterPassQuest(attacker, "ilya", "backstab", 1)
                                 heal attacker by 1
                                 add 1 to {ilya_stunCount.%attacker%}
                                 send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
@@ -361,6 +363,7 @@ on right click holding raw gold:
                 send "&eУже 3 заряда — монета не нужна." to player
                 stop
             if tryCooldown(player, "dart_coin", 1) is true:
+                progressWinterPassQuest(player, "dartikil", "coin", 1)
                 set {_roll} to a random integer between 1 and 2
                 if {_roll} is 1:
                     set {dart.charges.%player%} to dartCharges(player) + 1
@@ -443,6 +446,9 @@ on right click holding crossbow:
                                 if distance between player and {_rayTarget} <= {@thomasBeamRange}:
                                     set {_t} to {_rayTarget}
                         if {_t} is set:
+                            if {_t} is a player:
+                                if isManiac({char.%{_t}%}) is true:
+                                    progressWinterPassQuest(player, "dartikil", "pistol_hit", 1)
                             set {_dist} to distance between player and {_t}
                             dartBeam(player, {_dist})
                             set {_secs} to dartStunSeconds({_dist})
@@ -636,6 +642,7 @@ on damage:
                         set {mayor.parryBlocked.%victim%} to true
                         if {mayor.parrySuccess.%victim%} is not true:
                             set {mayor.parrySuccess.%victim%} to true
+                            progressWinterPassQuest(victim, "mayor", "parry", 1)
                             set {mayor.power.%victim%} to true
                             grantMayorAbsorption(victim)
                             delete {cd.mayor_strike.%victim%}
@@ -665,6 +672,7 @@ on damage:
                         cancel event
                         if tryCooldown(attacker, "mayor_kick", 45) is true:
                             push victim away from attacker with speed 3
+                            progressWinterPassQuest(attacker, "mayor", "kick", 1)
                             staggerPlayer(victim, 4 seconds)
                             send "&6Пинок! Противник отброшен и ошеломлён." to attacker
                             addAnger(attacker, 1)
