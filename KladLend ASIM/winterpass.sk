@@ -635,7 +635,8 @@ command /winterpassreset <player>:
         set {winterpass.xp.%arg-1%} to 0
         set {winterpass.currency.%arg-1%} to 0
         if arg-1 is online:
-            initializeWinterPassQuests(arg-1)
+            if {winterpass.eventEnded} is not true:
+                initializeWinterPassQuests(arg-1)
         send "&aПрогресс зимнего пропуска игрока %arg-1% сброшен." to sender
 
 command /winterpassrewardadmin <player> <number> <text>:
