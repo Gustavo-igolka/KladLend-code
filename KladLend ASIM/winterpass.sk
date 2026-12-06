@@ -566,7 +566,8 @@ command /winterpass:
         if {winterpass.active} is not true:
             send "&cЗимний пропуск сейчас выключен." to player
             stop
-        initializeWinterPassQuests(player)
+        if {winterpass.eventEnded} is not true:
+            initializeWinterPassQuests(player)
         openWinterPassMenu(player)
 
 command /winterpassclaim <number>:
