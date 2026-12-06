@@ -132,23 +132,21 @@ command /debugunlockskin <text> <text>:
         applyCharacterSkin(player, {_id})
         send "&a[DEBUG] Скин '%{_skinid}%' для %{_id}% разлочен, выбран и надет." to player
 
-# Добавить НОВЫЙ скин в постоянный реестр, магазин и SkinsRestorer.
-# Формат: /debugaddskin <skinid> <characterid> <price> <MineSkin_URL>
-command /debugaddskin <text> <text> <number> <text>:
+# Зарегистрировать НОВЫЙ скин персонажа. Команда НЕ добавляет его в магазин.
+# Подходит для милстоуновых, ивентовых, наградных и обычных скрытых скинов.
+# Формат: /debugaddskin <skinid> <characterid> <MineSkin_URL>
+# Пример: /debugaddskin hacker_1m hacker https://minesk.in/UUID
+command /debugaddskin <text> <text> <text>:
     permission: op
     trigger:
         set {_skinid} to arg-1
         set {_charid} to arg-2
-        set {_price} to arg-3
-        set {_url} to arg-4
+        set {_url} to arg-3
         set {_display} to {_skinid}
         replace all "_" with " " in {_display}
-        addCustomSkinBackupEntry({_skinid}, {_charid}, {_display}, {_price}, {_url}, "classic")
-        if {shop.skinlist.%{_charid}%::*} does not contain {_skinid}:
-            add {_skinid} to {shop.skinlist.%{_charid}%::*}
-        set {shop.skin.%{_charid}%.%{_skinid}%.price} to {_price}
+        addCustomSkinBackupEntry({_skinid}, {_charid}, {_display}, 0, {_url}, "classic")
         execute console command "sr createcustom %{_skinid}% ""%{_url}%"" classic"
-        send "&a[DEBUG] Новый скин %{_skinid}% добавлен в реестр и магазин персонажа %{_charid}%. Регистрация отправлена в SkinsRestorer." to player
+        send "&a[DEBUG] Скин %{_skinid}% персонажа %{_charid}% добавлен в реестр. В магазин он НЕ добавлялся. Регистрация отправлена в SkinsRestorer." to player
 
 # =========================================================
 # ОГРАНИЧЕНИЕ: всё вышеперечисленное — тест "себя" (кит, скин, роль).
