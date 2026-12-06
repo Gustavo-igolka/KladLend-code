@@ -102,7 +102,7 @@ function getCharacterMenuLabel(p: player, charid: text) :: text:
     if {_charid} is "vladimir":
         if isCharacterOwned({_p}, {_charid}) is true:
             return "&a%{_name}% &7[Разблокирован]"
-        if {event.winter.active} is true:
+        if {winterpass.eventEnded} is not true:
             return "&b%{_name}% &7[Зимний пропуск]"
         if {vladimir.shopPrice} is set:
             return "&c%{_name}% &7[%{vladimir.shopPrice}% монет]"
@@ -118,7 +118,7 @@ function getCharacterMenuLabel(p: player, charid: text) :: text:
 function chooseCharacter(p: player, role: text, charid: text):
     if {_charid} is "vladimir":
         if isCharacterOwned({_p}, {_charid}) is false:
-            if {event.winter.active} is true:
+            if {winterpass.eventEnded} is not true:
                 send "&cВо время зимнего ивента Владимира можно получить через зимний пропуск." to {_p}
                 stop
             if {vladimir.shopPrice} is not set:
