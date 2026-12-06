@@ -132,6 +132,24 @@ command /debugunlockskin <text> <text>:
         applyCharacterSkin(player, {_id})
         send "&a[DEBUG] Скин '%{_skinid}%' для %{_id}% разлочен, выбран и надет." to player
 
+# Добавить НОВЫЙ скин в постоянный реестр, магазин и SkinsRestorer.
+# Формат: /debugaddskin <skinid> <characterid> <price> <MineSkin_URL>
+command /debugaddskin <text> <text> <number> <text>:
+    permission: op
+    trigger:
+        set {_skinid} to arg-1
+        set {_charid} to arg-2
+        set {_price} to arg-3
+        set {_url} to arg-4
+        set {_display} to {_skinid}
+        replace all "_" with " " in {_display}
+        addCustomSkinBackupEntry({_skinid}, {_charid}, {_display}, {_price}, {_url}, "classic")
+        if {shop.skinlist.%{_charid}%::*} does not contain {_skinid}:
+            add {_skinid} to {shop.skinlist.%{_charid}%::*}
+        set {shop.skin.%{_charid}%.%{_skinid}%.price} to {_price}
+        execute console command "sr createcustom %{_skinid}% ""%{_url}%"" classic"
+        send "&a[DEBUG] Новый скин %{_skinid}% добавлен в реестр и магазин персонажа %{_charid}%. Регистрация отправлена в SkinsRestorer." to player
+
 # =========================================================
 # ОГРАНИЧЕНИЕ: всё вышеперечисленное — тест "себя" (кит, скин, роль).
 # Механики, где нужны РЕАЛЬНО два живых участника одновременно (маньяк
