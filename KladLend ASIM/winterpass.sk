@@ -365,8 +365,8 @@ function progressWinterPassQuest(p: player, charid: text, action: text, amount: 
 # -------------------- Награды --------------------
 
 function claimWinterPassReward(p: player, level: number):
-    if {winterpass.eventEnded} is true or {winterpass.active} is not true:
-        send "&cЗимний ивент завершён. Получение наград пропуска закрыто." to {_p}
+    if {winterpass.active} is not true:
+        send "&cЗимний пропуск выключен." to {_p}
         stop
     if {_level} < 1 or {_level} > 20:
         send "&cУровень должен быть от 1 до 20." to {_p}
@@ -384,6 +384,10 @@ function claimWinterPassReward(p: player, level: number):
         stop
     set {_type} to getWinterPassRewardType({_level})
     set {_value} to getWinterPassRewardValue({_level})
+    if {winterpass.eventEnded} is true:
+        if {_type} is "skin" or {_type} is "vladimir":
+            send "&cЭта сезонная награда больше не выдаётся после завершения ивента." to {_p}
+            stop
     if {_type} is "skin":
         set {_parts::*} to split {_value} at "|"
         if {winterpass.skinurl.%{_parts::2}%} is not set:
@@ -424,7 +428,8 @@ function openWinterPassMenu(p: player):
     open {_inv} to {_p}
 
 function openWinterPassQuests(p: player):
-    initializeWinterPassQuests({_p})
+    if {winterpass.eventEnded} is not true:
+        initializeWinterPassQuests({_p})
     set {_inv} to a new chest inventory with 3 rows named "&e&lЗадания зимнего пропуска"
     loop 27 times:
         set slot (loop-number - 1) of {_inv} to gray stained glass pane named "&8 "
@@ -440,7 +445,7 @@ function openWinterPassQuests(p: player):
             set slot {_slot} of {_inv} to book named "&e%{_name}%" with lore "&7Персонаж: &f%getCharDisplayName({_char})%" and "&7%{_description}%" and "&7Прогресс: &b%{_progress}%/%{_target}%" and "" and "&7Награда: &b250 зимнего опыта" and "&7          &6100 кренделей"
         else:
             set slot {_slot} of {_inv} to barrier named "&cЗадание не назначено"
-    set slot 4 of {_inv} to snowball named "&bРесурсы" with lore "&7Зимний опыт: &b%getWinterPassXP({_p})%" and "&7Крендели: &6%getWinterPassCurrency({_p})%"
+    set slot 4 of {_inv} to snowball named "&bРесурсы" with lore "&7Зимний опыт: &b%getWinterPassXP({_p})%" and "&7Крендели: &6%getWinterPassCurrency({_p})%" and "&cЗадания не обновляются после завершения ивента."
     set slot 22 of {_inv} to arrow named "&e← Назад"
     set {winterpass.gui.inv.%{_p}%} to {_inv}
     set {winterpass.gui.type.%{_p}%} to "quests"
@@ -548,9 +553,6 @@ on inventory close:
 
 command /winterpass:
     trigger:
-        if {winterpass.eventEnded} is true:
-            send "&cЗимний ивент завершён. Просмотр пропуска закрыт." to player
-            stop
         if {winterpass.active} is not true:
             send "&cЗимний пропуск сейчас выключен." to player
             stop
@@ -659,12 +661,18 @@ command /winterpassrewardadmin <player> <number> <text>:
 command /winterpassrefresh <player>:
     permission: op
     trigger:
+        if {winterpass.eventEnded} is true:
+            send "&cИвент завершён: новые задания больше не выдаются." to sender
+            stop
         refreshWinterPassQuests(arg-1)
         send "&aТри задания игрока %arg-1% обновлены." to sender
 
 command /winterpasscomplete <player> <number>:
     permission: op
     trigger:
+        if {winterpass.eventEnded} is true:
+            send "&cИвент завершён: задания больше нельзя завершать." to sender
+            stop
         if arg-2 < 1 or arg-2 > 3:
             send "&cСлот задания должен быть от 1 до 3." to sender
             stop
@@ -700,7 +708,6 @@ command /winterpassend <text>:
     trigger:
         if arg-1 is "on":
             set {winterpass.eventEnded} to true
-            set {winterpass.active} to false
             set {event.winter.active} to false
             winterPassRemoveShopSkins()
             if {vladimir.shopPrice} is not set:
@@ -722,7 +729,8 @@ on load:
     winterPassSetupRewards()
     winterPassRegisterShopSkins()
     if {winterpass.eventEnded} is true:
-        set {winterpass.active} to false
+        if {winterpass.active} is not set:
+            set {winterpass.active} to true
         set {event.winter.active} to false
         winterPassRemoveShopSkins()
         if {vladimir.shopPrice} is not set:
