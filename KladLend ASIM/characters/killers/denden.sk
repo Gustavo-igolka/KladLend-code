@@ -32,6 +32,8 @@ on right click holding fishing rod:
                     if distance between player and {_target} <= 20:
                         set {_hit} to true
                 if {_hit} is true:
+                    if {_target} is a player:
+                        progressWinterPassQuest(player, "denden", "hook_hit", 1)
                     send "&cКрюк зацепил %{_target}%!" to player
                     awardXP(player, "denden", 30)
                 else:
@@ -126,6 +128,7 @@ every 1 second:
                         set target of {_c} to {_target}
                         if {_closest} < 3:
                             damage {_target} by 4
+                            progressWinterPassQuest({round.maniac}, "denden", "revenge_hit", 1)
                             push {_target} away from {_c} with speed 1.2
                             delete {denden.creeperBorn.%{_c}%}
                             remove {_c} from {denden.creepers::*}
