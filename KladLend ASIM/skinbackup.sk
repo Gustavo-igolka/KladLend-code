@@ -22,6 +22,17 @@ function addSkinBackupEntry(skinId: text, characterId: text, displayName: text, 
     set {skinbackup.url.%{_skinId}%} to {_skinUrl}
     set {skinbackup.model.%{_skinId}%} to {_skinModel}
 
+# Пользовательские записи переживают перезагрузку Skript.
+function addCustomSkinBackupEntry(skinId: text, characterId: text, displayName: text, skinPrice: number, skinUrl: text, skinModel: text):
+    if {skinbackup.custom.url.%{_skinId}%} is not set:
+        add {_skinId} to {skinbackup.custom.ids::*}
+    set {skinbackup.custom.character.%{_skinId}%} to {_characterId}
+    set {skinbackup.custom.name.%{_skinId}%} to {_displayName}
+    set {skinbackup.custom.price.%{_skinId}%} to {_skinPrice}
+    set {skinbackup.custom.url.%{_skinId}%} to {_skinUrl}
+    set {skinbackup.custom.model.%{_skinId}%} to {_skinModel}
+    addSkinBackupEntry({_skinId}, {_characterId}, {_displayName}, {_skinPrice}, {_skinUrl}, {_skinModel})
+
 on load:
     clear {skinbackup.ids::*}
     delete {skinbackup.character::*}
@@ -43,6 +54,7 @@ on load:
 
     # ANDREY
     addSkinBackupEntry("andrey", "andrey", "Андрей", 0, "https://minesk.in/9bbcef4ee2dd40f9973680affc238a32", "classic")
+    addSkinBackupEntry("andrey_winter", "andrey", "Зимний Андрей", 750, "https://minesk.in/275badec714d424abb3c2469bbb1d8ea", "classic")
 
     # ANOMALY
     addSkinBackupEntry("anomaly", "anomaly", "Аномалия", 0, "https://minesk.in/bb3a084d270b4bfaa55ac20c8aec1c42", "classic")
@@ -80,19 +92,22 @@ on load:
     addSkinBackupEntry("mihuilong", "mihuilong", "Михуиллонг", 0, "https://minesk.in/b7a354c929e8475a8bcf8d6b3f0e83f3", "classic")
     addSkinBackupEntry("bez_kurtki", "mihuilong", "Без куртки", 500, "https://minesk.in/4b87466d9b5a477c932f922bb4bc30de", "classic")
 
-    # Сезонные текстуры добавляются администратором через /winterpassskinurl.
-    if {winterpass.skinurl.andrey_winter} is set:
-        addSkinBackupEntry("andrey_winter", "andrey", "Зимний Андрей", 750, {winterpass.skinurl.andrey_winter}, "classic")
-    if {winterpass.skinurl.alexey_winter} is set:
-        addSkinBackupEntry("alexey_winter", "alexey", "Зимний МякШмяк", 750, {winterpass.skinurl.alexey_winter}, "classic")
+    # Сезонные текстуры: Андрей задан владельцем; остальные добавляются через /winterpassskinurl.
+    if {winterpass.skinurl.hacker_winter} is set:
+        addSkinBackupEntry("hacker_winter", "hacker", "Зимний Рататуй", 750, {winterpass.skinurl.hacker_winter}, "classic")
     if {winterpass.skinurl.mihuilong_winter} is set:
         addSkinBackupEntry("mihuilong_winter", "mihuilong", "Зимний Михуилонг", 750, {winterpass.skinurl.mihuilong_winter}, "classic")
-    if {winterpass.skinurl.kirill_winter} is set:
-        addSkinBackupEntry("kirill_winter", "kirill", "Зимний Кирилл", 750, {winterpass.skinurl.kirill_winter}, "classic")
+    if {winterpass.skinurl.sanya_winter} is set:
+        addSkinBackupEntry("sanya_winter", "sanya", "Зимний Саня", 750, {winterpass.skinurl.sanya_winter}, "classic")
     if {winterpass.skinurl.denden_winter} is set:
         addSkinBackupEntry("denden_winter", "denden", "Зимний ДэнДэн", 750, {winterpass.skinurl.denden_winter}, "classic")
     if {winterpass.skinurl.necromancer_winter} is set:
         addSkinBackupEntry("necromancer_winter", "necromancer", "Зимний Некромансик", 750, {winterpass.skinurl.necromancer_winter}, "classic")
+
+    # Пользовательские скины, добавленные командой /debugaddskin.
+    loop {skinbackup.custom.ids::*}:
+        set {_customId} to loop-value
+        addSkinBackupEntry({_customId}, {skinbackup.custom.character.%{_customId}%}, {skinbackup.custom.name.%{_customId}%}, {skinbackup.custom.price.%{_customId}%}, {skinbackup.custom.url.%{_customId}%}, {skinbackup.custom.model.%{_customId}%})
 
     delete {skinbackup.running}
 
