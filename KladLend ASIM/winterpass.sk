@@ -445,7 +445,10 @@ function openWinterPassQuests(p: player):
             set slot {_slot} of {_inv} to book named "&e%{_name}%" with lore "&7Персонаж: &f%getCharDisplayName({_char})%" and "&7%{_description}%" and "&7Прогресс: &b%{_progress}%/%{_target}%" and "" and "&7Награда: &b250 зимнего опыта" and "&7          &6100 кренделей"
         else:
             set slot {_slot} of {_inv} to barrier named "&cЗадание не назначено"
-    set slot 4 of {_inv} to snowball named "&bРесурсы" with lore "&7Зимний опыт: &b%getWinterPassXP({_p})%" and "&7Крендели: &6%getWinterPassCurrency({_p})%" and "&cЗадания не обновляются после завершения ивента."
+    if {winterpass.eventEnded} is true:
+        set slot 4 of {_inv} to barrier named "&cИвент завершён" with lore "&7Зимний опыт: &b%getWinterPassXP({_p})%" and "&7Крендели: &6%getWinterPassCurrency({_p})%" and "&cНовые задания больше не выдаются."
+    else:
+        set slot 4 of {_inv} to snowball named "&bРесурсы" with lore "&7Зимний опыт: &b%getWinterPassXP({_p})%" and "&7Крендели: &6%getWinterPassCurrency({_p})%"
     set slot 22 of {_inv} to arrow named "&e← Назад"
     set {winterpass.gui.inv.%{_p}%} to {_inv}
     set {winterpass.gui.type.%{_p}%} to "quests"
