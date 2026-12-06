@@ -63,6 +63,7 @@ on right click holding stick:
                     apply glowing to {_target} for 2 seconds
                     send "&cЛуч попал: урон, слепота и свечение на 2 сек!" to player
                     if {_target} is a player:
+                        progressWinterPassQuest(player, "anomaly", "unexpected", 1)
                         apply blindness to {_target} for 2 seconds
                         damage {_target} by 2
                         awardXP(player, "anomaly", 30)
@@ -172,6 +173,7 @@ every 5 ticks:
                             if {alive.%{_s}%} is true:
                                 if distance between {_s} and {_trapLoc} < anomalyTrapRadius():
                                     damage {_s} by 3
+                                    progressWinterPassQuest({round.maniac}, "anomaly", "trap_hit", 1)
                                     apply slowness 4 to {_s} for 4 seconds
                                     maniacBoost({round.maniac}, 7, 1)
                                     send "&cКапкан сработал на %{_s}%!" to {round.maniac}
