@@ -49,6 +49,7 @@ on damage:
                         if tryCooldown(attacker, "mihu_stun", 40) is true:
                             send "&9Ты оглушил маньяка!" to attacker
                             stunPlayer(victim, getGuardStunDuration("mihuilong"))
+                            progressWinterPassQuest(attacker, "mihuilong", "stun", 1)
                             apply slowness 2 to attacker for 2 seconds
                             addAnger(attacker, 1)
                             awardXP(attacker, "mihuilong", 30)
@@ -87,6 +88,7 @@ on right click holding potion:
         if {char.%player%} is "mihuilong":
             if {mihuilong.heals.%player%} > 0:
                 heal player by 3
+                progressWinterPassQuest(player, "mihuilong", "heal_self", 1)
                 remove 1 from {mihuilong.heals.%player%}
                 send "&aИсцеление использовано. Осталось: %{mihuilong.heals.%player%}%" to player
                 addAnger(player, 0.5)
