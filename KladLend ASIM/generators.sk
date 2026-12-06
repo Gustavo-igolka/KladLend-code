@@ -36,6 +36,7 @@ function projectInfectGenerator(p: player, loc: location):
     set {gen.infectionBase.%{_loc}%} to {gen.progress.%{_loc}%}
     add 1 to {project.infectedCount}
     add {_loc} to {project.infectedGens::*}
+    progressWinterPassQuest({_p}, "project", "infect", 1)
     send "&4&lГенератор заражён! (%{project.infectedCount}%/3 одновременно)" to {_p}
     send actionbar "&eПрогресс генератора: %{gen.progress.%{_loc}%}%%%" to {_p}
 
