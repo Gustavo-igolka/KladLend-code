@@ -207,9 +207,6 @@ KLADLEND ASIM — СПРАВОЧНИК КОМАНД
 /winterpassskinurl <id> <url>
 Добавляет URL текстуры сезонного скина в реестр SkinsRestorer и магазин. ID: andrey_winter, hacker_winter, mihuilong_winter, sanya_winter, denden_winter, necromancer_winter.
 
-/debugaddskin <id> <charid> <цена> <MineSkin_URL>
-Создаёт новый скин: сохраняет его в постоянный реестр, добавляет в магазин указанного персонажа и отправляет команду регистрации в SkinsRestorer. Модель — classic. Пример: /debugaddskin winter_test hacker 750 https://minesk.in/UUID.
-
 /vladimirunlock <игрок>
 Разблокирует Владимира указанному игроку.
 
