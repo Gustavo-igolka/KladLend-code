@@ -34,18 +34,18 @@ on right click:
                 send action bar "&cРакетница перезаряжается..." to player
                 stop
             set {rj::cooldown::%uuid of player%} to true
+
+            # Сразу после выстрела получаем созданный снаряд и записываем его владельца.
             shoot a snowball from player at speed {@rocketjump-speed}
+            set {_rocket} to last spawned entity
+            if {_rocket} is a snowball:
+                set {rj::owner::%uuid of {_rocket}%} to uuid of player
+            else:
+                send "{@rocketjump-prefix} &cОшибка: снаряд не был создан." to player
+
             play sound "entity.firework_rocket.launch" with volume 1 and pitch 0.8 at player
             wait {@rocketjump-cooldown}
             delete {rj::cooldown::%uuid of player%}
-
-# Регистрируем снаряд непосредственно в событии выстрела.
-# Так владелец точно привязывается к тому снежку, который был выпущен ракетницей.
-on shoot:
-    if shooter is a player:
-        if shooter's tool is blaze rod:
-            if name of shooter's tool is "&cРакетница":
-                set {rj::owner::%uuid of event-projectile%} to uuid of shooter
 
 # ---------- ВЗРЫВ И ОТБРАСЫВАНИЕ ----------
 on projectile hit:
