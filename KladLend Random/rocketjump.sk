@@ -1,0 +1,87 @@
+# Rocket Jump — механика в стиле Team Fortress 2 для KladLend Random
+# Требуется: Paper 1.21.x + Skript 2.14+
+# Не ломает блоки: взрыв имитируется частицами и отбрасыванием игроков.
+#
+# Команды:
+#   /rocketlauncher — получить ракетницу
+#
+# Управление:
+#   ПКМ с ракетницей — выстрелить ракетой.
+#   Прыжок выполняется за счёт взрыва у земли: игрок получает сильный импульс вверх
+#   и небольшой горизонтальный толчок. Самоповреждение имитирует механику TF2.
+
+options:
+    rocketjump-prefix: &c&l[Ракетница]&r
+    rocketjump-cooldown: 1 second
+    rocketjump-speed: 2
+    rocketjump-radius: 5
+    rocketjump-upward: 1.15
+    rocketjump-horizontal: 1.35
+    rocketjump-self-damage: 2 hearts
+
+# ---------- ВЫДАЧА РАКЕТНИЦЫ ----------
+command /rocketlauncher:
+    trigger:
+        give player blaze rod named "&cРакетница" with lore "&7ПКМ — выстрелить ракетой." and "&7Взрыв отбрасывает игроков, но не ломает блоки."
+        send "{@rocketjump-prefix} &aРакетница выдана." to player
+
+# ---------- ВЫСТРЕЛ ----------
+on right click:
+    if player's tool is blaze rod:
+        if name of player's tool is "&cРакетница":
+            cancel event
+            if {rj::cooldown::%uuid of player%} is set:
+                send action bar "&cРакетница перезаряжается..." to player
+                stop
+            set {rj::cooldown::%uuid of player%} to true
+            shoot a snowball from player at speed {@rocketjump-speed}
+            set {_rocket} to last spawned entity
+            set {rj::owner::%uuid of {_rocket}%} to uuid of player
+            play sound "entity.firework_rocket.launch" with volume 1 and pitch 0.8 at player
+            wait {@rocketjump-cooldown}
+            delete {rj::cooldown::%uuid of player%}
+
+# ---------- ВЗРЫВ И ОТБРАСЫВАНИЕ ----------
+on projectile hit:
+    if {rj::owner::%uuid of event-projectile%} is set:
+        set {_owner} to {rj::owner::%uuid of event-projectile%}
+        set {_impact} to location of event-projectile
+        delete {rj::owner::%uuid of event-projectile%}
+
+        # Визуальный взрыв без разрушения блоков.
+        create an explosion effect at {_impact}
+        play sound "entity.generic.explode" with volume 1.5 and pitch 1 at {_impact}
+        draw 20 flame particles at {_impact}
+        draw 30 cloud particles at {_impact}
+
+        loop all players:
+            if world of loop-player is world of {_impact}:
+                set {_distance} to distance between location of loop-player and {_impact}
+                if {_distance} <= {@rocketjump-radius}:
+                    set {_dx} to x-coordinate of loop-player - x-coordinate of {_impact}
+                    set {_dz} to z-coordinate of loop-player - z-coordinate of {_impact}
+                    set {_horizontal-distance} to sqrt(({_dx} * {_dx}) + ({_dz} * {_dz}))
+
+                    # Если игрок стоит точно в центре взрыва, не делим на ноль.
+                    if {_horizontal-distance} < 0.1:
+                        set {_vx} to 0
+                        set {_vz} to 0
+                    else:
+                        set {_push} to ({@rocketjump-radius} - {_distance}) / {@rocketjump-radius}
+                        set {_vx} to ({_dx} / {_horizontal-distance}) * {@rocketjump-horizontal} * {_push}
+                        set {_vz} to ({_dz} / {_horizontal-distance}) * {@rocketjump-horizontal} * {_push}
+
+                    set {_up} to {@rocketjump-upward} * ({@rocketjump-radius} - {_distance}) / {@rocketjump-radius}
+                    # Даже на краю радиуса остаётся небольшой подъём.
+                    add 0.35 to {_up}
+                    set velocity of loop-player to vector({_vx}, {_up}, {_vz})
+
+                    # Самоповреждение — только владельцу ракеты.
+                    if "%uuid of loop-player%" is "%{_owner}%":
+                        damage {@rocketjump-self-damage} to loop-player
+                        send "{@rocketjump-prefix} &eПрыжок от взрыва!" to loop-player
+
+# ---------- ОЧИСТКА ----------
+on script load:
+    delete {rj::owner::*}
+    delete {rj::cooldown::*}
