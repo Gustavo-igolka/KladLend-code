@@ -35,13 +35,14 @@ on right click:
                 stop
             set {rj::cooldown::%uuid of player%} to true
 
-            # Сразу после выстрела получаем созданный снаряд и записываем его владельца.
-            shoot a snowball from player at speed {@rocketjump-speed}
-            set {_rocket} to last spawned entity
-            if {_rocket} is a snowball:
+            # Skript предоставляет отдельное выражение для последнего выпущенного снежка.
+            # last spawned entity здесь не подходит: shoot не является spawn-эффектом.
+            set {_rocket} to last shot snowball
+            if {_rocket} is set:
+                set owner of {_rocket} to player
                 set {rj::owner::%uuid of {_rocket}%} to uuid of player
             else:
-                send "{@rocketjump-prefix} &cОшибка: снаряд не был создан." to player
+                send "{@rocketjump-prefix} &cНе удалось получить выпущенный снежок." to player
 
             play sound "entity.firework_rocket.launch" with volume 1 and pitch 0.8 at player
             wait {@rocketjump-cooldown}
