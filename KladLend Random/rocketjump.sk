@@ -17,7 +17,7 @@ options:
     rocketjump-radius: 5
     rocketjump-upward: 1.15
     rocketjump-horizontal: 1.35
-    rocketjump-self-damage: 2 hearts
+    rocketjump-self-damage: 4
 
 # ---------- ВЫДАЧА РАКЕТНИЦЫ ----------
 command /rocketlauncher:
@@ -78,7 +78,7 @@ on projectile hit:
 
                     # Самоповреждение — только владельцу ракеты.
                     if "%uuid of loop-player%" is "%{_owner}%":
-                        damage {@rocketjump-self-damage} to loop-player
+                        damage loop-player by {@rocketjump-self-damage}
                         send "{@rocketjump-prefix} &eПрыжок от взрыва!" to loop-player
 
 # ---------- ОЧИСТКА ----------
