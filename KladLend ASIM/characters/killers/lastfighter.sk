@@ -1,0 +1,309 @@
+# =========================================================
+# ПОСЛЕДНИЙ БОЕЦ — убийца.
+# М1 остаётся общим каменным мечом из characters.sk.
+# =========================================================
+
+function lastfighterValidTarget(p: player, s: player) :: boolean:
+    if {_s} is {_p}:
+        return false
+    if world of {_s} is not world of {_p}:
+        return false
+    if isManiac({char.%{_s}%}) is true:
+        return false
+    if {alive.%{_s}%} is not true:
+        return false
+    if {locker.%{_s}%} is set:
+        return false
+    return true
+
+function lastfighterAbilityBlocked(p: player) :: boolean:
+    if {stunned.%{_p}%} is true:
+        return true
+    if {staggered.%{_p}%} is true:
+        return true
+    if {lastfighter.dashing.%{_p}%} is true:
+        return true
+    return false
+
+function lastfighterUpdateThirdSlot(p: player):
+    if {lastfighter.rageActive.%{_p}%} is true:
+        stop
+    remove 1 spyglass named "&5Чувство страха" from {_p}
+    remove 1 nether star named "&4Ярость" from {_p}
+    if {lastfighter.rage.%{_p}%} >= 10:
+        give nether star named "&4Ярость" to {_p}
+    else:
+        give spyglass named "&5Чувство страха" to {_p}
+
+function lastfighterAddRage(p: player, amount: number):
+    if {lastfighter.rageActive.%{_p}%} is true:
+        stop
+    if {lastfighter.rage.%{_p}%} is not set:
+        set {lastfighter.rage.%{_p}%} to 0
+    set {_before} to {lastfighter.rage.%{_p}%}
+    add {_amount} to {lastfighter.rage.%{_p}%}
+    if {lastfighter.rage.%{_p}%} > 10:
+        set {lastfighter.rage.%{_p}%} to 10
+    if {_before} < 10:
+        if {lastfighter.rage.%{_p}%} >= 10:
+            lastfighterUpdateThirdSlot({_p})
+            send "&4&lЯРОСТЬ ГОТОВА! Используй её вместо Чувства страха." to {_p}
+
+function lastfighterEndRage(p: player):
+    if {lastfighter.rageActive.%{_p}%} is not true:
+        stop
+    delete {lastfighter.rageActive.%{_p}%}
+    delete {lastfighter.rageToken.%{_p}%}
+    delete {lastfighter.rageUntil.%{_p}%}
+    remove invisibility from {_p}
+    loop {lastfighter.blindTargets.%{_p}%::*}:
+        set {_s} to loop-value
+        if {_s} is online:
+            remove blindness from {_s}
+    delete {lastfighter.blindTargets.%{_p}%::*}
+    remove 1 nether star named "&4Ярость: активна" from {_p}
+    clearCooldown({_p}, "lastfighter_m1")
+    if {round.active} is true:
+        if {char.%{_p}%} is "lastfighter":
+            give spyglass named "&5Чувство страха" to {_p}
+            send "&7Ярость Последнего Бойца закончилась." to {_p}
+
+function lastfighterClearState(p: player):
+    if {lastfighter.rageActive.%{_p}%} is true:
+        remove invisibility from {_p}
+    loop {lastfighter.blindTargets.%{_p}%::*}:
+        set {_s} to loop-value
+        if {_s} is online:
+            remove blindness from {_s}
+    delete {lastfighter.rage.%{_p}%}
+    delete {lastfighter.rageActive.%{_p}%}
+    delete {lastfighter.rageToken.%{_p}%}
+    delete {lastfighter.rageUntil.%{_p}%}
+    delete {lastfighter.blindTargets.%{_p}%::*}
+    delete {lastfighter.waveHit.%{_p}%::*}
+    delete {lastfighter.dashing.%{_p}%}
+    delete {lastfighter.uppercutHit.%{_p}%}
+    remove 1 spyglass named "&5Чувство страха" from {_p}
+    remove 1 nether star named "&4Ярость" from {_p}
+    remove 1 nether star named "&4Ярость: активна" from {_p}
+    clearCooldown({_p}, "lastfighter_wave")
+    clearCooldown({_p}, "lastfighter_uppercut")
+    clearCooldown({_p}, "lastfighter_m1")
+
+# =========================================================
+# Способность 1 — Волна.
+# 6 блоков; один блок за 4 тика; радиус попадания 0,5 блока.
+# =========================================================
+function lastfighterWaveHitScan(p: player, waveLoc: location):
+    loop all players:
+        set {_s} to loop-player
+        if lastfighterValidTarget({_p}, {_s}) is true:
+            if {lastfighter.waveHit.%{_p}%::%{_s}%} is not true:
+                set {_targetCenter} to location(x-coordinate of {_s}, (y-coordinate of {_s}) + 0.9, z-coordinate of {_s}, world of {_s})
+                if distance between {_targetCenter} and {_waveLoc} <= 0.5:
+                    set {lastfighter.waveHit.%{_p}%::%{_s}%} to true
+                    damage {_s} by 4
+                    set {_dx} to (x-coordinate of {_s}) - (x-coordinate of {_p})
+                    set {_dz} to (z-coordinate of {_s}) - (z-coordinate of {_p})
+                    if {lastfighter.rageActive.%{_p}%} is true:
+                        set {_dx} to (x-coordinate of {_p}) - (x-coordinate of {_s})
+                        set {_dz} to (z-coordinate of {_p}) - (z-coordinate of {_s})
+                    set {_length} to sqrt(({_dx} * {_dx}) + ({_dz} * {_dz}))
+                    if {_length} <= 0:
+                        set {_dx} to 0
+                        set {_dz} to 1
+                        set {_length} to 1
+                    set {_vx} to ({_dx} / {_length}) * 1.2
+                    set {_vz} to ({_dz} / {_length}) * 1.2
+                    set velocity of {_s} to vector({_vx}, 0.3, {_vz})
+                    lastfighterAddRage({_p}, 1)
+                    send "&cТебя задела ударная волна!" to {_s}
+
+function lastfighterPerformWave(p: player):
+    delete {lastfighter.waveHit.%{_p}%::*}
+    set {_base} to location of {_p}
+    set {_yaw} to yaw of {_base}
+    set {_dx} to sin({_yaw}) * -1
+    set {_dz} to cos({_yaw})
+    set {_world} to world of {_base}
+    loop 6 times:
+        if {_p} is not online:
+            stop loop
+        if {round.active} is true:
+            if {round.live} is not true:
+                stop loop
+        set {_distance} to loop-number
+        set {_x} to (x-coordinate of {_base}) + ({_dx} * {_distance})
+        set {_y} to (y-coordinate of {_base}) + 0.9
+        set {_z} to (z-coordinate of {_base}) + ({_dz} * {_distance})
+        set {_waveLoc} to location({_x}, {_y}, {_z}, {_world})
+        if block at {_waveLoc} is not passable:
+            stop loop
+        execute console command "particle minecraft:sonic_boom %{_x}% %{_y}% %{_z}% 0 0 0 0 1 force"
+        lastfighterWaveHitScan({_p}, {_waveLoc})
+        wait 4 ticks
+    delete {lastfighter.waveHit.%{_p}%::*}
+
+on right click holding magma cream:
+    if name of player's tool is "&cВолна":
+        if {char.%player%} is "lastfighter":
+            cancel event
+            if {round.active} is true:
+                if {round.live} is not true:
+                    stop
+            if lastfighterAbilityBlocked(player) is true:
+                send "&cСейчас нельзя использовать способность." to player
+                stop
+            if tryCooldown(player, "lastfighter_wave", 30) is true:
+                lastfighterPerformWave(player)
+
+# =========================================================
+# Способность 2 — Аперкот.
+# Средний рывок примерно на 6 блоков; во время ярости — примерно на 9.
+# =========================================================
+function lastfighterPerformUppercut(p: player):
+    set {lastfighter.dashing.%{_p}%} to true
+    set {lastfighter.uppercutHit.%{_p}%} to false
+    set {_base} to location of {_p}
+    set {_yaw} to yaw of {_base}
+    set {_dx} to sin({_yaw}) * -1
+    set {_dz} to cos({_yaw})
+    set {_world} to world of {_base}
+    set {_steps} to 10
+    set {_stepSpeed} to 0.55
+    if {lastfighter.rageActive.%{_p}%} is true:
+        set {_steps} to 15
+        set {_stepSpeed} to 0.6
+    loop {_steps} times:
+        if {_p} is not online:
+            stop loop
+        if {round.active} is true:
+            if {round.live} is not true:
+                stop loop
+        if {stunned.%{_p}%} is true:
+            stop loop
+        if {staggered.%{_p}%} is true:
+            stop loop
+        set {_nx} to (x-coordinate of {_p}) + ({_dx} * {_stepSpeed})
+        set {_nz} to (z-coordinate of {_p}) + ({_dz} * {_stepSpeed})
+        set {_lowCheck} to location({_nx}, (y-coordinate of {_p}) + 0.6, {_nz}, {_world})
+        set {_highCheck} to location({_nx}, (y-coordinate of {_p}) + 1.6, {_nz}, {_world})
+        if block at {_lowCheck} is not passable:
+            stop loop
+        if block at {_highCheck} is not passable:
+            stop loop
+        set velocity of {_p} to vector({_dx} * {_stepSpeed}, -0.1, {_dz} * {_stepSpeed})
+        loop all players:
+            set {_s} to loop-player
+            if lastfighterValidTarget({_p}, {_s}) is true:
+                set {_checkLoc} to location(x-coordinate of {_p}, y-coordinate of {_s}, z-coordinate of {_p}, {_world})
+                set {_horizontal} to distance between {_checkLoc} and {_s}
+                set {_vertical} to (y-coordinate of {_s}) - (y-coordinate of {_p})
+                if {_horizontal} <= 1.1:
+                    if {_vertical} >= -1.5:
+                        if {_vertical} <= 1.5:
+                            set {lastfighter.uppercutHit.%{_p}%} to true
+                            set velocity of {_p} to vector(0, 0, 0)
+                            if {lastfighter.rageActive.%{_p}%} is true:
+                                set velocity of {_s} to vector(0, 1.8, 0)
+                            else:
+                                set velocity of {_s} to vector(0, 1.2, 0)
+                            lastfighterAddRage({_p}, 3)
+                            send "&c&lАПЕРКОТ! &7Тебя подбросило вверх." to {_s}
+                            send "&6Аперкот попал! +3 ярости." to {_p}
+                            stop loop
+        if {lastfighter.uppercutHit.%{_p}%} is true:
+            stop loop
+        wait 1 tick
+    set velocity of {_p} to vector(0, 0, 0)
+    delete {lastfighter.dashing.%{_p}%}
+    delete {lastfighter.uppercutHit.%{_p}%}
+
+on right click holding iron ingot:
+    if name of player's tool is "&6Аперкот":
+        if {char.%player%} is "lastfighter":
+            cancel event
+            if {round.active} is true:
+                if {round.live} is not true:
+                    stop
+            if lastfighterAbilityBlocked(player) is true:
+                send "&cСейчас нельзя использовать способность." to player
+                stop
+            if tryCooldown(player, "lastfighter_uppercut", 35) is true:
+                lastfighterPerformUppercut(player)
+
+# =========================================================
+# Способность 3 — Чувство страха (пассивная).
+# Подсвечивает выживших, находящихся дальше 15 блоков.
+# =========================================================
+every 10 ticks:
+    if {round.active} is true:
+        if {round.live} is true:
+            loop all players:
+                set {_p} to loop-player
+                if {char.%{_p}%} is "lastfighter":
+                    if {alive.%{_p}%} is true:
+                        if {lastfighter.rageActive.%{_p}%} is not true:
+                            loop all players:
+                                set {_s} to loop-player-2
+                                if lastfighterValidTarget({_p}, {_s}) is true:
+                                    if distance between {_p} and {_s} > 15:
+                                        if {_s} does not have a potion effect of glowing:
+                                            apply glowing to {_s} for 1 second
+
+# =========================================================
+# Ярость — 10 зарядов, 30 секунд.
+# =========================================================
+on right click holding nether star:
+    if {char.%player%} is "lastfighter":
+        if name of player's tool is "&4Ярость":
+            cancel event
+            if {round.active} is true:
+                if {round.live} is not true:
+                    stop
+            if lastfighterAbilityBlocked(player) is true:
+                send "&cСейчас нельзя использовать способность." to player
+                stop
+            if {lastfighter.rageActive.%player%} is true:
+                stop
+            if {lastfighter.rage.%player%} < 10:
+                send "&cНужно 10 зарядов ярости." to player
+                stop
+            set {lastfighter.rage.%player%} to 0
+            set {lastfighter.rageActive.%player%} to true
+            set {lastfighter.rageToken.%player%} to now
+            set {_token} to {lastfighter.rageToken.%player%}
+            set {lastfighter.rageUntil.%player%} to now + 30 seconds
+            remove 1 nether star named "&4Ярость" from player
+            give nether star named "&4Ярость: активна" to player
+            apply invisibility to player for 30 seconds
+            delete {lastfighter.blindTargets.%player%::*}
+            loop all players:
+                set {_s} to loop-player
+                if lastfighterValidTarget(player, {_s}) is true:
+                    if {_s} does not have a potion effect of blindness:
+                        apply blindness to {_s} for 30 seconds
+                        add {_s} to {lastfighter.blindTargets.%player%::*}
+                    send "&4&lЯРОСТЬ! &7Последний Боец вошёл в усиленную форму." to {_s}
+            send "&4&lЯРОСТЬ АКТИВИРОВАНА! &7Иммунитет к станам, невидимость и слепота выживших — 30 секунд." to player
+            wait 30 seconds
+            if {lastfighter.rageActive.%player%} is true:
+                if {lastfighter.rageToken.%player%} is {_token}:
+                    lastfighterEndRage(player)
+
+# М1 во время ярости — интервал между успешными попаданиями 2 секунды.
+# Вне ярости каменный меч работает по общей механике без изменений.
+on damage:
+    if attacker is a player:
+        if victim is a player:
+            if {char.%attacker%} is "lastfighter":
+                if attacker's tool is stone sword:
+                    if {lastfighter.rageActive.%attacker%} is true:
+                        if tryCooldown(attacker, "lastfighter_m1", 2) is false:
+                            cancel event
+
+on quit:
+    if {char.%player%} is "lastfighter":
+        lastfighterClearState(player)
+    else if {lastfighter.rageActive.%player%} is true:
+        lastfighterClearState(player)
