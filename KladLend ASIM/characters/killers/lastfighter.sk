@@ -113,8 +113,9 @@ function lastfighterWaveHitScan(p: player, waveLoc: location):
                         set {_dx} to 0
                         set {_dz} to 1
                         set {_length} to 1
-                    set {_vx} to ({_dx} / {_length}) * 1.2
-                    set {_vz} to ({_dz} / {_length}) * 1.2
+                    # Скорость 0,3 даёт примерно 3 блока отбрасывания после затухания импульса.
+                    set {_vx} to ({_dx} / {_length}) * 0.3
+                    set {_vz} to ({_dz} / {_length}) * 0.3
                     set velocity of {_s} to vector({_vx}, 0.3, {_vz})
                     lastfighterAddRage({_p}, 1)
                     send "&cТебя задела ударная волна!" to {_s}
@@ -205,9 +206,9 @@ function lastfighterPerformUppercut(p: player):
                             set {lastfighter.uppercutHit.%{_p}%} to true
                             set velocity of {_p} to vector(0, 0, 0)
                             if {lastfighter.rageActive.%{_p}%} is true:
-                                set velocity of {_s} to vector(0, 1.8, 0)
+                                set velocity of {_s} to vector(0, 1, 0)
                             else:
-                                set velocity of {_s} to vector(0, 1.2, 0)
+                                set velocity of {_s} to vector(0, 0.7, 0)
                             lastfighterAddRage({_p}, 3)
                             send "&c&lАПЕРКОТ! &7Тебя подбросило вверх." to {_s}
                             send "&6Аперкот попал! +3 ярости." to {_p}
