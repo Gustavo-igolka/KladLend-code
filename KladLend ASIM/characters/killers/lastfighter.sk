@@ -339,6 +339,7 @@ on right click holding nether star:
             if {lastfighter.rageDuration.%player%} is not set:
                 set {lastfighter.rageDuration.%player%} to 30
             set {_duration} to {lastfighter.rageDuration.%player%}
+            set {_durationTime} to {_duration} seconds
             set {_nextDuration} to {_duration} - 5
             if {_nextDuration} < 20:
                 set {_nextDuration} to 20
@@ -347,20 +348,20 @@ on right click holding nether star:
             set {lastfighter.rageActive.%player%} to true
             set {lastfighter.rageToken.%player%} to now
             set {_token} to {lastfighter.rageToken.%player%}
-            set {lastfighter.rageUntil.%player%} to now + {_duration} seconds
+            set {lastfighter.rageUntil.%player%} to now + {_durationTime}
             remove 1 nether star named "&4Ярость" from player
             give nether star named "&4Ярость: активна" to player
-            apply invisibility to player for {_duration} seconds
+            apply invisibility to player for {_durationTime}
             delete {lastfighter.blindTargets.%player%::*}
             loop all players:
                 set {_s} to loop-player
                 if lastfighterValidTarget(player, {_s}) is true:
                     if {_s} does not have a potion effect of blindness:
-                        apply blindness to {_s} for {_duration} seconds
+                        apply blindness to {_s} for {_durationTime}
                         add {_s} to {lastfighter.blindTargets.%player%::*}
                     send "&4&lЯРОСТЬ! &7Последний Боец вошёл в усиленную форму." to {_s}
             send "&4&lЯРОСТЬ АКТИВИРОВАНА! &7Длительность: %{_duration}% сек. Следующая ярость: %{_nextDuration}% сек." to player
-            wait {_duration} seconds
+            wait {_durationTime}
             if {lastfighter.rageActive.%player%} is true:
                 if {lastfighter.rageToken.%player%} is {_token}:
                     lastfighterEndRage(player)
