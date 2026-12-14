@@ -23,7 +23,8 @@ KladLend ASIM/
 │   │   ├── project.sk
 │   │   ├── blind.sk
 │   │   ├── samurai.sk
-│   │   └── max.sk
+│   │   ├── max.sk
+│   │   └── lastfighter.sk
 │   └── survivors/
 │       ├── solo.sk
 │       ├── guards.sk
@@ -65,7 +66,7 @@ KladLend ASIM/
 
 ### Персонажи
 
-- `characters/killers/` — уникальные способности, пассивки, состояния и сущности каждого убийцы.
+- `characters/killers/` — уникальные способности, пассивки, состояния и сущности каждого убийцы. `lastfighter.sk` содержит Волну, Аперкот, пассивное Чувство страха, ярость, иммунитет к станам и временную остановку таймера.
 - `characters/survivors/solo.sk` — Андрей, Рататуй, Кирилл и Владимир.
 - `characters/survivors/guards.sk` — Михуилонг, Илья, Dartikil и Маёр.
 - `characters/survivors/support.sk` — МякШмяк, Томас, Саня и Детектив.
