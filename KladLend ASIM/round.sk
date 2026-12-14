@@ -30,6 +30,8 @@ function isManiac(charid: text) :: boolean:
         return true
     else if {_charid} is "max":
         return true
+    else if {_charid} is "lastfighter":
+        return true
     else:
         return false
 
@@ -106,18 +108,23 @@ function updateRoundBossBar():
 every 1 second:
     if {round.active} is true:
         if {round.duelActive} is not true:
-            if {round.timeLeft} is set:
-                remove 1 from {round.timeLeft}
-                updateRoundBossBar()
-            if {round.timeLeft} <= 0:
-                if {round.survivorsAlive} > 0:
-                    loop all players:
-                        if isManiac({char.%loop-player%}) is false:
-                            if {alive.%loop-player%} is true:
-                                addAnger(loop-player, 2)
-                                awardXP(loop-player, {char.%loop-player%}, 60)
-                    addStatWin("survivor")
-                    stopRound("&a&lВЫЖИВШИЕ ПОБЕДИЛИ! Время истекло.")
+            set {_timerPaused} to false
+            if {round.maniac} is set:
+                if {lastfighter.rageActive.%{round.maniac}%} is true:
+                    set {_timerPaused} to true
+            if {_timerPaused} is false:
+                if {round.timeLeft} is set:
+                    remove 1 from {round.timeLeft}
+                    updateRoundBossBar()
+                if {round.timeLeft} <= 0:
+                    if {round.survivorsAlive} > 0:
+                        loop all players:
+                            if isManiac({char.%loop-player%}) is false:
+                                if {alive.%loop-player%} is true:
+                                    addAnger(loop-player, 2)
+                                    awardXP(loop-player, {char.%loop-player%}, 60)
+                        addStatWin("survivor")
+                        stopRound("&a&lВЫЖИВШИЕ ПОБЕДИЛИ! Время истекло.")
 
 # --- Bloodlust: сброс таймера погони + снятие текущего ускорения от него.
 #     Вызывается при успешном ударе М1 и при полной потере погони. ---
@@ -419,6 +426,8 @@ command /startround <text>:
                     give_samurai_kit({_p})
                 else if {char.%{_p}%} is "max":
                     give_max_kit({_p})
+                else if {char.%{_p}%} is "lastfighter":
+                    give_lastfighter_kit({_p})
                 if {char.%{_p}%} is set:
                     applyCharacterSkin({_p}, {char.%{_p}%})
 
@@ -726,7 +735,7 @@ function startFinalDuel():
             execute console command "tag %{_killer}% add lms_duel"
             execute console command "tag %{_last}% add lms_duel"
             execute console command "bossbar set round:duel players @a[tag=lms_duel]"
-            loop {_duelLeft} times:
+            while {_duelLeft} > 0:
                 if {round.active} is false:
                     stop
                 if {round.id} is not {_myRoundId}:
@@ -740,7 +749,8 @@ function startFinalDuel():
                 execute console command "bossbar set round:duel name {""text"":""⚔ ЛМС: %{_minutes}%:%{_seconds}%"",""color"":""red""}"
                 execute console command "bossbar set round:duel value %{_value}%"
                 wait 1 second
-                remove 1 from {_duelLeft}
+                if {lastfighter.rageActive.%{_killer}%} is not true:
+                    remove 1 from {_duelLeft}
             delete {round.duelActive}
             execute console command "bossbar remove round:duel"
             execute console command "tag @a remove lms_duel"
@@ -783,6 +793,7 @@ function stopRound(message: text):
         delete {thomas.slowUntil.%loop-player%}
         delete {sanya.turretSlowUntil.%loop-player%}
         maxClearState(loop-player)
+        lastfighterClearState(loop-player)
         delete {project.rushReadyAt.%loop-player%}
         delete {maniac.boostUntil.%loop-player%}
         delete {maniac.boostTier.%loop-player%}
