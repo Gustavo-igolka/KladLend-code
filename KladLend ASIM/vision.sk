@@ -176,7 +176,7 @@ function cdLine(p: player, key: text, label: text) :: text:
         set {_charges} to {lastfighter.rage.%{_p}%}
         if {_charges} is not set:
             set {_charges} to 0
-        return "&7Ярость %{_charges}%/10"
+        return "&aЧувство страха ✔ &8| &7Ярость %{_charges}%/10"
     set {_remaining} to getCooldownRemaining({_p}, {_key})
     if {_remaining} > 0:
         set {_shown} to round({_remaining})
