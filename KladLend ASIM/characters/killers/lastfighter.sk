@@ -258,22 +258,23 @@ on right click holding iron ingot:
 # Способность 3 — Чувство страха (активная).
 # При активации подсвечивает на 10 секунд выживших дальше 15 блоков.
 # =========================================================
-on right click holding echo shard:
-    if {char.%player%} is "lastfighter":
+on right click:
+    if player's tool is echo shard:
         if name of player's tool is "&5Чувство страха":
-            cancel event
-            if {round.active} is true:
-                if {round.live} is not true:
+            if {char.%player%} is "lastfighter":
+                cancel event
+                if {round.active} is true:
+                    if {round.live} is not true:
+                        stop
+                if {lastfighter.rageActive.%player%} is true:
+                    send "&cВо время Ярости Чувство страха недоступно." to player
                     stop
-            if {alive.%player%} is not true:
-                stop
-            if {lastfighter.rageActive.%player%} is true:
-                stop
-            if lastfighterAbilityBlocked(player) is true:
-                send "&cСейчас нельзя использовать способность." to player
-                stop
-            if tryCooldown(player, "lastfighter_fear", 20) is false:
-                stop
+                if lastfighterAbilityBlocked(player) is true:
+                    send "&cСейчас нельзя использовать способность." to player
+                    stop
+                if tryCooldown(player, "lastfighter_fear", 20) is false:
+                    send "&cЧувство страха ещё перезаряжается." to player
+                    stop
             delete {lastfighter.fearTargets.%player%::*}
             loop {lastfighter.fearDummyTargets.%player%::*}:
                 set {_d} to loop-value
