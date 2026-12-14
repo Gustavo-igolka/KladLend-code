@@ -86,8 +86,9 @@ function lastfighterClearState(p: player):
     delete {lastfighter.blindTargets.%{_p}%::*}
     delete {lastfighter.fearTargets.%{_p}%::*}
     loop {lastfighter.fearDummyTargets.%{_p}%::*}:
-        if loop-value is alive:
-            remove glowing from loop-value
+        set {_d} to loop-value
+        if {_d} is alive:
+            remove glowing from {_d}
     delete {lastfighter.fearDummyTargets.%{_p}%::*}
     delete {lastfighter.fearToken.%{_p}%}
     delete {lastfighter.waveHit.%{_p}%::*}
@@ -149,8 +150,9 @@ function lastfighterPerformWave(p: player):
                 stop loop
         set {_radius} to loop-number
         # 24 точки образуют замкнутое кольцо вокруг Последнего Бойца.
+        set {_angle} to 0
         loop 24 times:
-            set {_angle} to loop-number * 15
+            add 15 to {_angle}
             set {_x} to (x-coordinate of {_base}) + (cos({_angle}) * {_radius})
             set {_y} to (y-coordinate of {_base}) + 0.9
             set {_z} to (z-coordinate of {_base}) + (sin({_angle}) * {_radius})
@@ -274,8 +276,9 @@ on right click holding echo shard:
                 stop
             delete {lastfighter.fearTargets.%player%::*}
             loop {lastfighter.fearDummyTargets.%player%::*}:
-                if loop-value is alive:
-                    remove glowing from loop-value
+                set {_d} to loop-value
+                if {_d} is alive:
+                    remove glowing from {_d}
             delete {lastfighter.fearDummyTargets.%player%::*}
             set {_count} to 0
             loop all players:
@@ -304,8 +307,9 @@ on right click holding echo shard:
                         remove glowing from {_s}
                 delete {lastfighter.fearTargets.%player%::*}
                 loop {lastfighter.fearDummyTargets.%player%::*}:
-                    if loop-value is alive:
-                        remove glowing from loop-value
+                    set {_d} to loop-value
+                    if {_d} is alive:
+                        remove glowing from {_d}
                 delete {lastfighter.fearDummyTargets.%player%::*}
                 delete {lastfighter.fearToken.%player%}
 
