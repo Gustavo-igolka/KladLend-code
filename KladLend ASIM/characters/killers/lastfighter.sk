@@ -257,6 +257,8 @@ on right click holding spyglass:
             if lastfighterAbilityBlocked(player) is true:
                 send "&cСейчас нельзя использовать способность." to player
                 stop
+            if tryCooldown(player, "lastfighter_fear", 20) is false:
+                stop
             delete {lastfighter.fearTargets.%player%::*}
             set {_count} to 0
             loop all players:
