@@ -80,6 +80,8 @@ function lastfighterClearState(p: player):
     delete {lastfighter.rageToken.%{_p}%}
     delete {lastfighter.rageUntil.%{_p}%}
     delete {lastfighter.blindTargets.%{_p}%::*}
+    delete {lastfighter.fearTargets.%{_p}%::*}
+    delete {lastfighter.fearToken.%{_p}%}
     delete {lastfighter.waveHit.%{_p}%::*}
     delete {lastfighter.dashing.%{_p}%}
     delete {lastfighter.uppercutHit.%{_p}%}
@@ -234,23 +236,42 @@ on right click holding iron ingot:
                 lastfighterPerformUppercut(player)
 
 # =========================================================
-# Способность 3 — Чувство страха (пассивная).
-# Подсвечивает выживших, находящихся дальше 15 блоков.
+# Способность 3 — Чувство страха (активная).
+# При активации подсвечивает на 10 секунд выживших дальше 15 блоков.
 # =========================================================
-every 10 ticks:
-    if {round.active} is true:
-        if {round.live} is true:
+on right click holding spyglass:
+    if {char.%player%} is "lastfighter":
+        if name of player's tool is "&5Чувство страха":
+            cancel event
+            if {round.active} is true:
+                if {round.live} is not true:
+                    stop
+            if {alive.%player%} is not true:
+                stop
+            if lastfighterAbilityBlocked(player) is true:
+                send "&cСейчас нельзя использовать способность." to player
+                stop
+            delete {lastfighter.fearTargets.%player%::*}
+            set {_count} to 0
             loop all players:
-                set {_p} to loop-player
-                if {char.%{_p}%} is "lastfighter":
-                    if {alive.%{_p}%} is true:
-                        if {lastfighter.rageActive.%{_p}%} is not true:
-                            loop all players:
-                                set {_s} to loop-player-2
-                                if lastfighterValidTarget({_p}, {_s}) is true:
-                                    if distance between {_p} and {_s} > 15:
-                                        if {_s} does not have a potion effect of glowing:
-                                            apply glowing to {_s} for 1 second
+                set {_s} to loop-player
+                if lastfighterValidTarget(player, {_s}) is true:
+                    if distance between player and {_s} > 15:
+                        if {_s} does not have a potion effect of glowing:
+                            apply glowing to {_s} for 10 seconds
+                            add {_s} to {lastfighter.fearTargets.%player%::*}
+                            add 1 to {_count}
+            send "&5Чувство страха! &7Обнаружено выживших: %{_count}%. Подсветка длится 10 секунд." to player
+            set {_token} to now
+            set {lastfighter.fearToken.%player%} to {_token}
+            wait 10 seconds
+            if {lastfighter.fearToken.%player%} is {_token}:
+                loop {lastfighter.fearTargets.%player%::*}:
+                    set {_s} to loop-value
+                    if {_s} is online:
+                        remove glowing from {_s}
+                delete {lastfighter.fearTargets.%player%::*}
+                delete {lastfighter.fearToken.%player%}
 
 # =========================================================
 # Ярость — 10 зарядов, 30 секунд.
