@@ -334,7 +334,7 @@ function give_lastfighter_kit(p: player):
     give stone sword to {_p}
     give magma cream named "&cВолна" to {_p}
     give iron ingot named "&6Аперкот" to {_p}
-    give spyglass named "&5Чувство страха" to {_p}
+    give echo shard named "&5Чувство страха" to {_p}
 
 function give_andrey_kit(p: player):
     clear inventory of {_p}
