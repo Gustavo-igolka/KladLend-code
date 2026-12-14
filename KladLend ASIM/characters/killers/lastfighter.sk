@@ -28,12 +28,12 @@ function lastfighterAbilityBlocked(p: player) :: boolean:
 function lastfighterUpdateThirdSlot(p: player):
     if {lastfighter.rageActive.%{_p}%} is true:
         stop
-    remove 1 spyglass named "&5Чувство страха" from {_p}
+    remove 1 echo shard named "&5Чувство страха" from {_p}
     remove 1 nether star named "&4Ярость" from {_p}
     if {lastfighter.rage.%{_p}%} >= 10:
         give nether star named "&4Ярость" to {_p}
     else:
-        give spyglass named "&5Чувство страха" to {_p}
+        give echo shard named "&5Чувство страха" to {_p}
 
 function lastfighterAddRage(p: player, amount: number):
     if {lastfighter.rageActive.%{_p}%} is true:
@@ -65,7 +65,7 @@ function lastfighterEndRage(p: player):
     clearCooldown({_p}, "lastfighter_m1")
     if {round.active} is true:
         if {char.%{_p}%} is "lastfighter":
-            give spyglass named "&5Чувство страха" to {_p}
+            give echo shard named "&5Чувство страха" to {_p}
             send "&7Ярость Последнего Бойца закончилась." to {_p}
 
 function lastfighterClearState(p: player):
@@ -85,11 +85,15 @@ function lastfighterClearState(p: player):
     delete {lastfighter.rageUntil.%{_p}%}
     delete {lastfighter.blindTargets.%{_p}%::*}
     delete {lastfighter.fearTargets.%{_p}%::*}
+    loop {lastfighter.fearDummyTargets.%{_p}%::*}:
+        if loop-value is alive:
+            remove glowing from loop-value
+    delete {lastfighter.fearDummyTargets.%{_p}%::*}
     delete {lastfighter.fearToken.%{_p}%}
     delete {lastfighter.waveHit.%{_p}%::*}
     delete {lastfighter.dashing.%{_p}%}
     delete {lastfighter.uppercutHit.%{_p}%}
-    remove 1 spyglass named "&5Чувство страха" from {_p}
+    remove 1 echo shard named "&5Чувство страха" from {_p}
     remove 1 nether star named "&4Ярость" from {_p}
     remove 1 nether star named "&4Ярость: активна" from {_p}
     clearCooldown({_p}, "lastfighter_wave")
@@ -98,40 +102,44 @@ function lastfighterClearState(p: player):
 
 # =========================================================
 # Способность 1 — Волна.
-# 6 блоков; один блок за 4 тика; радиус попадания 0,5 блока.
+# Круговая ударная волна: расширяется вокруг бойца на 6 блоков.
+# Один радиус каждые 4 тика; попадание проверяется по кольцу, а не по взгляду.
 # =========================================================
-function lastfighterWaveHitScan(p: player, waveLoc: location):
+function lastfighterWaveHitScan(p: player, radius: number):
     loop all players:
         set {_s} to loop-player
         if lastfighterValidTarget({_p}, {_s}) is true:
             if {lastfighter.waveHit.%{_p}%::%{_s}%} is not true:
-                set {_targetCenter} to location(x-coordinate of {_s}, (y-coordinate of {_s}) + 0.9, z-coordinate of {_s}, world of {_s})
-                if distance between {_targetCenter} and {_waveLoc} <= 0.5:
-                    set {lastfighter.waveHit.%{_p}%::%{_s}%} to true
-                    damage {_s} by 4
-                    set {_dx} to (x-coordinate of {_s}) - (x-coordinate of {_p})
-                    set {_dz} to (z-coordinate of {_s}) - (z-coordinate of {_p})
-                    if {lastfighter.rageActive.%{_p}%} is true:
-                        set {_dx} to (x-coordinate of {_p}) - (x-coordinate of {_s})
-                        set {_dz} to (z-coordinate of {_p}) - (z-coordinate of {_s})
-                    set {_length} to sqrt(({_dx} * {_dx}) + ({_dz} * {_dz}))
-                    if {_length} <= 0:
-                        set {_dx} to 0
-                        set {_dz} to 1
-                        set {_length} to 1
-                    # Скорость 0,3 даёт примерно 3 блока отбрасывания после затухания импульса.
-                    set {_vx} to ({_dx} / {_length}) * 0.3
-                    set {_vz} to ({_dz} / {_length}) * 0.3
-                    set velocity of {_s} to vector({_vx}, 0.3, {_vz})
-                    lastfighterAddRage({_p}, 1)
-                    send "&cТебя задела ударная волна!" to {_s}
+                set {_flatTarget} to location(x-coordinate of {_s}, y-coordinate of {_p}, z-coordinate of {_s}, world of {_p})
+                set {_dist} to distance between {_p} and {_flatTarget}
+                set {_inner} to {_radius} - 0.8
+                set {_outer} to {_radius} + 0.8
+                set {_vertical} to (y-coordinate of {_s}) - (y-coordinate of {_p})
+                if {_dist} >= {_inner}:
+                    if {_dist} <= {_outer}:
+                        if {_vertical} >= -1.5:
+                            if {_vertical} <= 1.5:
+                                set {lastfighter.waveHit.%{_p}%::%{_s}%} to true
+                                damage {_s} by 4
+                                set {_dx} to (x-coordinate of {_s}) - (x-coordinate of {_p})
+                                set {_dz} to (z-coordinate of {_s}) - (z-coordinate of {_p})
+                                if {lastfighter.rageActive.%{_p}%} is true:
+                                    set {_dx} to (x-coordinate of {_p}) - (x-coordinate of {_s})
+                                    set {_dz} to (z-coordinate of {_p}) - (z-coordinate of {_s})
+                                set {_length} to sqrt(({_dx} * {_dx}) + ({_dz} * {_dz}))
+                                if {_length} <= 0:
+                                    set {_dx} to 0
+                                    set {_dz} to 1
+                                    set {_length} to 1
+                                set {_vx} to ({_dx} / {_length}) * 0.3
+                                set {_vz} to ({_dz} / {_length}) * 0.3
+                                set velocity of {_s} to vector({_vx}, 0.3, {_vz})
+                                lastfighterAddRage({_p}, 1)
+                                send "&cТебя задела ударная волна!" to {_s}
 
 function lastfighterPerformWave(p: player):
     delete {lastfighter.waveHit.%{_p}%::*}
     set {_base} to location of {_p}
-    set {_yaw} to yaw of {_base}
-    set {_dx} to sin({_yaw}) * -1
-    set {_dz} to cos({_yaw})
     set {_world} to world of {_base}
     loop 6 times:
         if {_p} is not online:
@@ -139,15 +147,17 @@ function lastfighterPerformWave(p: player):
         if {round.active} is true:
             if {round.live} is not true:
                 stop loop
-        set {_distance} to loop-number
-        set {_x} to (x-coordinate of {_base}) + ({_dx} * {_distance})
-        set {_y} to (y-coordinate of {_base}) + 0.9
-        set {_z} to (z-coordinate of {_base}) + ({_dz} * {_distance})
-        set {_waveLoc} to location({_x}, {_y}, {_z}, {_world})
-        if block at {_waveLoc} is not passable:
-            stop loop
-        execute console command "particle minecraft:sonic_boom %{_x}% %{_y}% %{_z}% 0 0 0 0 1 force"
-        lastfighterWaveHitScan({_p}, {_waveLoc})
+        set {_radius} to loop-number
+        # 24 точки образуют замкнутое кольцо вокруг Последнего Бойца.
+        loop 24 times:
+            set {_angle} to loop-number * 15
+            set {_x} to (x-coordinate of {_base}) + (cos({_angle}) * {_radius})
+            set {_y} to (y-coordinate of {_base}) + 0.9
+            set {_z} to (z-coordinate of {_base}) + (sin({_angle}) * {_radius})
+            set {_waveLoc} to location({_x}, {_y}, {_z}, {_world})
+            if block at {_waveLoc} is passable:
+                execute console command "particle minecraft:sonic_boom %{_x}% %{_y}% %{_z}% 0 0 0 0 1 force"
+        lastfighterWaveHitScan({_p}, {_radius})
         wait 4 ticks
     delete {lastfighter.waveHit.%{_p}%::*}
 
@@ -168,60 +178,63 @@ on right click holding magma cream:
 # Способность 2 — Аперкот.
 # Средний рывок примерно на 6 блоков; во время ярости — примерно на 9.
 # =========================================================
+function lastfighterUppercutHitScan(p: player) :: boolean:
+    loop all players:
+        set {_s} to loop-player
+        if lastfighterValidTarget({_p}, {_s}) is true:
+            set {_flatTarget} to location(x-coordinate of {_s}, y-coordinate of {_p}, z-coordinate of {_s}, world of {_p})
+            set {_horizontal} to distance between {_p} and {_flatTarget}
+            set {_vertical} to (y-coordinate of {_s}) - (y-coordinate of {_p})
+            if {_horizontal} <= 1.3:
+                if {_vertical} >= -1.5:
+                    if {_vertical} <= 1.5:
+                        set velocity of {_p} to vector(0, 0, 0)
+                        if {lastfighter.rageActive.%{_p}%} is true:
+                            set velocity of {_s} to vector(0, 1, 0)
+                        else:
+                            set velocity of {_s} to vector(0, 0.7, 0)
+                        lastfighterAddRage({_p}, 3)
+                        send "&c&lАПЕРКОТ! &7Тебя подбросило вверх." to {_s}
+                        send "&6Аперкот попал! +3 ярости." to {_p}
+                        return true
+    # Манекены-выжившие тоже являются целями для проверки способности.
+    loop {dummy.list::*}:
+        set {_d} to loop-value
+        if {dummy.kind.%{_d}%} is "survivor":
+            set {_flatDummy} to location(x-coordinate of {_d}, y-coordinate of {_p}, z-coordinate of {_d}, world of {_p})
+            set {_horizontal} to distance between {_p} and {_flatDummy}
+            set {_vertical} to (y-coordinate of {_d}) - (y-coordinate of {_p})
+            if {_horizontal} <= 1.3:
+                if {_vertical} >= -1.5:
+                    if {_vertical} <= 1.5:
+                        set velocity of {_p} to vector(0, 0, 0)
+                        set velocity of {_d} to vector(0, 0.8, 0)
+                        lastfighterAddRage({_p}, 3)
+                        send "&6Аперкот попал по манекену! +3 ярости." to {_p}
+                        return true
+    return false
+
 function lastfighterPerformUppercut(p: player):
     set {lastfighter.dashing.%{_p}%} to true
     set {lastfighter.uppercutHit.%{_p}%} to false
-    set {_base} to location of {_p}
-    set {_yaw} to yaw of {_base}
-    set {_dx} to sin({_yaw}) * -1
-    set {_dz} to cos({_yaw})
-    set {_world} to world of {_base}
     set {_steps} to 10
-    set {_stepSpeed} to 0.55
     if {lastfighter.rageActive.%{_p}%} is true:
         set {_steps} to 15
-        set {_stepSpeed} to 0.6
+    # Используем тот же импульсный механизм, что и у Проекта/Кирилла.
+    push {_p} in direction of {_p} at speed 2.6
     loop {_steps} times:
+        wait 1 tick
         if {_p} is not online:
             stop loop
-        if {round.active} is true:
-            if {round.live} is not true:
-                stop loop
+        if {char.%{_p}%} is not "lastfighter":
+            stop loop
         if {stunned.%{_p}%} is true:
             stop loop
         if {staggered.%{_p}%} is true:
             stop loop
-        set {_nx} to (x-coordinate of {_p}) + ({_dx} * {_stepSpeed})
-        set {_nz} to (z-coordinate of {_p}) + ({_dz} * {_stepSpeed})
-        set {_lowCheck} to location({_nx}, (y-coordinate of {_p}) + 0.6, {_nz}, {_world})
-        set {_highCheck} to location({_nx}, (y-coordinate of {_p}) + 1.6, {_nz}, {_world})
-        if block at {_lowCheck} is not passable:
+        if lastfighterUppercutHitScan({_p}) is true:
+            set {lastfighter.uppercutHit.%{_p}%} to true
             stop loop
-        if block at {_highCheck} is not passable:
-            stop loop
-        set velocity of {_p} to vector({_dx} * {_stepSpeed}, -0.1, {_dz} * {_stepSpeed})
-        loop all players:
-            set {_s} to loop-player
-            if lastfighterValidTarget({_p}, {_s}) is true:
-                set {_checkLoc} to location(x-coordinate of {_p}, y-coordinate of {_s}, z-coordinate of {_p}, {_world})
-                set {_horizontal} to distance between {_checkLoc} and {_s}
-                set {_vertical} to (y-coordinate of {_s}) - (y-coordinate of {_p})
-                if {_horizontal} <= 1.1:
-                    if {_vertical} >= -1.5:
-                        if {_vertical} <= 1.5:
-                            set {lastfighter.uppercutHit.%{_p}%} to true
-                            set velocity of {_p} to vector(0, 0, 0)
-                            if {lastfighter.rageActive.%{_p}%} is true:
-                                set velocity of {_s} to vector(0, 1, 0)
-                            else:
-                                set velocity of {_s} to vector(0, 0.7, 0)
-                            lastfighterAddRage({_p}, 3)
-                            send "&c&lАПЕРКОТ! &7Тебя подбросило вверх." to {_s}
-                            send "&6Аперкот попал! +3 ярости." to {_p}
-                            stop loop
-        if {lastfighter.uppercutHit.%{_p}%} is true:
-            stop loop
-        wait 1 tick
     set velocity of {_p} to vector(0, 0, 0)
     delete {lastfighter.dashing.%{_p}%}
     delete {lastfighter.uppercutHit.%{_p}%}
@@ -243,7 +256,7 @@ on right click holding iron ingot:
 # Способность 3 — Чувство страха (активная).
 # При активации подсвечивает на 10 секунд выживших дальше 15 блоков.
 # =========================================================
-on right click holding spyglass:
+on right click holding echo shard:
     if {char.%player%} is "lastfighter":
         if name of player's tool is "&5Чувство страха":
             cancel event
@@ -260,6 +273,10 @@ on right click holding spyglass:
             if tryCooldown(player, "lastfighter_fear", 20) is false:
                 stop
             delete {lastfighter.fearTargets.%player%::*}
+            loop {lastfighter.fearDummyTargets.%player%::*}:
+                if loop-value is alive:
+                    remove glowing from loop-value
+            delete {lastfighter.fearDummyTargets.%player%::*}
             set {_count} to 0
             loop all players:
                 set {_s} to loop-player
@@ -269,7 +286,14 @@ on right click holding spyglass:
                             apply glowing to {_s} for 10 seconds
                             add {_s} to {lastfighter.fearTargets.%player%::*}
                             add 1 to {_count}
-            send "&5Чувство страха! &7Обнаружено выживших: %{_count}%. Подсветка длится 10 секунд." to player
+            loop {dummy.list::*}:
+                set {_d} to loop-value
+                if {dummy.kind.%{_d}%} is "survivor":
+                    if distance between player and {_d} > 15:
+                        apply glowing to {_d} for 10 seconds
+                        add {_d} to {lastfighter.fearDummyTargets.%player%::*}
+                        add 1 to {_count}
+            send "&5Чувство страха! &7Обнаружено целей: %{_count}%. Подсветка длится 10 секунд." to player
             set {_token} to now
             set {lastfighter.fearToken.%player%} to {_token}
             wait 10 seconds
@@ -279,6 +303,10 @@ on right click holding spyglass:
                     if {_s} is online:
                         remove glowing from {_s}
                 delete {lastfighter.fearTargets.%player%::*}
+                loop {lastfighter.fearDummyTargets.%player%::*}:
+                    if loop-value is alive:
+                        remove glowing from loop-value
+                delete {lastfighter.fearDummyTargets.%player%::*}
                 delete {lastfighter.fearToken.%player%}
 
 # =========================================================
