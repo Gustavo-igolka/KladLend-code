@@ -71,6 +71,10 @@ function lastfighterEndRage(p: player):
 function lastfighterClearState(p: player):
     if {lastfighter.rageActive.%{_p}%} is true:
         remove invisibility from {_p}
+    loop {lastfighter.fearTargets.%{_p}%::*}:
+        set {_s} to loop-value
+        if {_s} is online:
+            remove glowing from {_s}
     loop {lastfighter.blindTargets.%{_p}%::*}:
         set {_s} to loop-value
         if {_s} is online:
@@ -247,6 +251,8 @@ on right click holding spyglass:
                 if {round.live} is not true:
                     stop
             if {alive.%player%} is not true:
+                stop
+            if {lastfighter.rageActive.%player%} is true:
                 stop
             if lastfighterAbilityBlocked(player) is true:
                 send "&cСейчас нельзя использовать способность." to player
