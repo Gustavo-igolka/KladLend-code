@@ -80,6 +80,8 @@ function getCharacterPrice(charid: text) :: number:
         return 777
     else if {_charid} is "detective":
         return 650
+    else if {_charid} is "lastfighter":
+        return 1570
     else if {_charid} is "vladimir":
         if {vladimir.shopPrice} is set:
             return {vladimir.shopPrice}
