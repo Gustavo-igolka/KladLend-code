@@ -51,6 +51,9 @@ function getStoryLmsSound(kc: text, sc: text) :: text:
     else if {_kc} is "max":
         if {_sc} is "kirill":
             return "kladlend:broken_bond"
+    else if {_kc} is "lastfighter":
+        if {_sc} is "alexey":
+            return "kladlend:lost_remnant"
     return ""
 
 # Название трека для объявления в чате. Известным трекам — красивое имя,
@@ -70,6 +73,8 @@ function lmsTrackTitle(sound: text) :: text:
         return "FATAL RITUAL"
     else if {_sound} is "kladlend:broken_bond":
         return "Broken Bond"
+    else if {_sound} is "kladlend:lost_remnant":
+        return "Lost Remnant"
     else if {_sound} is "kladlend:big_game":
         return "BIG GAME"
     else if {_sound} is "kladlend:holiday_now_run":
