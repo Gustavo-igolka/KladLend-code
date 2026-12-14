@@ -80,6 +80,7 @@ function lastfighterClearState(p: player):
         if {_s} is online:
             remove blindness from {_s}
     delete {lastfighter.rage.%{_p}%}
+    delete {lastfighter.rageDuration.%{_p}%}
     delete {lastfighter.rageActive.%{_p}%}
     delete {lastfighter.rageToken.%{_p}%}
     delete {lastfighter.rageUntil.%{_p}%}
@@ -324,6 +325,9 @@ on right click holding nether star:
             if {round.active} is true:
                 if {round.live} is not true:
                     stop
+            if {round.duelActive} is true:
+                send "&cВо время ЛМС Ярость использовать нельзя." to player
+                stop
             if lastfighterAbilityBlocked(player) is true:
                 send "&cСейчас нельзя использовать способность." to player
                 stop
@@ -332,24 +336,31 @@ on right click holding nether star:
             if {lastfighter.rage.%player%} < 10:
                 send "&cНужно 10 зарядов ярости." to player
                 stop
+            if {lastfighter.rageDuration.%player%} is not set:
+                set {lastfighter.rageDuration.%player%} to 30
+            set {_duration} to {lastfighter.rageDuration.%player%}
+            set {_nextDuration} to {_duration} - 5
+            if {_nextDuration} < 20:
+                set {_nextDuration} to 20
+            set {lastfighter.rageDuration.%player%} to {_nextDuration}
             set {lastfighter.rage.%player%} to 0
             set {lastfighter.rageActive.%player%} to true
             set {lastfighter.rageToken.%player%} to now
             set {_token} to {lastfighter.rageToken.%player%}
-            set {lastfighter.rageUntil.%player%} to now + 30 seconds
+            set {lastfighter.rageUntil.%player%} to now + {_duration} seconds
             remove 1 nether star named "&4Ярость" from player
             give nether star named "&4Ярость: активна" to player
-            apply invisibility to player for 30 seconds
+            apply invisibility to player for {_duration} seconds
             delete {lastfighter.blindTargets.%player%::*}
             loop all players:
                 set {_s} to loop-player
                 if lastfighterValidTarget(player, {_s}) is true:
                     if {_s} does not have a potion effect of blindness:
-                        apply blindness to {_s} for 30 seconds
+                        apply blindness to {_s} for {_duration} seconds
                         add {_s} to {lastfighter.blindTargets.%player%::*}
                     send "&4&lЯРОСТЬ! &7Последний Боец вошёл в усиленную форму." to {_s}
-            send "&4&lЯРОСТЬ АКТИВИРОВАНА! &7Иммунитет к станам, невидимость и слепота выживших — 30 секунд." to player
-            wait 30 seconds
+            send "&4&lЯРОСТЬ АКТИВИРОВАНА! &7Длительность: %{_duration}% сек. Следующая ярость: %{_nextDuration}% сек." to player
+            wait {_duration} seconds
             if {lastfighter.rageActive.%player%} is true:
                 if {lastfighter.rageToken.%player%} is {_token}:
                     lastfighterEndRage(player)
