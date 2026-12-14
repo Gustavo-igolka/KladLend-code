@@ -266,6 +266,9 @@ function countAliveGuards() :: number:
     return {_count}
 
 function stunPlayer(p: player, duration: timespan):
+    if {lastfighter.rageActive.%{_p}%} is true:
+        send "&4Ярость защищает тебя от оглушения!" to {_p}
+        stop
     if {samurai.grabbing.%{_p}%} is true:
         send "&5Захват защищает Самурая от оглушения!" to {_p}
         stop
