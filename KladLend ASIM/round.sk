@@ -715,6 +715,11 @@ function startFinalDuel():
                     set {ilya_charged.%{_last}%} to false
                     set {ilya.reviveUsed.%{_last}%} to true
 
+            # Ярость Последнего Бойца не переносится в ЛМС.
+            if {char.%{_killer}%} is "lastfighter":
+                if {lastfighter.rageActive.%{_killer}%} is true:
+                    lastfighterEndRage({_killer})
+
             # --- Музыка ЛМС: выбор по слоям (сюжет/кастом/праздник/обычный) — lms.sk ---
             playLmsTrack({_killer}, {_last})
 
