@@ -36,8 +36,11 @@ function staminaRestorePlayer(p: player):
         set food level of {_p} to {stamina.savedFood.%{_p}%}
     if {stamina.savedSaturation.%{_p}%} is set:
         set saturation of {_p} to {stamina.savedSaturation.%{_p}%}
+    if {stamina.savedExhaustion.%{_p}%} is set:
+        set exhaustion of {_p} to {stamina.savedExhaustion.%{_p}%}
     delete {stamina.savedFood.%{_p}%}
     delete {stamina.savedSaturation.%{_p}%}
+    delete {stamina.savedExhaustion.%{_p}%}
     delete {stamina.drain.%{_p}%}
     delete {stamina.recover.%{_p}%}
     delete {stamina.moved.%{_p}%}
@@ -47,6 +50,7 @@ function staminaPreparePlayer(p: player):
     if {stamina.savedFood.%{_p}%} is not set:
         set {stamina.savedFood.%{_p}%} to food level of {_p}
         set {stamina.savedSaturation.%{_p}%} to saturation of {_p}
+        set {stamina.savedExhaustion.%{_p}%} to exhaustion of {_p}
         set food level of {_p} to 20
         set saturation of {_p} to 0
         set exhaustion of {_p} to 0
