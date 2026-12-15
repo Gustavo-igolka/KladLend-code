@@ -137,24 +137,28 @@ every 1 second:
                         set exhaustion of {_p} to 0
 
                         set {_canDrain} to false
+                        set {_canRecover} to false
                         set {_drainTime} to 3
 
                         if isManiac({char.%{_p}%}) is true:
+                            set {_canRecover} to true
                             if staminaKillerInChase({_p}) is true:
                                 set {_drainTime} to 5
                                 set {_canDrain} to true
                         else:
                             if {alive.%{_p}%} is true:
                                 set {_canDrain} to true
+                                set {_canRecover} to true
 
-                        if {_canDrain} is true:
+                        if {_canRecover} is true:
                             if {_p} is sprinting:
-                                add 1 to {stamina.drain.%{_p}%}
                                 delete {stamina.recover.%{_p}%}
-                                if {stamina.drain.%{_p}%} >= {_drainTime}:
-                                    if food level of {_p} > 6:
-                                        set food level of {_p} to (food level of {_p}) - 1
-                                    set {stamina.drain.%{_p}%} to 0
+                                if {_canDrain} is true:
+                                    add 1 to {stamina.drain.%{_p}%}
+                                    if {stamina.drain.%{_p}%} >= {_drainTime}:
+                                        if food level of {_p} > 6:
+                                            set food level of {_p} to (food level of {_p}) - 1
+                                        set {stamina.drain.%{_p}%} to 0
                             else:
                                 # Не бегает — расхода нет. Восстановление только
                                 # при фактическом перемещении, не при стоянии.
@@ -166,11 +170,6 @@ every 1 second:
                                         set {stamina.recover.%{_p}%} to 0
                                 else:
                                     delete {stamina.recover.%{_p}%}
-                        else:
-                            # Убийца вне погони не тратит выносливость,
-                            # даже если продолжает бежать.
-                            if isManiac({char.%{_p}%}) is true:
-                                delete {stamina.recover.%{_p}%}
 
                         delete {stamina.moved.%{_p}%}
         else:
