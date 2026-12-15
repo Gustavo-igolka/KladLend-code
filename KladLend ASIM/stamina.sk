@@ -71,7 +71,7 @@ command /stamina <text> [<text>]:
                     delete {stamina.drain.%loop-player%}
                     delete {stamina.recover.%loop-player%}
                     delete {stamina.moved.%loop-player%}
-                send "&aТест выносливости включён. Он начнёт действовать, когда начнётся игровой раунд." to sender
+                send "&aТест выносливости включён. Механика действует во время активного игрового раунда." to sender
                 stop
             else if arg-2 is "off":
                 if {stamina.test.enabled} is not true:
