@@ -71,3 +71,9 @@ on inventory close:
     if {language.menu.%uuid of player%} is set:
         if event-inventory is {language.menu.%uuid of player%}:
             delete {language.menu.%uuid of player%}
+
+function localeFormat2(p: player, key: text, replacement1: text, replacement2: text) :: text:
+    set {_value} to localeText({_p}, {_key})
+    replace all "%1%" in {_value} with {_replacement1}
+    replace all "%2%" in {_value} with {_replacement2}
+    return {_value}
