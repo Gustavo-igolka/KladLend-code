@@ -97,6 +97,9 @@ command /setsurvivorspawn <text>:
 command /setmaptime <text> <number>:
     permission: op
     trigger:
+        if arg-1 is not in {maps::*}:
+            send "&cНеизвестная карта. Сначала добавь её через /addmap." to player
+            stop
         if arg-2 < 0:
             send "&cБазовое время не может быть отрицательным." to player
             stop
@@ -106,6 +109,9 @@ command /setmaptime <text> <number>:
 command /clearmaptime <text>:
     permission: op
     trigger:
+        if arg-1 is not in {maps::*}:
+            send "&cНеизвестная карта." to player
+            stop
         delete {map.%arg-1%.baseTime}
         send "&aДля карты '%arg-1%' снова используется глобальное базовое время." to player
 
