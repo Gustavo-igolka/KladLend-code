@@ -30,10 +30,7 @@ title: "Персонажи KladLend"
 <a href="characters/thomas.html"><b>Томас</b><span>Фанатик Zone и поддержка ASIM</span></a>
 <a href="characters/dartikil.html"><b>Даткил</b><span>Игрок KladLend 1</span></a>
 <a href="characters/detective.html"><b>Детектив</b><span>Житель Одограда, убитый Самураями</span></a>
-</div>
-<h2>Лорные персонажи без подтверждённой реализации в ASIM</h2>
-<div class="catalog-grid">
-<a href="characters/last-fighter.html"><b>Последний Боец</b><span>История арены Rebut</span></a>
+<a href="characters/last-fighter.html"><b>Последний Боец</b><span>Боец арены Rebut, убийца ASIM</span></a>
 </div>
 <h2>Как читать карточки</h2>
 <ul>
