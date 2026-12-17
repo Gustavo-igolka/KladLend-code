@@ -22,7 +22,7 @@ function giveLobbyItems(p: player):
     loop 36 times:
         set {_slot} to loop-number - 1
         set {_item} to slot {_slot} of {_p}'s inventory
-        if name of {_item} is "&a&lВыбор: Выживший" or "&c&lВыбор: Убийца" or "&5&lУровни" or "&6&lЗлоба" or "&a&lДеньги" or "&6&lМагазин скинов" or "&d&lВыбор скина" or "&b&lСправочник" or "&b&lЗимний пасс" or "&a&lВыбор персонажа" or "&6&lЗлость" or "&6&lГардероб" or "&b&lLanguage":
+        if name of {_item} is "&a&lВыбор: Выживший" or "&c&lВыбор: Убийца" or "&5&lУровни" or "&6&lЗлоба" or "&a&lДеньги" or "&6&lМагазин скинов" or "&d&lВыбор скина" or "&b&lСправочник" or "&b&lЗимний пасс" or "&a&lВыбор персонажа" or "&6&lЗлость" or "&6&lГардероб" or "&b&lLanguage" or "&a&lCharacter Selection" or "&6&lAnger" or "&6&lWardrobe" or "&b&lGuide" or "&b&lWinter Pass":
             set slot {_slot} of {_p}'s inventory to air
 
     give lime dye named localeText({_p}, "lobby.item.character") to {_p}
@@ -138,5 +138,5 @@ on inventory close:
 
 # Меню-предметы нельзя выбросить.
 on drop:
-    if name of event-item is "&a&lВыбор персонажа" or "&6&lЗлость" or "&6&lГардероб" or "&b&lСправочник" or "&b&lЗимний пасс" or "&b&lLanguage":
+    if name of event-item is "&a&lВыбор персонажа" or "&6&lЗлость" or "&6&lГардероб" or "&b&lСправочник" or "&b&lЗимний пасс" or "&b&lLanguage" or "&a&lCharacter Selection" or "&6&lAnger" or "&6&lWardrobe" or "&b&lGuide" or "&b&lWinter Pass":
         cancel event
