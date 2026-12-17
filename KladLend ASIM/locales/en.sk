@@ -36,3 +36,13 @@ on load:
     set {i18n.en::character.vladimir.granted} to "&aVladimir was granted to %1%."
     set {i18n.en::character.vladimir.price_min} to "&cThe price must be at least 1 coin."
     set {i18n.en::character.vladimir.price_set} to "&aVladimir's price has been set to %1% coins."
+
+    set {i18n.en::round.bloodlust.1} to "&6&lBloodlust I"
+    set {i18n.en::round.bloodlust.2} to "&6&lBloodlust II"
+    set {i18n.en::round.bloodlust.3} to "&6&lBloodlust III"
+    set {i18n.en::round.prepare} to "&7Get ready..."
+    set {i18n.en::round.autostart.off} to "&cRound auto-start disabled."
+    set {i18n.en::round.autostart.on} to "&aRound auto-start enabled."
+    set {i18n.en::round.lms.started} to "&4&l— LAST MAN STANDING —"
+    set {i18n.en::round.next.in_one_minute} to "&eThe next round starts in &c1 minute&e!"
+    set {i18n.en::round.next.in_30_seconds} to "&c&lWARNING! &eThe next round starts in &c30 seconds&e!"
