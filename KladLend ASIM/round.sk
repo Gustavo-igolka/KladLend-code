@@ -10,7 +10,7 @@
 #     и за выход выжившего из игры. ---
 options:
     baseTime: 70
-    perSurvivorTime: 50
+    perSurvivorTime: 40
     killerTimeBonus: 40
 
 # Список всех персонажей-убийц. Каждый ID должен иметь собственный файл
@@ -541,7 +541,10 @@ command /startround <text>:
         #     Формула фиксируется один раз на старте и дальше только меняется
         #     событиями (гены -10 сек, убийства +40 сек) — не пересчитывается
         #     с нуля. ---
-        set {round.timeMax} to {@baseTime} + ({round.survivorsAlive} * {@perSurvivorTime})
+        set {_mapBaseTime} to {@baseTime}
+        if {map.%{_map}%.baseTime} is set:
+            set {_mapBaseTime} to {map.%{_map}%.baseTime}
+        set {round.timeMax} to {_mapBaseTime} + ({round.survivorsAlive} * {@perSurvivorTime})
         set {round.timeLeft} to {round.timeMax}
         updateRoundBossBar()
 
@@ -568,16 +571,28 @@ command /endround:
     trigger:
         stopRound("&aРаунд остановлен вручную.")
 
-# --- Команда переключения авто-раундов ---
-command /autoround:
+# --- Команда переключения и настройки авто-раундов ---
+command /autoround [<number>]:
     permission: op
     trigger:
+        if arg-1 is set:
+            if arg-1 < 1:
+                send "&cИнтервал должен быть от 1 до 6 минут." to player
+                stop
+            if arg-1 > 6:
+                send "&cИнтервал должен быть от 1 до 6 минут." to player
+                stop
+            set {autoround.interval} to arg-1
+            send "&aИнтервал авто-раунда установлен: %{autoround.interval}% мин." to player
+            stop
+        if {autoround.interval} is not set:
+            set {autoround.interval} to 1
         if {autoround.enabled} is true:
             set {autoround.enabled} to false
             send "&cАвто-старт раундов выключен." to player
         else:
             set {autoround.enabled} to true
-            send "&aАвто-старт раундов включён." to player
+            send "&aАвто-старт раундов включён. Интервал: %{autoround.interval}% мин." to player
 
 # --- Смерть выжившего ---
 on death of a player:
@@ -885,10 +900,16 @@ function stopRound(message: text):
         set gamemode of {_p} to adventure
         giveLobbyItems({_p})
 
-    # --- Таймер 1 минута до следующего раунда ---
+    # --- Настраиваемый интервал до следующего раунда (1–6 минут).
+    # Последние 30 секунд остаются отдельным предупреждением; при голосовании
+    # запуск голосования также начинается на этом этапе.
     if {autoround.enabled} is true:
-        broadcast "&eСледующий раунд начнётся через &c1 минуту&e!"
-        wait 30 seconds
+        if {autoround.interval} is not set:
+            set {autoround.interval} to 1
+        set {_totalSeconds} to {autoround.interval} * 60
+        set {_preWait} to {_totalSeconds} - 30
+        broadcast "&eСледующий раунд начнётся через &c%{autoround.interval}% мин."
+        wait {_preWait} seconds
         if {autoround.enabled} is true:
             if {round.active} is false:
                 broadcast "&c&lВНИМАНИЕ! &eДо начала нового раунда осталось &c30 секунд&e!"
