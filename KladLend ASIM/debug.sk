@@ -164,6 +164,9 @@ command /asimsetchar <player> <text> <text>:
             send "&cНельзя назначить персонажа игроку в AFK." to sender
             stop
         if {_role} is "maniac":
+            if {killer.disabled.%arg-1%} is true:
+                send "&cУ игрока отключено участие в роли убийцы." to sender
+                stop
             if isManiac({_id}) is false:
                 send "&cЭтот персонаж не является убийцей." to sender
                 stop
