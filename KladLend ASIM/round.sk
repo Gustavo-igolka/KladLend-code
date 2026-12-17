@@ -908,8 +908,9 @@ function stopRound(message: text):
             set {autoround.interval} to 1
         set {_totalSeconds} to {autoround.interval} * 60
         set {_preWait} to {_totalSeconds} - 30
+        set {_preWaitDuration} to "%{_preWait}% seconds" parsed as timespan
         broadcast "&eСледующий раунд начнётся через &c%{autoround.interval}% мин."
-        wait {_preWait} seconds
+        wait {_preWaitDuration}
         if {autoround.enabled} is true:
             if {round.active} is false:
                 broadcast "&c&lВНИМАНИЕ! &eДо начала нового раунда осталось &c30 секунд&e!"
