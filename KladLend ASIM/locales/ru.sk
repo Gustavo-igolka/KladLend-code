@@ -1,0 +1,7 @@
+# Russian localization — default language.
+on load:
+    set {i18n.ru::language.menu.title} to "&8Выбор языка"
+    set {i18n.ru::language.menu.russian} to "&c&lРусский"
+    set {i18n.ru::language.menu.english} to "&9&lEnglish"
+    set {i18n.ru::language.selected} to "&aЯзык интерфейса: русский."
+    set {i18n.ru::lobby.waiting} to "&7Ожидай приглашения выбрать роль."
