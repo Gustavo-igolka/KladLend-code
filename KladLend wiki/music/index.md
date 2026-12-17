@@ -14,7 +14,7 @@ title: "Музыкальный архив"
     <audio controls preload="none"><source src="{{ '/music/raw/Kladlend%2C%20Now%20Run.mp3' | relative_url }}" type="audio/mpeg">Ваш браузер не поддерживает воспроизведение аудио.</audio>
   </section>
   <section class="audio-entry">
-    <h3>Holiday, Now Run</h3>
+    <h3>Kladlend, Holiday Run</h3>
     <p>Праздничная музыка во время активного события.</p>
     <audio controls preload="none"><source src="{{ '/music/raw/Holiday%2C%20Now%20Run.mp3' | relative_url }}" type="audio/mpeg">Ваш браузер не поддерживает воспроизведение аудио.</audio>
   </section>
