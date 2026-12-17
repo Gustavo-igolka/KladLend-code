@@ -77,6 +77,7 @@ title: "Музыкальный архив"
 <ul>
   <li>Официальные названия в архиве соответствуют утверждённым названиям; исходные имена файлов сохранены в папке <code>raw</code>.</li>
   <li>Для Apokalypse Neo в игровом коде остаётся внутренний id <code>kladlend:apokalipsis_neo</code>. Название файла и отображаемое каноническое название не меняют этот id.</li>
+  <li>Есть расхождение в написании отображаемой подписи: <code>lms.sk</code> выводит в чате «Apokalipsis Neo», а архив и исходное имя файла используют «Apokalypse Neo». Для праздничного трека кодовая подпись — «Kladlend, Holiday Run», исходное имя файла — <code>Holiday, Now Run.mp3</code>.</li>
   <li>FATAL RITUAL и Lost Remnant пока не имеют загруженных аудиофайлов.</li>
 </ul>
 <p class="source-note"><a href="{{ '/12-lms.html' | relative_url }}">Вернуться к системе LMS →</a></p>
