@@ -64,30 +64,30 @@ command /stamina <text> [<text>]:
         if arg-1 is "test":
             if arg-2 is "on":
                 if {stamina.test.enabled} is true:
-                    send "&eТест выносливости уже включён." to sender
+                    send localeText(sender, "stamina.already_on") to sender
                     stop
                 set {stamina.test.enabled} to true
                 loop all players:
                     delete {stamina.drain.%loop-player%}
                     delete {stamina.recover.%loop-player%}
                     delete {stamina.moved.%loop-player%}
-                send "&aТест выносливости включён. Механика действует во время активного игрового раунда." to sender
+                send localeText(sender, "stamina.enabled") to sender
                 stop
             else if arg-2 is "off":
                 if {stamina.test.enabled} is not true:
-                    send "&eТест выносливости уже выключен." to sender
+                    send localeText(sender, "stamina.already_off") to sender
                     stop
                 set {stamina.test.enabled} to false
                 loop all players:
                     staminaRestorePlayer(loop-player)
-                send "&aТест выносливости выключен. Исходные голод и насыщение игроков восстановлены." to sender
+                send localeText(sender, "stamina.disabled") to sender
                 stop
-            send "&cИспользование: /stamina test on или /stamina test off" to sender
+            send localeText(sender, "stamina.usage.test") to sender
             stop
 
         if arg-1 is "reset":
             if {stamina.test.enabled} is not true:
-                send "&cСначала включи тест: /stamina test on" to sender
+                send localeText(sender, "stamina.enable_first") to sender
                 stop
             set {_count} to 0
             loop all players:
@@ -99,10 +99,10 @@ command /stamina <text> [<text>]:
                     set {stamina.recover.%loop-player%} to 0
                     delete {stamina.moved.%loop-player%}
                     add 1 to {_count}
-            send "&aВыносливость сброшена: %{_count}% игрок(ов), 20/20." to sender
+            send localeFormat(sender, "stamina.reset", "%{_count}%") to sender
             stop
 
-        send "&cИспользование: /stamina test on|off или /stamina reset" to sender
+        send localeText(sender, "stamina.usage.general") to sender
 
 # Движение без спринта даёт возможность восстанавливать выносливость.
 # Поворот камеры не считается движением: используется именно событие перемещения.
