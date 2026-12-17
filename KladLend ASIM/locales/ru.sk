@@ -111,3 +111,13 @@ on load:
     set {i18n.ru::skins.unlock_by_level} to "&cЭтот скин открывается уровнем персонажа — качай XP."
     set {i18n.ru::skins.not_owned} to "&cЭтот скин ещё не куплен — загляни в /skinshop."
     set {i18n.ru::skins.selected} to "&aВыбран скин '%1%' для %2%."
+
+    set {i18n.ru::round.error.no_maps} to "&cНет зарегистрированных карт (/addmap)."
+    set {i18n.ru::round.map.random} to "&eВыбрана случайная карта: %1%"
+    set {i18n.ru::round.error.no_killer_spawn} to "&cДля карты '%1%' не установлена точка маньяка. Используй /setmaniacspawn %1%"
+    set {i18n.ru::round.error.no_survivor_spawns} to "&cДля карты '%1%' нет точек выживших. Используй /setsurvivorspawn %1%"
+    set {i18n.ru::round.error.no_killer_candidate} to "&cНет доступного кандидата на убийцу. Проверьте предпочтения ролей и отключение /nokiller."
+    set {i18n.ru::round.error.no_killer_waitroom} to "&cНе установлена комната ожидания убийцы. Используй /setwaitmaniac."
+    set {i18n.ru::round.error.no_survivor_waitroom} to "&cНе установлена комната ожидания выживших. Используй /setwaitsurvivor."
+    set {i18n.ru::round.error.killer_not_assigned} to "&cОшибка: убийца не назначен."
+    set {i18n.ru::round.started} to "&4&lРАУНД НАЧАЛСЯ &7на карте &f%1%"
