@@ -475,20 +475,20 @@ on inventory click:
 
                 if {_mode} is "shop":
                     if {_type} is "classic" or "milestone":
-                        send "&7Этот скин не продаётся в магазине." to {_p}
+                        send localeText({_p}, "skins.not_for_sale") to {_p}
                         stop
                     if isSkinUnlocked({_p}, {_charid}, {_skinid}) is true:
-                        send "&7Уже куплено — выбери его через /skins." to {_p}
+                        send localeText({_p}, "skins.already_owned") to {_p}
                         stop
                     set {_price} to {shop.skin.%{_charid}%.%{_skinid}%.price}
                     if getMoney({_p}) < {_price}:
-                        send "&cНе хватает денег: нужно %{_price}%, у тебя %getMoney({_p})%." to {_p}
+                        send localeFormat2({_p}, "skins.not_enough_money", "%{_price}%", "%getMoney({_p})%") to {_p}
                         stop
                     set {_cost} to 0 - {_price}
                     addMoney({_p}, {_cost})
                     unlockSkin({_p}, {_charid}, {_skinid})
                     selectSkin({_p}, {_charid}, {_skinid})
-                    send "&aКуплено и выбрано: %{_skinid}%! Остаток: %getMoney({_p})%." to {_p}
+                    send localeFormat2({_p}, "skins.purchased", "%{_skinid}%", "%getMoney({_p})%") to {_p}
                     sendSkinNote({_p}, {_charid}, {_skinid})
                     wait 1 tick
                     buildSkinListMenu({_p}, {_charid}, "shop")
@@ -497,12 +497,12 @@ on inventory click:
                 if {_mode} is "select":
                     if isSkinUnlocked({_p}, {_charid}, {_skinid}) is false:
                         if {_type} is "milestone":
-                            send "&cЭтот скин открывается уровнем персонажа — качай XP." to {_p}
+                            send localeText({_p}, "skins.unlock_by_level") to {_p}
                         else:
-                            send "&cЭтот скин ещё не куплен — загляни в /skinshop." to {_p}
+                            send localeText({_p}, "skins.not_owned") to {_p}
                         stop
                     selectSkin({_p}, {_charid}, {_skinid})
-                    send "&aВыбран скин '%{_skinid}%' для %getCharDisplayName({_charid})%." to {_p}
+                    send localeFormat2({_p}, "skins.selected", "%{_skinid}%", getCharDisplayName({_charid})) to {_p}
                     sendSkinNote({_p}, {_charid}, {_skinid})
                     wait 1 tick
                     buildSkinListMenu({_p}, {_charid}, "select")
