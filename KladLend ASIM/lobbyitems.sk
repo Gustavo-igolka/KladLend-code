@@ -25,20 +25,20 @@ function giveLobbyItems(p: player):
         if name of {_item} is "&a&lВыбор: Выживший" or "&c&lВыбор: Убийца" or "&5&lУровни" or "&6&lЗлоба" or "&a&lДеньги" or "&6&lМагазин скинов" or "&d&lВыбор скина" or "&b&lСправочник" or "&b&lЗимний пасс" or "&a&lВыбор персонажа" or "&6&lЗлость" or "&6&lГардероб" or "&b&lLanguage":
             set slot {_slot} of {_p}'s inventory to air
 
-    give lime dye named "&a&lВыбор персонажа" to {_p}
-    give blaze powder named "&6&lЗлость" to {_p}
-    give chest named "&6&lГардероб" to {_p}
-    give heart of the sea named "&b&lСправочник" to {_p}
-    give snowball named "&b&lЗимний пасс" to {_p}
+    give lime dye named localeText({_p}, "lobby.item.character") to {_p}
+    give blaze powder named localeText({_p}, "lobby.item.anger") to {_p}
+    give chest named localeText({_p}, "lobby.item.wardrobe") to {_p}
+    give heart of the sea named localeText({_p}, "lobby.item.guide") to {_p}
+    give snowball named localeText({_p}, "lobby.item.winterpass") to {_p}
     give compass named "&b&lLanguage" to {_p}
 
 # ---------------------------------------------------------
 # Подменю выбора персонажа
 # ---------------------------------------------------------
 function openCharacterRoleMenu(p: player):
-    set {_inv} to a new chest inventory with 3 rows named "&a&lВыбор персонажа"
-    set slot 11 of {_inv} to iron sword named "&a&lВыживший" with lore "&7Выбрать предпочтительного выжившего"
-    set slot 15 of {_inv} to stone sword named "&c&lУбийца" with lore "&7Выбрать предпочтительного убийцу"
+    set {_inv} to a new chest inventory with 3 rows named localeText({_p}, "character.menu.title")
+    set slot 11 of {_inv} to iron sword named localeText({_p}, "character.menu.survivor") with lore localeText({_p}, "character.menu.survivor.lore")
+    set slot 15 of {_inv} to stone sword named localeText({_p}, "character.menu.killer") with lore localeText({_p}, "character.menu.killer.lore")
     set {lobbyitems.menu.%{_p}%} to {_inv}
     set {lobbyitems.menu.type.%{_p}%} to "character"
     open {_inv} to {_p}
@@ -47,10 +47,10 @@ function openCharacterRoleMenu(p: player):
 # Гардероб: баланс, магазин и выбор скинов
 # ---------------------------------------------------------
 function openWardrobeMenu(p: player):
-    set {_inv} to a new chest inventory with 3 rows named "&6&lГардероб"
-    set slot 11 of {_inv} to gold ingot named "&e&lМагазин скинов" with lore "&7Покупка новых скинов"
-    set slot 13 of {_inv} to emerald named "&a&lДеньги" with lore "&7Текущий баланс: &e%getMoney({_p})% монет" and "&8Наведи на иконку, чтобы посмотреть баланс."
-    set slot 15 of {_inv} to amethyst shard named "&d&lВыбор скинов" with lore "&7Выбрать уже открытый скин"
+    set {_inv} to a new chest inventory with 3 rows named localeText({_p}, "wardrobe.menu.title")
+    set slot 11 of {_inv} to gold ingot named localeText({_p}, "wardrobe.menu.shop") with lore localeText({_p}, "wardrobe.menu.shop.lore")
+    set slot 13 of {_inv} to emerald named localeText({_p}, "wardrobe.menu.balance") with lore localeFormat({_p}, "wardrobe.menu.balance.lore", "%getMoney({_p})%") and localeText({_p}, "wardrobe.menu.balance.hint")
+    set slot 15 of {_inv} to amethyst shard named localeText({_p}, "wardrobe.menu.select") with lore localeText({_p}, "wardrobe.menu.select.lore")
     set {lobbyitems.menu.%{_p}%} to {_inv}
     set {lobbyitems.menu.type.%{_p}%} to "wardrobe"
     open {_inv} to {_p}
@@ -65,27 +65,27 @@ on right click holding compass:
 # Взаимодействие с пятью предметами главного меню
 # ---------------------------------------------------------
 on right click holding lime dye:
-    if name of player's tool is "&a&lВыбор персонажа":
+    if name of player's tool is localeText(player, "lobby.item.character"):
         cancel event
         openCharacterRoleMenu(player)
 
 on right click holding blaze powder:
-    if name of player's tool is "&6&lЗлость":
+    if name of player's tool is localeText(player, "lobby.item.anger"):
         cancel event
         make player execute command "/anger"
 
 on right click holding chest:
-    if name of player's tool is "&6&lГардероб":
+    if name of player's tool is localeText(player, "lobby.item.wardrobe"):
         cancel event
         openWardrobeMenu(player)
 
 on right click holding heart of the sea:
-    if name of player's tool is "&b&lСправочник":
+    if name of player's tool is localeText(player, "lobby.item.guide"):
         cancel event
         openGuideMenu(player)
 
 on right click holding snowball:
-    if name of player's tool is "&b&lЗимний пасс":
+    if name of player's tool is localeText(player, "lobby.item.winterpass"):
         cancel event
         make player execute command "/winterpass"
 
@@ -121,7 +121,7 @@ on inventory click:
                     openSkinCharSelect(player, "shop")
                     stop
                 if {_slot} is 13:
-                    send "&6Твой баланс: &e%getMoney(player)% монет." to player
+                    send localeFormat(player, "wardrobe.balance.message", "%getMoney(player)%") to player
                     stop
                 if {_slot} is 15:
                     delete {lobbyitems.menu.%player%}
