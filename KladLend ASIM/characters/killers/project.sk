@@ -259,7 +259,7 @@ function projectPerformTeleport(p: player, target: location):
     if {project.channeling.%{_p}%} is true:
         delete {project.channeling.%{_p}%}
         # Ищем свободную точку вокруг генератора. Нельзя телепортировать
-        # игрока внутрь стены или за край платформы: под ногами обязателен
+        # игрока внутрь стены или в пустоту: под ногами обязателен
         # твёрдый блок, а пространство для ног и головы должно быть свободно.
         delete {_safeDest}
         set {_bestDistance} to 9999
