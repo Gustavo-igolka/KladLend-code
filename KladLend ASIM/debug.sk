@@ -273,3 +273,7 @@ command /debugcdreset:
             delete {cd.modifier.until.%{_target}%::*}
         send "&a[DEBUG] Все множители перезарядки сброшены у всех онлайн-игроков." to player
 
+
+# Одноразовое назначение не должно оставаться в очереди, если игрок вышел до старта.
+on quit:
+    delete {asim.forceRole.%player%}
