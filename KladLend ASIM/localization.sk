@@ -1,0 +1,54 @@
+# =========================================================
+# localization.sk — выбор и получение языка игрока.
+# Skript 2.15.4; без сторонних аддонов.
+# =========================================================
+
+function getPlayerLanguage(p: player) :: text:
+    set {_language} to {player.language.%uuid of {_p}%}
+    if {_language} is "en":
+        return "en"
+    return "ru"
+
+function localeText(p: player, key: text) :: text:
+    set {_language} to getPlayerLanguage({_p})
+    set {_value} to {i18n.%{_language}%::%{_key}%}
+    if {_value} is not set:
+        set {_value} to {i18n.ru::%{_key}%}
+    if {_value} is not set:
+        return "[%{_key}%]"
+    return {_value}
+
+function setPlayerLanguage(p: player, language: text):
+    if {_language} is "en":
+        set {player.language.%uuid of {_p}%} to "en"
+    else:
+        set {player.language.%uuid of {_p}%} to "ru"
+
+function openLanguageMenu(p: player):
+    set {_inv} to a new chest inventory with 1 row named localeText({_p}, "language.menu.title")
+    set slot 3 of {_inv} to red banner named localeText({_p}, "language.menu.russian")
+    set slot 5 of {_inv} to blue banner named localeText({_p}, "language.menu.english")
+    set {language.menu.%uuid of {_p}%} to {_inv}
+    open {_inv} to {_p}
+
+on inventory click:
+    if {language.menu.%uuid of player%} is set:
+        if event-inventory is {language.menu.%uuid of player%}:
+            cancel event
+            if clicked slot is 3:
+                setPlayerLanguage(player, "ru")
+                send localeText(player, "language.selected") to player
+                close player's inventory
+                wait 1 tick
+                giveLobbyItems(player)
+            else if clicked slot is 5:
+                setPlayerLanguage(player, "en")
+                send localeText(player, "language.selected") to player
+                close player's inventory
+                wait 1 tick
+                giveLobbyItems(player)
+
+on inventory close:
+    if {language.menu.%uuid of player%} is set:
+        if event-inventory is {language.menu.%uuid of player%}:
+            delete {language.menu.%uuid of player%}
