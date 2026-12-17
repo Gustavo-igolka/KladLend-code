@@ -19,15 +19,15 @@ function projectInfectGenerator(p: player, loc: location):
     if {gen.progress.%{_loc}%} is not set:
         set {gen.progress.%{_loc}%} to 0
     if {gen.progress.%{_loc}%} >= 100:
-        send "&7Этот генератор уже починен, заражать нечего." to {_p}
+        send localeText({_p}, "generators.infect.repaired") to {_p}
         stop
     if {gen.infected.%{_loc}%} is true:
-        send "&7Этот генератор уже заражён." to {_p}
+        send localeText({_p}, "generators.infect.already") to {_p}
         stop
     if {project.infectedCount} is not set:
         set {project.infectedCount} to 0
     if {project.infectedCount} >= 3:
-        send "&7Уже заражено максимум генераторов (3 одновременно)." to {_p}
+        send localeText({_p}, "generators.infect.limit") to {_p}
         stop
     subtract 30 from {gen.progress.%{_loc}%}
     if {gen.progress.%{_loc}%} < 0:
@@ -37,7 +37,7 @@ function projectInfectGenerator(p: player, loc: location):
     add 1 to {project.infectedCount}
     add {_loc} to {project.infectedGens::*}
     progressWinterPassQuest({_p}, "project", "infect", 1)
-    send "&4&lГенератор заражён! (%{project.infectedCount}%/3 одновременно)" to {_p}
+    send localeFormat({_p}, "generators.infected", "%{project.infectedCount}%") to {_p}
     send actionbar "&eПрогресс генератора: %{gen.progress.%{_loc}%}%%%" to {_p}
 
 # --- Эффекты при полном исцелении заражения (см. every 1 second ниже):
@@ -49,7 +49,7 @@ function projectApplyCureDebuff(target: player):
     projectSetDashStack({_target})
     apply nausea 3 to {_target} for 5 seconds
     apply slowness 2 to {_target} for 5 seconds
-    send "&4Генератор сопротивлялся заражению — тебя тряхнуло!" to {_target}
+    send localeText({_target}, "generators.cure.shake") to {_target}
     if {round.maniac} is set:
         maniacBoost({round.maniac}, 5, 1)
 
@@ -70,7 +70,7 @@ on right click on anvil:
         if {gen.progress.%{_loc}%} is not set:
             set {gen.progress.%{_loc}%} to 0
         if {gen.progress.%{_loc}%} >= 100:
-            send "&7Этот генератор уже починен." to player
+            send localeText(player, "generators.repaired") to player
             stop
         set {gen.holding.%player%} to {_loc}
         if {gen.infected.%{_loc}%} is true:
@@ -116,7 +116,8 @@ every 1 second:
                     else:
                         send actionbar "&c&lПрогресс: %{gen.progress.%{_loc}%}%%%" to {_p}
                 else if {gen.progress.%{_loc}%} >= 100:
-                    broadcast "&a&lГенератор починен!"
+                    loop all players:
+                        send localeText(loop-player, "generators.completed") to loop-player
                     add 1 to {gen.done}
                     set block at {_loc} to bell
                     delete {gen.holding.%{_p}%}
@@ -148,7 +149,7 @@ command /resetgens:
     permission: op
     trigger:
         resetAllGenerators()
-        send "&aГенераторы сброшены и возвращены в исходный вид." to player
+        send localeText(player, "generators.reset") to player
 
 # --- Полная очистка: забывает ВСЕ зарегистрированные генераторы и убирает
 #     их блоки с карты. В отличие от resetAllGenerators() (возвращает
@@ -176,7 +177,7 @@ command /cleargens:
     permission: op
     trigger:
         if {round.active} is true:
-            send "&cНельзя чистить генераторы во время раунда." to player
+            send localeText(player, "generators.clear.in_round") to player
             stop
         set {_n} to clearAllGenerators()
-        send "&aВсе генераторы удалены с карты и забыты (&f%{_n}%&a шт.). Ставь новые — они зарегистрируются при первом клике." to player
+        send localeFormat(player, "generators.cleared", "%{_n}%") to player
