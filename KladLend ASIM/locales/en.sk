@@ -1,0 +1,7 @@
+# English localization.
+on load:
+    set {i18n.en::language.menu.title} to "&8Language selection"
+    set {i18n.en::language.menu.russian} to "&c&lRussian"
+    set {i18n.en::language.menu.english} to "&9&lEnglish"
+    set {i18n.en::language.selected} to "&aInterface language: English."
+    set {i18n.en::lobby.waiting} to "&7Wait for an invitation to choose your role."
