@@ -3,8 +3,11 @@ name: Publish KladLend Wiki
 on:
   push:
     branches:
+      - main
       - wiki-rewrite
   workflow_dispatch:
+
+# Publish only when the Wiki or this workflow changes.
 
 permissions:
   contents: read
