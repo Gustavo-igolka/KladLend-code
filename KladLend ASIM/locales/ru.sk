@@ -36,3 +36,13 @@ on load:
     set {i18n.ru::character.vladimir.granted} to "&aВладимир выдан игроку %1%."
     set {i18n.ru::character.vladimir.price_min} to "&cЦена должна быть не меньше 1 монеты."
     set {i18n.ru::character.vladimir.price_set} to "&aЦена Владимира установлена: %1% монет."
+
+    set {i18n.ru::round.bloodlust.1} to "&6&lBloodlust I"
+    set {i18n.ru::round.bloodlust.2} to "&6&lBloodlust II"
+    set {i18n.ru::round.bloodlust.3} to "&6&lBloodlust III"
+    set {i18n.ru::round.prepare} to "&7Приготовьтесь..."
+    set {i18n.ru::round.autostart.off} to "&cАвто-старт раундов выключен."
+    set {i18n.ru::round.autostart.on} to "&aАвто-старт раундов включён."
+    set {i18n.ru::round.lms.started} to "&4&l— ФИНАЛЬНАЯ ДУЭЛЬ —"
+    set {i18n.ru::round.next.in_one_minute} to "&eСледующий раунд начнётся через &c1 минуту&e!"
+    set {i18n.ru::round.next.in_30_seconds} to "&c&lВНИМАНИЕ! &eДо начала нового раунда осталось &c30 секунд&e!"
