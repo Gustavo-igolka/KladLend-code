@@ -25,8 +25,8 @@ on right click on barrel:
                         delete {locker.%{_s}%}
                         remove invisibility from {_s}
                         damage {_s} by 3
-                        send "&cТебя нашли в укрытии!" to {_s}
-                        send "&aТы нашёл прячущегося выжившего!" to {_p}
+                        send localeText({_s}, "lockers.found") to {_s}
+                        send localeText({_p}, "lockers.found_survivor") to {_p}
             stop
 
         # --- Выживший прячется / выходит ---
@@ -34,13 +34,13 @@ on right click on barrel:
             delete {locker.%{_p}%}
             remove invisibility from {_p}
             apply speed 1 to {_p} for 2 seconds
-            send "&7Ты вышел из укрытия." to {_p}
+            send localeText({_p}, "lockers.exit") to {_p}
         else:
             set {locker.%{_p}%} to location of event-block
             apply invisibility to {_p} for 999999 seconds
-            send "&7Ты спрятался в шкафу." to {_p}
+            send localeText({_p}, "lockers.hide") to {_p}
             wait 15 seconds
             if {locker.%{_p}%} is set:
                 delete {locker.%{_p}%}
                 remove invisibility from {_p}
-                send "&eТы не можешь больше прятаться — вылезай!" to {_p}
+                send localeText({_p}, "lockers.timeout") to {_p}
