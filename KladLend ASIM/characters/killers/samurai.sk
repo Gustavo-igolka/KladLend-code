@@ -265,6 +265,12 @@ every 5 ticks:
                             else:
                                 set target of {_z} to {_owner}
 
+# Блаженный не должен превращаться в утопленника или другую сущность:
+# отменяем transform до замены entity, сохраняя регистрацию и очистку раунда.
+on zombie transforming:
+    if {samurai.blessedOwner.%event-entity%} is set:
+        cancel event
+
 # Блаженный бессмертен. Обычные удары не оглушают его.
 # Способности Стражей вызывают samuraiStunBlessed() напрямую.
 on damage:
