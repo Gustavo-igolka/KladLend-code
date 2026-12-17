@@ -111,3 +111,13 @@ on load:
     set {i18n.en::skins.unlock_by_level} to "&cThis skin unlocks at a character level — earn XP."
     set {i18n.en::skins.not_owned} to "&cYou haven't purchased this skin yet — visit /skinshop."
     set {i18n.en::skins.selected} to "&aSelected skin '%1%' for %2%."
+
+    set {i18n.en::round.error.no_maps} to "&cNo maps have been registered (/addmap)."
+    set {i18n.en::round.map.random} to "&eRandomly selected map: %1%"
+    set {i18n.en::round.error.no_killer_spawn} to "&cNo killer spawn is set for map '%1%'. Use /setmaniacspawn %1%."
+    set {i18n.en::round.error.no_survivor_spawns} to "&cNo Survivor spawn points are set for map '%1%'. Use /setsurvivorspawn %1%."
+    set {i18n.en::round.error.no_killer_candidate} to "&cNo eligible Killer candidate. Check role preferences and whether /nokiller is disabled."
+    set {i18n.en::round.error.no_killer_waitroom} to "&cThe Killer waiting room is not set. Use /setwaitmaniac."
+    set {i18n.en::round.error.no_survivor_waitroom} to "&cThe Survivor waiting room is not set. Use /setwaitsurvivor."
+    set {i18n.en::round.error.killer_not_assigned} to "&cError: no Killer has been assigned."
+    set {i18n.en::round.started} to "&4&lTHE ROUND HAS STARTED &7on map &f%1%"
