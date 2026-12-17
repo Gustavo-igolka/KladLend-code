@@ -196,10 +196,10 @@ command /setchasemusic <text> <text> <number>:
     permission: op
     trigger:
         if isManiac(arg-1) is not true:
-            send "&cНеизвестный ID убийцы: %arg-1%." to player
+            send localeFormat(player, "chase.unknown_killer", "%arg-1%") to player
             stop
         if arg-3 <= 0:
-            send "&cДлительность должна быть больше нуля." to player
+            send localeText(player, "chase.duration_invalid") to player
             stop
 
         set {_sound} to arg-2
@@ -208,26 +208,26 @@ command /setchasemusic <text> <text> <number>:
 
         set {chase.sound.%arg-1%} to {_sound}
         set {chase.duration.%arg-1%} to arg-3
-        send "&aМузыка погони для '%arg-1%' установлена: %{_sound}% (повтор каждые %arg-3% сек)." to player
+        send localeFormat3(player, "chase.set", "%arg-1%", "%{_sound}%", "%arg-3%") to player
 
 command /clearchasemusic <text>:
     permission: op
     trigger:
         delete {chase.sound.%arg-1%}
         delete {chase.duration.%arg-1%}
-        send "&aБазовая музыка погони для '%arg-1%' убрана." to player
+        send localeFormat(player, "chase.removed", "%arg-1%") to player
 
 command /chaseinfo <text>:
     permission: op
     trigger:
         set {_id} to arg-1
         if isManiac({_id}) is not true:
-            send "&cНеизвестный ID убийцы: %{_id}%." to player
+            send localeFormat(player, "chase.unknown_killer", "%{_id}%") to player
             stop
         if {chase.sound.%{_id}%} is set:
-            send "&e&lChase — %{_id}%:" to player
-            send "&7Базовый звук: &f%{chase.sound.%{_id}%}%" to player
-            send "&7Длительность: &f%{chase.duration.%{_id}%}% сек." to player
+            send localeFormat(player, "chase.info.title", "%{_id}%") to player
+            send localeFormat(player, "chase.info.sound", "%{chase.sound.%{_id}%}%") to player
+            send localeFormat(player, "chase.info.duration", "%{chase.duration.%{_id}%}%") to player
         else:
-            send "&eДля '%{_id}%' базовая музыка погони не настроена." to player
-        send "&7Индивидуальные темы скинов: используй /skininfo %{_id}% <скин>." to player
+            send localeFormat(player, "chase.not_configured", "%{_id}%") to player
+        send localeFormat(player, "chase.skin_themes", "%{_id}%") to player
