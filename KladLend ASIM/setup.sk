@@ -167,7 +167,7 @@ on join:
     if {lobby.spawn} is set:
         teleport player to {lobby.spawn}
     set gamemode of player to adventure
-    send "&7Ожидай приглашения выбрать роль." to player
+    send localeText(player, "lobby.waiting") to player
     if {round.active} is false:
         if {menu.music.sound} is set:
             execute console command "/playsound %{menu.music.sound}% music %player%"
