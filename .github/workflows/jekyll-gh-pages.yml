@@ -5,9 +5,10 @@ on:
     branches:
       - main
       - wiki-rewrite
+    paths:
+      - "KladLend wiki/**"
+      - ".github/workflows/jekyll-gh-pages.yml"
   workflow_dispatch:
-
-# Publish only when the Wiki or this workflow changes.
 
 permissions:
   contents: read
