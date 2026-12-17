@@ -261,7 +261,8 @@ function projectPerformTeleport(p: player, target: location):
         # Ищем свободную точку вокруг генератора. Нельзя телепортировать
         # игрока внутрь стены или за край платформы: под ногами обязателен
         # твёрдый блок, а пространство для ног и головы должно быть свободно.
-        set {_safeDest} to nothing
+        delete {_safeDest}
+        set {_bestDistance} to 9999
         loop 8 times:
             set {_dx} to 0
             set {_dz} to 0
@@ -291,8 +292,13 @@ function projectPerformTeleport(p: player, target: location):
             if block at {_feet} is passable:
                 if block at {_head} is passable:
                     if block at {_floor} is not passable:
-                        set {_safeDest} to {_feet}
-                        stop loop
+                        # Из нескольких безопасных сторон выбираем ту, которая
+                        # ближе к телепортирующемуся игроку: это снижает риск
+                        # выбрать внешнюю сторону генератора у края карты.
+                        set {_candidateDistance} to distance between {_p} and {_feet}
+                        if {_candidateDistance} < {_bestDistance}:
+                            set {_bestDistance} to {_candidateDistance}
+                            set {_safeDest} to {_feet}
         if {_safeDest} is set:
             teleport {_p} to {_safeDest}
             send "&4&lТелепорт выполнен!" to {_p}
