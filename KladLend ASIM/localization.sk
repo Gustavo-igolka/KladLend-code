@@ -54,13 +54,13 @@ on inventory click:
     if {language.menu.%uuid of player%} is set:
         if event-inventory is {language.menu.%uuid of player%}:
             cancel event
-            if clicked slot is 3:
+            if index of clicked slot is 3:
                 setPlayerLanguage(player, "ru")
                 send localeText(player, "language.selected") to player
                 close player's inventory
                 wait 1 tick
                 giveLobbyItems(player)
-            else if clicked slot is 5:
+            else if index of clicked slot is 5:
                 setPlayerLanguage(player, "en")
                 send localeText(player, "language.selected") to player
                 close player's inventory
