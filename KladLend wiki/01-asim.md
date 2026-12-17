@@ -55,7 +55,7 @@
 | `event.sk`, `winter.sk`, `winterpass.sk` | События и сезонный пропуск |
 | `guide.sk` | Внутриигровой справочник |
 
-Полная техническая схема: [ARCHITECTURE.md](../KladLend%20ASIM/ARCHITECTURE.md).
+Полная техническая схема: [ARCHITECTURE.md](https://github.com/Gustavo-igolka/KladLend-code/blob/main/KladLend%20ASIM/ARCHITECTURE.md).
 
 ## Статус сведений
 
