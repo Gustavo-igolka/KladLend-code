@@ -258,21 +258,65 @@ function projectPerformTeleport(p: player, target: location):
     delete {staggered.%{_p}%}
     if {project.channeling.%{_p}%} is true:
         delete {project.channeling.%{_p}%}
-        set {_dest} to location((x-coord of {_target}) + 0.5, (y-coord of {_target}) + 1, (z-coord of {_target}) + 0.5, {_target}'s world)
-        teleport {_p} to {_dest}
-        send "&4&lТелепорт выполнен!" to {_p}
-        set {project.stunImmune.%{_p}%} to true
-        set {staggered.%{_p}%} to true
-        send "&eНеуязвим к станам на 3 сек — способности пока недоступны." to {_p}
-        wait 3 seconds
-        delete {project.stunImmune.%{_p}%}
-        delete {staggered.%{_p}%}
-        send "&a✔ Эффекты телепорта закончились." to {_p}
-        loop all players:
-            set {_s} to loop-player
-            if isManiac({char.%{_s}%}) is false:
-                if {alive.%{_s}%} is true:
-                    projectSetDashStack({_s})
+        # Ищем свободную точку вокруг генератора. Нельзя телепортировать
+        # игрока внутрь стены или в пустоту: под ногами обязателен
+        # твёрдый блок, а пространство для ног и головы должно быть свободно.
+        delete {_safeDest}
+        set {_bestDistance} to 9999
+        loop 8 times:
+            set {_dx} to 0
+            set {_dz} to 0
+            if loop-number is 1:
+                set {_dx} to 1
+            else if loop-number is 2:
+                set {_dx} to -1
+            else if loop-number is 3:
+                set {_dz} to 1
+            else if loop-number is 4:
+                set {_dz} to -1
+            else if loop-number is 5:
+                set {_dx} to 1
+                set {_dz} to 1
+            else if loop-number is 6:
+                set {_dx} to 1
+                set {_dz} to -1
+            else if loop-number is 7:
+                set {_dx} to -1
+                set {_dz} to 1
+            else:
+                set {_dx} to -1
+                set {_dz} to -1
+            set {_feet} to location((x-coordinate of {_target}) + {_dx} + 0.5, (y-coordinate of {_target}) + 1, (z-coordinate of {_target}) + {_dz} + 0.5, world of {_target})
+            set {_head} to location(x-coordinate of {_feet}, (y-coordinate of {_feet}) + 1, z-coordinate of {_feet}, world of {_target})
+            set {_floor} to location(x-coordinate of {_feet}, (y-coordinate of {_feet}) - 1, z-coordinate of {_feet}, world of {_target})
+            if block at {_feet} is passable:
+                if block at {_head} is passable:
+                    if block at {_floor} is not passable:
+                        # Из нескольких безопасных сторон выбираем ту, которая
+                        # ближе к телепортирующемуся игроку: это снижает риск
+                        # выбрать внешнюю сторону генератора у края карты.
+                        set {_candidateDistance} to distance between {_p} and {_feet}
+                        if {_candidateDistance} < {_bestDistance}:
+                            set {_bestDistance} to {_candidateDistance}
+                            set {_safeDest} to {_feet}
+        if {_safeDest} is set:
+            teleport {_p} to {_safeDest}
+            send "&4&lТелепорт выполнен!" to {_p}
+            set {project.stunImmune.%{_p}%} to true
+            set {staggered.%{_p}%} to true
+            send "&eНеуязвим к станам на 3 сек — способности пока недоступны." to {_p}
+            wait 3 seconds
+            delete {project.stunImmune.%{_p}%}
+            delete {staggered.%{_p}%}
+            send "&a✔ Эффекты телепорта закончились." to {_p}
+            loop all players:
+                set {_s} to loop-player
+                if isManiac({char.%{_s}%}) is false:
+                    if {alive.%{_s}%} is true:
+                        projectSetDashStack({_s})
+        else:
+            clearCooldown({_p}, "project_teleport")
+            send "&cРядом с генератором нет безопасного места для телепорта. Переместись к другому генератору." to {_p}
     else:
         send "&cТелепорт сорван оглушением!" to {_p}
 

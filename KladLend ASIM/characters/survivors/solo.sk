@@ -227,28 +227,28 @@ function kirillOnCollision(p: player, m: player, mode: text):
 # --- Собственно рывок: толкает игрока и тикает, проверяя столкновение с
 #     живым убийцей на протяжении полёта. resolvedMode уже посчитан заранее
 #     в основном хендлере (base/bumper/ghost/maneuver). ---
-function kirillTryDashCollision(p: player, resolvedMode: text) :: boolean:
+function kirillTryDashCollision(p: player, resolvedMode: text, sample: location) :: boolean:
     set {_nearest} to 9999
     delete {_maniac}
     loop all players:
         if isManiac({char.%loop-player%}) is true:
             if {alive.%loop-player%} is true:
-                # Считаем горизонтальное расстояние отдельно: контакт не теряется
-                # из-за небольшого перепада высоты во время рывка.
-                set {_vertical} to (y-coordinate of {_p}) - (y-coordinate of loop-player)
+                # Проверяем горизонтальный радиус и вертикальный допуск
+                # относительно точки на фактической траектории рывка.
+                set {_vertical} to (y-coordinate of {_sample}) - (y-coordinate of loop-player)
                 if {_vertical} >= -2:
                     if {_vertical} <= 2:
-                        set {_flatLoc} to location(x-coordinate of {_p}, y-coordinate of loop-player, z-coordinate of {_p}, world of {_p})
+                        set {_flatLoc} to location(x-coordinate of {_sample}, y-coordinate of loop-player, z-coordinate of {_sample}, world of {_sample})
                         set {_d} to distance between {_flatLoc} and loop-player
                         if {_d} < {_nearest}:
                             set {_nearest} to {_d}
                             set {_maniac} to loop-player
     delete {_dummyHit}
-    set {_dm} to dummyNearest(location of {_p}, "maniac", {_nearest})
+    set {_dm} to dummyNearest({_sample}, "maniac", {_nearest})
     if {_dm} is set:
         set {_dummyHit} to {_dm}
-        set {_nearest} to distance between {_p} and {_dm}
-    if {_nearest} < {@kirillHitRadius}:
+        set {_nearest} to distance between {_sample} and {_dm}
+    if {_nearest} <= {@kirillHitRadius}:
         set {kirill.dashHit.%{_p}%} to true
         if {_dummyHit} is set:
             dummyKirillCollision({_p}, {_dummyHit}, {_resolvedMode})
@@ -271,7 +271,8 @@ function kirillPerformDash(p: player, resolvedMode: text):
         set {_steps} to 10
 
     set {kirill.dashHit.%{_p}%} to false
-    if kirillTryDashCollision({_p}, {_resolvedMode}) is true:
+    set {_previous} to location of {_p}
+    if kirillTryDashCollision({_p}, {_resolvedMode}, {_previous}) is true:
         stop
     push {_p} in direction of {_p} at speed {_speed}
 
@@ -281,8 +282,23 @@ function kirillPerformDash(p: player, resolvedMode: text):
             stop loop
         if {kirill.dashHit.%{_p}%} is true:
             stop loop
-        if kirillTryDashCollision({_p}, {_resolvedMode}) is true:
+        set {_current} to location of {_p}
+        # Проверяем не только конечную позицию после тика, но и 4 точки
+        # между предыдущей и текущей позициями. Это предотвращает «пролёт»
+        # сквозь убийцу при высокой скорости или просадке TPS.
+        set {_collided} to false
+        loop 4 times:
+            set {_fraction} to loop-number / 4
+            set {_sampleX} to (x-coordinate of {_previous}) + (((x-coordinate of {_current}) - (x-coordinate of {_previous})) * {_fraction})
+            set {_sampleY} to (y-coordinate of {_previous}) + (((y-coordinate of {_current}) - (y-coordinate of {_previous})) * {_fraction})
+            set {_sampleZ} to (z-coordinate of {_previous}) + (((z-coordinate of {_current}) - (z-coordinate of {_previous})) * {_fraction})
+            set {_sample} to location({_sampleX}, {_sampleY}, {_sampleZ}, world of {_current})
+            if kirillTryDashCollision({_p}, {_resolvedMode}, {_sample}) is true:
+                set {_collided} to true
+                stop loop
+        if {_collided} is true:
             stop loop
+        set {_previous} to {_current}
 
     if {_resolvedMode} is "maneuver":
         apply slowness 3 to {_p} for 3 seconds

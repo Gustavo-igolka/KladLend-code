@@ -92,6 +92,29 @@ command /setsurvivorspawn <text>:
         add location of player to {map.%arg-1%.survivor.spawns::*}
         send "&aТочка выжившего для карты '%arg-1%' добавлена. Всего точек: %size of {map.%arg-1%.survivor.spawns::*}%" to player
 
+# --- Индивидуальная базовая длительность режима «Время» для карты.
+# Формула остаётся общей: базовое время карты + 40 сек за каждого выжившего.
+command /setmaptime <text> <number>:
+    permission: op
+    trigger:
+        if arg-1 is not in {maps::*}:
+            send "&cНеизвестная карта. Сначала добавь её через /addmap." to player
+            stop
+        if arg-2 < 0:
+            send "&cБазовое время не может быть отрицательным." to player
+            stop
+        set {map.%arg-1%.baseTime} to arg-2
+        send "&aБазовое время карты '%arg-1%' установлено: %arg-2% сек." to player
+
+command /clearmaptime <text>:
+    permission: op
+    trigger:
+        if arg-1 is not in {maps::*}:
+            send "&cНеизвестная карта." to player
+            stop
+        delete {map.%arg-1%.baseTime}
+        send "&aДля карты '%arg-1%' снова используется глобальное базовое время." to player
+
 # --- Точки спавна предметов (аптечка/скорость) — необязательные, но без них предметы не появятся ---
 command /setitemspawn <text>:
     permission: op

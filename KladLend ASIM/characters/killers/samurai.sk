@@ -229,7 +229,15 @@ every 5 ticks:
         if {round.live} is true:
             loop {samurai.blessed::*}:
                 set {_z} to loop-value
+                # Превращение зомби в утопленника не является смертью сущности.
+                # Удаляем преобразованное тело из реестра, чтобы оно не оставалось
+                # активным после смены типа.
                 if {_z} is not alive:
+                    remove {_z} from {samurai.blessed::*}
+                    delete {samurai.blessedOwner.%{_z}%}
+                    delete {samurai.blessedStunnedUntil.%{_z}%}
+                else if {_z} is not a zombie:
+                    kill {_z}
                     remove {_z} from {samurai.blessed::*}
                     delete {samurai.blessedOwner.%{_z}%}
                     delete {samurai.blessedStunnedUntil.%{_z}%}
@@ -257,12 +265,19 @@ every 5 ticks:
                             else:
                                 set target of {_z} to {_owner}
 
+# Блаженный не должен превращаться в утопленника или другую сущность:
+# отменяем transform до замены entity, сохраняя регистрацию и очистку раунда.
+on zombie transforming:
+    if {samurai.blessedOwner.%event-entity%} is set:
+        cancel event
+
 # Блаженный бессмертен. Обычные удары не оглушают его.
 # Способности Стражей вызывают samuraiStunBlessed() напрямую.
 on damage:
-    if victim is a zombie:
-        if {samurai.blessedOwner.%victim%} is set:
-            cancel event
+    # Защита привязана к владельцу сущности, а не к её текущему типу:
+    # это закрывает короткое окно после превращения в утопленника.
+    if {samurai.blessedOwner.%victim%} is set:
+        cancel event
 
 # Блаженный не должен переключать агрессию на другого убийцу.
 on entity target:

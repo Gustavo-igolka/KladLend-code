@@ -10,7 +10,7 @@
 #     и за выход выжившего из игры. ---
 options:
     baseTime: 70
-    perSurvivorTime: 50
+    perSurvivorTime: 40
     killerTimeBonus: 40
 
 # Список всех персонажей-убийц. Каждый ID должен иметь собственный файл
@@ -76,9 +76,10 @@ function getSurvivorClassDisplayName(charid: text) :: text:
         return "Неизвестный класс"
 
 # --- Режим "Время": общий таймер раунда, показан всем боссбаром вместо
-#     старой системы "почини N генераторов". Формула на старте: 70 сек +
-#     50 сек за каждого живого на тот момент выжившего. Дальше меняется
-#     событиями: починка гена -10 сек, убийство выжившего +40 сек.
+#     старой системы "почини N генераторов". Формула на старте:
+#     базовое время карты (или глобальные 70 сек) + 40 сек за каждого
+#     живого на тот момент выжившего. Дальше таймер меняется событиями:
+#     починка гена -10 сек, убийство/выход выжившего +40 сек.
 #     Выжившие побеждают, когда таймер доходит до 0, а хоть кто-то жив.
 #     Если все мертвы раньше — обычная победа убийцы, таймер тут ни при чём. ---
 function updateRoundBossBar():
@@ -282,30 +283,45 @@ command /startround <text>:
             broadcast "&cДля карты '%{_map}%' нет точек выживших. Используй /setsurvivorspawn %{_map}%"
             stop
 
-        # --- Определяем убийцу: у кого больше всего злости среди тех, кто хоть что-то выбрал ---
+        # --- Сначала учитываем принудительное назначение убийцы на следующий раунд.
+        # Команда не позволяет создать несколько таких назначений одновременно.
         delete {_killer}
-        set {_maxAnger} to -1
         loop all players:
             set {_p} to loop-player
-            if {afk.%{_p}%} is not true:
-                if {killer.disabled.%{_p}%} is not true:
-                    set {_hasPref} to false
-                    if {char.maniacPref.%{_p}%} is set:
-                        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
-                            set {_hasPref} to true
-                    if {char.survivorPref.%{_p}%} is set:
-                        if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
-                            set {_hasPref} to true
-                    if {_hasPref} is true:
-                        set {_a} to 0
-                        if {anger.%{_p}%} is set:
-                            set {_a} to {anger.%{_p}%}
-                        if {_a} > {_maxAnger}:
-                            set {_maxAnger} to {_a}
-                            set {_killer} to {_p}
-                        else if {_a} = {_maxAnger}:
-                            if a random integer between 1 and 2 is 1:
+            if {asim.forceRole.%{_p}%} is "maniac":
+                if {afk.%{_p}%} is not true:
+                    if {killer.disabled.%{_p}%} is not true:
+                        if {char.maniacPref.%{_p}%} is set:
+                            if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
                                 set {_killer} to {_p}
+                                stop loop
+
+        # --- Если принудительного убийцы нет, выбираем по злости как обычно.
+        # Игрок с принудительной ролью survivor не участвует в выборе убийцы.
+        if {_killer} is not set:
+            set {_maxAnger} to -1
+            loop all players:
+                set {_p} to loop-player
+                if {asim.forceRole.%{_p}%} is not "survivor":
+                    if {afk.%{_p}%} is not true:
+                        if {killer.disabled.%{_p}%} is not true:
+                            set {_hasPref} to false
+                            if {char.maniacPref.%{_p}%} is set:
+                                if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
+                                    set {_hasPref} to true
+                            if {char.survivorPref.%{_p}%} is set:
+                                if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
+                                    set {_hasPref} to true
+                            if {_hasPref} is true:
+                                set {_a} to 0
+                                if {anger.%{_p}%} is set:
+                                    set {_a} to {anger.%{_p}%}
+                                if {_a} > {_maxAnger}:
+                                    set {_maxAnger} to {_a}
+                                    set {_killer} to {_p}
+                                else if {_a} = {_maxAnger}:
+                                    if a random integer between 1 and 2 is 1:
+                                        set {_killer} to {_p}
 
         if {_killer} is not set:
             broadcast "&cНет доступного кандидата на убийцу. Проверьте предпочтения ролей и отключение /nokiller."
@@ -377,6 +393,10 @@ command /startround <text>:
                             if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
                                 set {_sChar} to {char.survivorPref.%{_p}%}
                         set {char.%{_p}%} to {_sChar}
+
+        # Принудительные роли одноразовые: применяются только к этому старту.
+        loop all players:
+            delete {asim.forceRole.%loop-player%}
 
         set {round.participantCount} to 0
         loop all players:
@@ -541,7 +561,10 @@ command /startround <text>:
         #     Формула фиксируется один раз на старте и дальше только меняется
         #     событиями (гены -10 сек, убийства +40 сек) — не пересчитывается
         #     с нуля. ---
-        set {round.timeMax} to {@baseTime} + ({round.survivorsAlive} * {@perSurvivorTime})
+        set {_mapBaseTime} to {@baseTime}
+        if {map.%{_map}%.baseTime} is set:
+            set {_mapBaseTime} to {map.%{_map}%.baseTime}
+        set {round.timeMax} to {_mapBaseTime} + ({round.survivorsAlive} * {@perSurvivorTime})
         set {round.timeLeft} to {round.timeMax}
         updateRoundBossBar()
 
@@ -568,16 +591,28 @@ command /endround:
     trigger:
         stopRound("&aРаунд остановлен вручную.")
 
-# --- Команда переключения авто-раундов ---
-command /autoround:
+# --- Команда переключения и настройки авто-раундов ---
+command /autoround [<number>]:
     permission: op
     trigger:
+        if arg-1 is set:
+            if arg-1 < 1:
+                send "&cИнтервал должен быть от 1 до 6 минут." to player
+                stop
+            if arg-1 > 6:
+                send "&cИнтервал должен быть от 1 до 6 минут." to player
+                stop
+            set {autoround.interval} to arg-1
+            send "&aИнтервал авто-раунда установлен: %{autoround.interval}% мин." to player
+            stop
+        if {autoround.interval} is not set:
+            set {autoround.interval} to 1
         if {autoround.enabled} is true:
             set {autoround.enabled} to false
             send "&cАвто-старт раундов выключен." to player
         else:
             set {autoround.enabled} to true
-            send "&aАвто-старт раундов включён." to player
+            send "&aАвто-старт раундов включён. Интервал: %{autoround.interval}% мин." to player
 
 # --- Смерть выжившего ---
 on death of a player:
@@ -885,10 +920,17 @@ function stopRound(message: text):
         set gamemode of {_p} to adventure
         giveLobbyItems({_p})
 
-    # --- Таймер 1 минута до следующего раунда ---
+    # --- Настраиваемый интервал до следующего раунда (1–6 минут).
+    # Последние 30 секунд остаются отдельным предупреждением; при голосовании
+    # запуск голосования также начинается на этом этапе.
     if {autoround.enabled} is true:
-        broadcast "&eСледующий раунд начнётся через &c1 минуту&e!"
-        wait 30 seconds
+        if {autoround.interval} is not set:
+            set {autoround.interval} to 1
+        set {_totalSeconds} to {autoround.interval} * 60
+        set {_preWait} to {_totalSeconds} - 30
+        set {_preWaitDuration} to "%{_preWait}% seconds" parsed as timespan
+        broadcast "&eСледующий раунд начнётся через &c%{autoround.interval}% мин."
+        wait {_preWaitDuration}
         if {autoround.enabled} is true:
             if {round.active} is false:
                 broadcast "&c&lВНИМАНИЕ! &eДо начала нового раунда осталось &c30 секунд&e!"

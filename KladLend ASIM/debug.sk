@@ -108,6 +108,87 @@ command /debugmoney <number>:
         addMoney(player, arg-1)
         send "&a[DEBUG] +%arg-1% денег. Баланс: %getMoney(player)%." to player
 
+# =========================================================
+# АДМИНИСТРАТИВНЫЕ КОМАНДЫ ASIM
+# Все команды ниже доступны только OP. Изменения предпочтения персонажа
+# применяются при следующем выборе/старте раунда, не меняя активный матч.
+# =========================================================
+
+command /asimaddmoney <player> <number>:
+    permission: op
+    trigger:
+        if arg-2 <= 0:
+            send "&cКоличество должно быть больше нуля." to sender
+            stop
+        addMoney(arg-1, arg-2)
+        send "&aИгроку %arg-1% выдано %arg-2% монет. Баланс: %getMoney(arg-1)%." to sender
+        send "&aАдминистратор выдал тебе %arg-2% монет. Новый баланс: %getMoney(arg-1)%." to arg-1
+
+command /asimtakemoney <player> <number>:
+    permission: op
+    trigger:
+        if arg-2 <= 0:
+            send "&cКоличество должно быть больше нуля." to sender
+            stop
+        set {_balance} to getMoney(arg-1)
+        if {_balance} < arg-2:
+            send "&cНедостаточно средств. Баланс игрока: %{_balance}%." to sender
+            stop
+        remove arg-2 from {money.%arg-1%}
+        send "&aУ игрока %arg-1% снято %arg-2% монет. Остаток: %getMoney(arg-1)%." to sender
+        send "&cАдминистратор снял с твоего счёта %arg-2% монет. Остаток: %getMoney(arg-1)%." to arg-1
+
+command /asimunlock <player> <text>:
+    permission: op
+    trigger:
+        set {_id} to arg-2
+        if {_id} is not "denden", "necromancer", "anomaly", "project", "blind", "andrey", "mihuilong", "alexey", "ilya", "hacker", "thomas", "mayor", "sanya", "kirill", "dartikil", "detective", "samurai", "max", "lastfighter", "vladimir":
+            send "&cНеизвестный ID персонажа: %{_id}%." to sender
+            stop
+        set {character.owned.%arg-1%.%{_id}%} to true
+        send "&aПерсонаж %getCharDisplayName({_id})% разблокирован для %arg-1%." to sender
+        send "&aАдминистратор разблокировал тебе персонажа: %getCharDisplayName({_id})%." to arg-1
+
+command /asimsetchar <player> <text> <text>:
+    permission: op
+    trigger:
+        set {_role} to arg-2
+        set {_id} to arg-3
+        if {_id} is not "denden", "necromancer", "anomaly", "project", "blind", "andrey", "mihuilong", "alexey", "ilya", "hacker", "thomas", "mayor", "sanya", "kirill", "dartikil", "detective", "samurai", "max", "lastfighter", "vladimir":
+            send "&cНеизвестный ID персонажа: %{_id}%." to sender
+            stop
+        if isCharacterOwned(arg-1, {_id}) is false:
+            send "&cПерсонаж не разблокирован у игрока. Сначала используй /asimunlock %arg-1% %{_id}%." to sender
+            stop
+        if {afk.%arg-1%} is true:
+            send "&cНельзя назначить персонажа игроку в AFK." to sender
+            stop
+        if {_role} is "maniac":
+            if {killer.disabled.%arg-1%} is true:
+                send "&cУ игрока отключено участие в роли убийцы." to sender
+                stop
+            if isManiac({_id}) is false:
+                send "&cЭтот персонаж не является убийцей." to sender
+                stop
+            loop all players:
+                if loop-player is not arg-1:
+                    if {asim.forceRole.%loop-player%} is "maniac":
+                        send "&cУже назначен другой принудительный убийца: %loop-player%." to sender
+                        stop
+            set {char.maniacPref.%arg-1%} to {_id}
+            set {asim.forceRole.%arg-1%} to "maniac"
+        else if {_role} is "survivor":
+            if isManiac({_id}) is true:
+                send "&cЭтот персонаж не является выжившим." to sender
+                stop
+            set {char.survivorPref.%arg-1%} to {_id}
+            set {asim.forceRole.%arg-1%} to "survivor"
+        else:
+            send "&cРоль должна быть maniac или survivor." to sender
+            stop
+        send "&aИгроку %arg-1% назначен персонаж %getCharDisplayName({_id})% на следующий раунд." to sender
+        send "&eАдминистратор назначил тебе персонажа на следующий раунд: %getCharDisplayName({_id})%." to arg-1
+
 # Прогнать реальный unlockMilestone() для персонажа/уровня — тот же код,
 # что срабатывает от awardXP() в levels.sk, включая разлок скина
 # charid_Nm и сообщение игроку. Уровень: 25/50/75/100.
@@ -192,3 +273,7 @@ command /debugcdreset:
             delete {cd.modifier.until.%{_target}%::*}
         send "&a[DEBUG] Все множители перезарядки сброшены у всех онлайн-игроков." to player
 
+
+# Одноразовое назначение не должно оставаться в очереди, если игрок вышел до старта.
+on quit:
+    delete {asim.forceRole.%player%}
