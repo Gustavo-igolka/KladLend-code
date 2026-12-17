@@ -472,8 +472,8 @@ command /startround <text>:
 
         spawnWaitHologram({wait.maniac.spawn}, {_killerRoomInfo})
         spawnWaitHologram({wait.survivor.spawn}, {_survivorRoomInfo})
-            loop all players:
-                send localeText(loop-player, "round.prepare") to loop-player
+        loop all players:
+            send localeText(loop-player, "round.prepare") to loop-player
         if {debug.mode} is true:
             wait 2 seconds
         else:
@@ -889,8 +889,8 @@ function stopRound(message: text):
 
     # --- Таймер 1 минута до следующего раунда ---
     if {autoround.enabled} is true:
-        loop all players:
-            send localeText(loop-player, "round.next.in_one_minute") to loop-player
+    loop all players:
+        send localeText(loop-player, "round.next.in_one_minute") to loop-player
         wait 30 seconds
         if {autoround.enabled} is true:
             if {round.active} is false:
