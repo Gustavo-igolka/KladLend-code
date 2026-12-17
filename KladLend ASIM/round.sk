@@ -270,16 +270,20 @@ command /startround <text>:
         # --- /startround random — берём случайную карту из списка ---
         if {_map} is "random":
             if size of {maps::*} is 0:
-                broadcast "&cНет зарегистрированных карт (/addmap)."
+                loop all players:
+                    send localeText(loop-player, "round.error.no_maps") to loop-player
                 stop
             set {_map} to pickRandomMap()
-            broadcast "&eВыбрана случайная карта: %{_map}%"
+            loop all players:
+                send localeFormat(loop-player, "round.map.random", "%{_map}%") to loop-player
 
         if {map.%{_map}%.maniac.spawn} is not set:
-            broadcast "&cДля карты '%{_map}%' не установлена точка маньяка. Используй /setmaniacspawn %{_map}%"
+            loop all players:
+                send localeFormat(loop-player, "round.error.no_killer_spawn", "%{_map}%") to loop-player
             stop
         if size of {map.%{_map}%.survivor.spawns::*} is 0:
-            broadcast "&cДля карты '%{_map}%' нет точек выживших. Используй /setsurvivorspawn %{_map}%"
+            loop all players:
+                send localeFormat(loop-player, "round.error.no_survivor_spawns", "%{_map}%") to loop-player
             stop
 
         # --- Определяем убийцу: у кого больше всего злости среди тех, кто хоть что-то выбрал ---
@@ -308,7 +312,8 @@ command /startround <text>:
                                 set {_killer} to {_p}
 
         if {_killer} is not set:
-            broadcast "&cНет доступного кандидата на убийцу. Проверьте предпочтения ролей и отключение /nokiller."
+            loop all players:
+                send localeText(loop-player, "round.error.no_killer_candidate") to loop-player
             stop
 
 
@@ -433,11 +438,13 @@ command /startround <text>:
 
         # --- Подготовка в отдельных комнатах ожидания: 15 секунд + голограммы ---
         if {wait.maniac.spawn} is not set:
-            broadcast "&cНе установлена комната ожидания убийцы. Используй /setwaitmaniac."
+            loop all players:
+                send localeText(loop-player, "round.error.no_killer_waitroom") to loop-player
             stopRound("&cРаунд отменён: отсутствует комната ожидания убийцы.")
             stop
         if {wait.survivor.spawn} is not set:
-            broadcast "&cНе установлена комната ожидания выживших. Используй /setwaitsurvivor."
+            loop all players:
+                send localeText(loop-player, "round.error.no_survivor_waitroom") to loop-player
             stopRound("&cРаунд отменён: отсутствует комната ожидания выживших.")
             stop
 
@@ -514,7 +521,8 @@ command /startround <text>:
                 awardXP({_p}, {char.%{_p}%}, 30)
 
         if {_maniacFound} is false:
-            broadcast "&cОшибка: убийца не назначен."
+            loop all players:
+                send localeText(loop-player, "round.error.killer_not_assigned") to loop-player
             set {round.active} to false
             stop
 
@@ -536,7 +544,8 @@ command /startround <text>:
             delete {hacker.mark.%loop-player%}
         set {round.live} to true
         selectRoundModifier()
-        broadcast "&4&lРАУНД НАЧАЛСЯ &7на карте &f%{_map}%"
+        loop all players:
+            send localeFormat(loop-player, "round.started", "%{_map}%") to loop-player
 
         # --- Режим "Время": таймер вместо фиксированного числа генераторов.
         #     Формула фиксируется один раз на старте и дальше только меняется
@@ -648,7 +657,8 @@ on respawn:
                     teleport player to {_mark}
                 set gamemode of player to adventure
                 set health of player to 6
-                broadcast "&5&lИлья возродился на метке, но сильно ослаблен!"
+                loop all players:
+                    send localeText(loop-player, "mechanics.ilya.revived") to loop-player
                 addAnger(player, 1)
                 awardXP(player, "ilya", 30)
                 apply glowing to player for 15 seconds
