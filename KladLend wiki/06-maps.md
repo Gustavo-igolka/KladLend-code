@@ -7,7 +7,7 @@ title: "Карты ASIM"
 <p class="lead">Каждая карта ASIM — отдельная локация со своим лорным происхождением. Страница карты описывает историю места и его связь с общей вселенной, а не только техническую готовность к матчу.</p>
 <div class="catalog-grid">
 <a href="maps/bunker.html"><b>Бункер</b><span>Дом Ильи из Polit</span></a>
-<a href="maps/mountains.html"><b>Горы</b><span>Место Михуилонга</span></a>
+<a href="maps/mountains.html"><b>Горы</b><span>Гора Михуилонга в KladLend Polit</span></a>
 <a href="maps/the-end.html"><b>The End</b><span>Лаборатория Авангарда</span></a>
 <a href="maps/complex.html"><b>Комплекс</b><span>Водная / пиратская локация</span></a>
 <a href="maps/silver.html"><b>Серебро</b><span>Парк Одограда</span></a>
