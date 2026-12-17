@@ -16,7 +16,7 @@ title: "LMS — финальные дуэли"
   <a href="lms/apokalipsis-neo.html"><b>Apokalypse Neo</b><span>Некромансик или Незрячий против Майора</span></a>
   <a href="lms/divine-game.html"><b>Divine Game</b><span>The Project против Ратутая</span></a>
   <a href="lms/fatal-ritual.html"><b>FATAL RITUAL</b><span>Самураи Одограда против Детектива</span></a>
-  <a href="lms/broken-bond.html"><b>Broken Bond</b><span>Макс против Кирилла</span></a>
+  <a href="lms/kirill-vs-max.html"><b>Broken Bond</b><span>Макс против Кирилла</span></a>
 </div>
 <p class="source-note">Примечание: в коде Рататуй по историческим причинам использует внутренний id <code>hacker</code>. Это не отдельный персонаж. Переименование id сбросило бы сохранения игроков; у других персонажей такой особенности нет. <a href="lms/divine-game.html">Подробнее о Divine Game</a>.</p>
 
