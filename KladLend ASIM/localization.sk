@@ -77,3 +77,10 @@ function localeFormat2(p: player, key: text, replacement1: text, replacement2: t
     replace all "%1%" in {_value} with {_replacement1}
     replace all "%2%" in {_value} with {_replacement2}
     return {_value}
+
+function localeFormat3(p: player, key: text, replacement1: text, replacement2: text, replacement3: text) :: text:
+    set {_value} to localeText({_p}, {_key})
+    replace all "%1%" in {_value} with {_replacement1}
+    replace all "%2%" in {_value} with {_replacement2}
+    replace all "%3%" in {_value} with {_replacement3}
+    return {_value}
