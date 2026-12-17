@@ -11,11 +11,30 @@ function getPlayerLanguage(p: player) :: text:
 
 function localeText(p: player, key: text) :: text:
     set {_language} to getPlayerLanguage({_p})
-    set {_value} to {i18n.%{_language}%::%{_key}%}
+    if {_language} is "en":
+        set {_value} to {i18n.en::%{_key}%}
+    else:
+        set {_value} to {i18n.ru::%{_key}%}
     if {_value} is not set:
         set {_value} to {i18n.ru::%{_key}%}
     if {_value} is not set:
         return "[%{_key}%]"
+    return {_value}
+
+function localeTextFor(p: player, key: text, language: text) :: text:
+    if {_language} is "en":
+        set {_value} to {i18n.en::%{_key}%}
+    else:
+        set {_value} to {i18n.ru::%{_key}%}
+    if {_value} is not set:
+        set {_value} to {i18n.ru::%{_key}%}
+    if {_value} is not set:
+        return "[%{_key}%]"
+    return {_value}
+
+function localeFormat(p: player, key: text, replacement: text) :: text:
+    set {_value} to localeText({_p}, {_key})
+    replace all "%1%" in {_value} with {_replacement}
     return {_value}
 
 function setPlayerLanguage(p: player, language: text):
