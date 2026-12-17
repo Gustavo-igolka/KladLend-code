@@ -63,7 +63,7 @@ title: "Музыкальный архив"
     <h3>Lost Remnant</h3>
     <p>Последний Боец против МякШмяка.</p>
     <p><strong>Ожидает загрузки аудиофайла.</strong> Сюжетная пара уже зарегистрирована в коде LMS.</p>
-    <a href="/lms/lost-remnant.html">Статья о треке →</a>
+    <a href="{{ '/lms/lost-remnant.html' | relative_url }}">Статья о треке →</a>
   </section>
   <section class="audio-entry audio-pending">
     <h3>FATAL RITUAL</h3>
