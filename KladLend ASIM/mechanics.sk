@@ -378,7 +378,7 @@ on right click holding golden apple:
             set {_p} to player
             set {_last} to health of {_p}
             set {_ok} to true
-            send localeFormat({_p}, "mechanics.medkit.using", "{@medkitTime}") to {_p}
+            send localeFormat({_p}, "mechanics.medkit.using", "%{@medkitTime}%") to {_p}
             loop ({@medkitTime} * 10) times:
                 apply slowness {@useSlowLevel} to {_p} for 6 ticks
                 wait 2 ticks
@@ -419,7 +419,7 @@ on right click holding potion:
             set {_p} to player
             set {_last} to health of {_p}
             set {_ok} to true
-            send localeFormat({_p}, "mechanics.speed_item.using", "{@speedItemTime}") to {_p}
+            send localeFormat({_p}, "mechanics.speed_item.using", "%{@speedItemTime}%") to {_p}
             loop ({@speedItemTime} * 10) times:
                 apply slowness {@useSlowLevel} to {_p} for 6 ticks
                 wait 2 ticks
