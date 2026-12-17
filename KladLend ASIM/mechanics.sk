@@ -118,7 +118,7 @@ function clearCooldown(p: player, key: text):
 
 function tryCooldown(p: player, key: text, secs: number) :: boolean:
     if getCooldownRemaining({_p}, {_key}) > 0:
-        send "&cЕщё не восстановилось, подожди немного." to {_p}
+        send localeText({_p}, "mechanics.cooldown.not_ready") to {_p}
         return false
     setCooldownRemaining({_p}, {_key}, {_secs})
     return true
@@ -188,7 +188,7 @@ on damage:
         if {char.%victim%} is "thomas":
             if {thomas.resistActive.%victim%} is true:
                 thomasEndResist(victim)
-                send "&cПолученный урон прервал Стойкость!" to victim
+                send localeText(victim, "mechanics.thomas.resist_interrupted") to victim
     # --- Возрождение Ильи без смерти: перехватываем только смертельный урон ---
     if victim is a player:
         if {round.active} is true:
@@ -212,7 +212,8 @@ on damage:
                                         teleport victim to {_mark}
                                     set gamemode of victim to adventure
                                     set health of victim to 6
-                                    broadcast "&5&lИлья возродился на метке, но сильно ослаблен!"
+                                    loop all players:
+                                        send localeText(loop-player, "mechanics.ilya.revived") to loop-player
                                     addAnger(victim, 1)
                                     awardXP(victim, "ilya", 30)
                                     apply glowing to victim for 15 seconds
@@ -267,37 +268,37 @@ function countAliveGuards() :: number:
 
 function stunPlayer(p: player, duration: timespan):
     if {lastfighter.rageActive.%{_p}%} is true:
-        send "&4Ярость защищает тебя от оглушения!" to {_p}
+        send localeText({_p}, "mechanics.stun.rage_block") to {_p}
         stop
     if {samurai.grabbing.%{_p}%} is true:
-        send "&5Захват защищает Самурая от оглушения!" to {_p}
+        send localeText({_p}, "mechanics.stun.grab_block") to {_p}
         stop
     if {samurai.stunImmune.%{_p}%} is true:
-        send "&5Переключение защитило Самурая от оглушения!" to {_p}
+        send localeText({_p}, "mechanics.stun.switch_block") to {_p}
         stop
     if {stunShield.%{_p}%} is true:
-        send "&5Щит поглотил оглушение!" to {_p}
+        send localeText({_p}, "mechanics.stun.shield_block") to {_p}
         stop
     if {project.stunImmune.%{_p}%} is true:
-        send "&5Телепорт защитил Проект от оглушения!" to {_p}
+        send localeText({_p}, "mechanics.stun.project_block") to {_p}
         stop
     if {blocking.%{_p}%} is true:
-        send "&5Дыхание сработало! Оглушение отражено." to {_p}
+        send localeText({_p}, "mechanics.stun.breath_reflect") to {_p}
         maniacBoost({_p}, 5, 2)
         stop
     # Оглушение срывает подготовку/бег Макса; отбрасывание не выставляет этот флаг.
     if {char.%{_p}%} is "max":
         if {max.locked.%{_p}%} is true:
             set {max.interrupted.%{_p}%} to true
-            send "&cТвоё действие прервано оглушением!" to {_p}
+            send localeText({_p}, "mechanics.stun.action_interrupted") to {_p}
     # Прерываем активный каст Проекта внешним оглушением.
     if {project.channeling.%{_p}%} is true:
         delete {project.channeling.%{_p}%}
-        send "&cДействие Проекта прервано оглушением!" to {_p}
+        send localeText({_p}, "mechanics.stun.project_interrupted") to {_p}
 
     set {stunned.%{_p}%} to true
     apply weakness 10 to {_p} for {_duration}
-    send "&5Ты оглушён!" to {_p}
+    send localeText({_p}, "mechanics.stun.applied") to {_p}
 
     # Жёсткая заморозка скорости на весь срок стана.
     # Дополнительно движение блокируется событием on player move ниже.
@@ -306,17 +307,18 @@ function stunPlayer(p: player, duration: timespan):
     # чтобы флаг стана сохранялся до конца всей длительности оглушения.
     wait {_duration}
     delete {stunned.%{_p}%}
-    send "&5Оглушение прошло." to {_p}
+    send localeText({_p}, "mechanics.stun.ended") to {_p}
 
     set {_guards} to countAliveGuards()
     set {_shieldSeconds} to 4 + ({_guards} * 2)
     set {_shieldDuration} to {_shieldSeconds} * 1 second
     set {stunShield.%{_p}%} to true
     apply glowing to {_p} for {_shieldDuration}
-    broadcast "&b🛡 Убийца получил щит от станов на %{_shieldSeconds}% сек! (живых стражей: %{_guards}%)"
+    loop all players:
+        send localeFormat2(loop-player, "mechanics.stun.shield_gained", "%{_shieldSeconds}%", "%{_guards}%") to loop-player
     wait {_shieldDuration}
     delete {stunShield.%{_p}%}
-    send "&b✔ Щит от станов спал." to {_p}
+    send localeText({_p}, "mechanics.stun.shield_ended") to {_p}
 
 # --- ЖЁСТКАЯ БЛОКИРОВКА СТАНА ---
 # walk speed = 0 сам по себе не запрещает все перемещения:
@@ -328,10 +330,10 @@ on player move:
 
 function staggerPlayer(p: player, duration: timespan):
     set {staggered.%{_p}%} to true
-    send "&eТы ошеломлён — способности временно недоступны!" to {_p}
+    send localeText({_p}, "mechanics.stun.dazed") to {_p}
     wait {_duration}
     delete {staggered.%{_p}%}
-    send "&a✔ Ошеломление прошло." to {_p}
+    send localeText({_p}, "mechanics.stun.dazed_ended") to {_p}
 
 # ---------------------------------------------------------
 # ПРЕДМЕТЫ НА КАРТЕ
@@ -364,7 +366,7 @@ on right click holding golden apple:
         # cancel — чтобы ваниль не начала есть яблоко сама (иначе съест и даст свои эффекты)
         cancel event
         if {char.%player%} is "kirill":
-            send "&cПассивка «Железо»: лечение извне на тебя не действует." to player
+            send localeText(player, "mechanics.iron.passive_block") to player
             stop
         if isManiac({char.%player%}) is false:
             # защита от двойного срабатывания / повторного клика во время использования
@@ -376,7 +378,7 @@ on right click holding golden apple:
             set {_p} to player
             set {_last} to health of {_p}
             set {_ok} to true
-            send "&aИспользуешь Аптечку ({@medkitTime} сек)... не получай урон и не меняй предмет!" to {_p}
+            send localeFormat({_p}, "mechanics.medkit.using", "{@medkitTime}") to {_p}
             loop ({@medkitTime} * 10) times:
                 apply slowness {@useSlowLevel} to {_p} for 6 ticks
                 wait 2 ticks
@@ -394,9 +396,9 @@ on right click holding golden apple:
             if {_ok} is true:
                 heal {_p} by 6
                 remove 1 golden apple named "&aАптечка (предмет)" from {_p}
-                send "&aИспользована Аптечка! +6 сердец." to {_p}
+                send localeText({_p}, "mechanics.medkit.used") to {_p}
             else:
-                send "&cИспользование Аптечки прервано!" to {_p}
+                send localeText({_p}, "mechanics.medkit.interrupted") to {_p}
 
 on right click holding potion:
     if {max.captured.%player%} is true:
@@ -417,7 +419,7 @@ on right click holding potion:
             set {_p} to player
             set {_last} to health of {_p}
             set {_ok} to true
-            send "&bИспользуешь предмет Скорость ({@speedItemTime} сек)... не получай урон и не меняй предмет!" to {_p}
+            send localeFormat({_p}, "mechanics.speed_item.using", "{@speedItemTime}") to {_p}
             loop ({@speedItemTime} * 10) times:
                 apply slowness {@useSlowLevel} to {_p} for 6 ticks
                 wait 2 ticks
@@ -435,6 +437,6 @@ on right click holding potion:
             if {_ok} is true:
                 apply speed 1 to {_p} for 10 seconds
                 remove 1 potion named "&bСкорость (предмет)" from {_p}
-                send "&bИспользован предмет Скорость! Speed I на 10 сек." to {_p}
+                send localeText({_p}, "mechanics.speed_item.used") to {_p}
             else:
-                send "&cИспользование предмета Скорость прервано!" to {_p}
+                send localeText({_p}, "mechanics.speed_item.interrupted") to {_p}
