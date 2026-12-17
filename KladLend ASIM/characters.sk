@@ -129,29 +129,29 @@ function chooseCharacter(p: player, role: text, charid: text):
     if {_charid} is "vladimir":
         if isCharacterOwned({_p}, {_charid}) is false:
             if {winterpass.eventEnded} is not true:
-                send "&cВо время зимнего ивента Владимира можно получить через зимний пропуск." to {_p}
+                send localeText({_p}, "character.vladimir.winterpass") to {_p}
                 stop
             if {vladimir.shopPrice} is not set:
-                send "&cЦена Владимира ещё не настроена администрацией." to {_p}
+                send localeText({_p}, "character.vladimir.price_unset") to {_p}
                 stop
     set {_price} to getCharacterPrice({_charid})
     if isCharacterOwned({_p}, {_charid}) is false:
         set {_balance} to getMoney({_p})
         if {_balance} < {_price}:
-            send "&cНедостаточно монет! Нужно: %{_price}%, у тебя: %{_balance}%." to {_p}
+            send localeFormat2({_p}, "character.purchase.insufficient", "%{_price}%", "%{_balance}%") to {_p}
             stop
         if {money.%{_p}%} is not set:
             set {money.%{_p}%} to 0
         remove {_price} from {money.%{_p}%}
         set {character.owned.%{_p}%.%{_charid}%} to true
-        send "&aПерсонаж %getCharDisplayName({_charid})% куплен за %{_price}% монет!" to {_p}
+        send localeFormat2({_p}, "character.purchase.success", getCharDisplayName({_charid}), "%{_price}%") to {_p}
 
     if {_role} is "maniac":
         set {char.maniacPref.%{_p}%} to {_charid}
-        send "&aПредпочтение убийцы сохранено: %getCharDisplayName({_charid})%. Персонаж будет выдан при старте раунда." to {_p}
+        send localeFormat({_p}, "character.preference.killer", getCharDisplayName({_charid})) to {_p}
     else:
         set {char.survivorPref.%{_p}%} to {_charid}
-        send "&aПредпочтение выжившего сохранено: %getCharDisplayName({_charid})%. Персонаж будет выдан при старте раунда." to {_p}
+        send localeFormat({_p}, "character.preference.survivor", getCharDisplayName({_charid})) to {_p}
     close {_p}'s inventory
 
 function openManiacChoiceMenu(p: player):
@@ -509,15 +509,15 @@ command /vladimirunlock <player>:
     permission: op
     trigger:
         set {character.owned.%arg-1%.vladimir} to true
-        send "&aВладимир разблокирован!" to arg-1
-        send "&aВладимир выдан игроку %arg-1%." to sender
+        send localeText(arg-1, "character.vladimir.unlocked") to arg-1
+        send localeFormat(sender, "character.vladimir.granted", "%arg-1%") to sender
 
 # Цена обычной покупки Владимира после завершения зимнего ивента.
 command /setvladimirprice <number>:
     permission: op
     trigger:
         if arg-1 < 1:
-            send "&cЦена должна быть не меньше 1 монеты." to sender
+            send localeText(sender, "character.vladimir.price_min") to sender
             stop
         set {vladimir.shopPrice} to arg-1
-        send "&aЦена Владимира установлена: %arg-1% монет." to sender
+        send localeFormat(sender, "character.vladimir.price_set", "%arg-1%") to sender
