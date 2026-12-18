@@ -6,11 +6,7 @@
 options:
     thomasBeamRange: 25
     dartMaxSlow: 5
-
-options:
     dartBlastRadius: 4
-
-options:
     dartBlastDamage: 3
 
 # DARTIKIL — выживший, класс «страж» (хп на старте 6–9 сердец, см. characters.sk)
