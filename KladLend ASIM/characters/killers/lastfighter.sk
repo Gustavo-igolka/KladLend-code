@@ -339,7 +339,7 @@ on right click holding nether star:
             if {lastfighter.rageDuration.%player%} is not set:
                 set {lastfighter.rageDuration.%player%} to 30
             set {_duration} to {lastfighter.rageDuration.%player%}
-            set {_durationTime} to {_duration} seconds
+            set {_durationTime} to "%{_duration}% seconds" parsed as timespan
             set {_nextDuration} to {_duration} - 5
             if {_nextDuration} < 20:
                 set {_nextDuration} to 20
