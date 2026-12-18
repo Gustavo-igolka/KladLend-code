@@ -38,6 +38,8 @@ jobs:
           path: ./_site
 
   deploy:
+    # Ветка wiki-rewrite проверяет сборку, но не публикует черновик в Pages.
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
