@@ -4,6 +4,7 @@
 # =========================================================
 
 options:
+    thomasBeamRange: 25
     dartMaxSlow: 5
 
 options:
