@@ -224,7 +224,7 @@ command /debugaddskin <text> <text> <text>:
     trigger:
         set {_skinid} to arg-1
         set {_charid} to arg-2
-        set {_url} to arg-3%
+        set {_url} to arg-3
         set {_display} to "%{_skinid}%"
         replace all "_" with " " in {_display}
         addCustomSkinBackupEntry("%{_skinid}%", "%{_charid}%", "%{_display}%", 0, "%{_url}%", "classic")
