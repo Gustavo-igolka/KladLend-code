@@ -288,7 +288,8 @@ function kirillPerformDash(p: player, resolvedMode: text):
         # сквозь убийцу при высокой скорости или просадке TPS.
         set {_collided} to false
         loop 4 times:
-            set {_fraction} to loop-number / 4
+            set {_sampleIndex} to loop-number
+            set {_fraction} to {_sampleIndex} / 4
             set {_sampleX} to (x-coordinate of {_previous}) + (((x-coordinate of {_current}) - (x-coordinate of {_previous})) * {_fraction})
             set {_sampleY} to (y-coordinate of {_previous}) + (((y-coordinate of {_current}) - (y-coordinate of {_previous})) * {_fraction})
             set {_sampleZ} to (z-coordinate of {_previous}) + (((z-coordinate of {_current}) - (z-coordinate of {_previous})) * {_fraction})
