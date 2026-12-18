@@ -1,0 +1,74 @@
+# =========================================================
+# ВЫЖИВШИЙ — ANDREY
+# Индивидуальная реализация персонажа.
+# =========================================================
+
+# АНДРЕЙ (выживший)
+# ---------------------------------------------------------
+
+on right click holding potion:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    cancel event
+    if name of player's tool is "&aЗелье скорости":
+        if {char.%player%} is "andrey":
+            if tryCooldown(player, "andrey_speed", 50) is true:
+                remove slowness from player
+                apply speed 1 to player for 10 seconds
+                send "&aИспользовано: Зелье скорости" to player
+                addAnger(player, 0.5)
+                awardXP(player, "andrey", 15)
+                progressWinterPassQuest(player, "andrey", "potion", 1)
+                wait 50 seconds
+                send "&a✔ Зелье скорости снова готово!" to player
+
+on right click holding potion:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    cancel event
+    if name of player's tool is "&eЗелье стойкости":
+        if {char.%player%} is "andrey":
+            if tryCooldown(player, "andrey_resist", 50) is true:
+                set {andrey.invincible.%player%} to true
+                apply slowness 5 to player for 10 seconds
+                send "&eИспользовано: Зелье стойкости — полная неуязвимость на 10 сек!" to player
+                addAnger(player, 0.5)
+                awardXP(player, "andrey", 15)
+                progressWinterPassQuest(player, "andrey", "potion", 1)
+                progressWinterPassQuest(player, "andrey", "resist", 1)
+                wait 10 seconds
+                delete {andrey.invincible.%player%}
+                wait 40 seconds
+                send "&a✔ Зелье стойкости снова готово!" to player
+
+on right click holding potion:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    cancel event
+    if name of player's tool is "&fЗелье невидимости":
+        if {char.%player%} is "andrey":
+            if tryCooldown(player, "andrey_invis", 40) is true:
+                apply invisibility to player for 10 seconds
+                send "&fИспользовано: Зелье невидимости" to player
+                addAnger(player, 0.5)
+                awardXP(player, "andrey", 15)
+                progressWinterPassQuest(player, "andrey", "potion", 1)
+                wait 40 seconds
+                send "&a✔ Зелье невидимости снова готово!" to player
+
+# ---------------------------------------------------------

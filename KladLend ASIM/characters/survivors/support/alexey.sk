@@ -1,0 +1,83 @@
+# =========================================================
+# ВЫЖИВШИЙ — ALEXEY
+# Индивидуальная реализация персонажа.
+# =========================================================
+
+# АЛЕКСЕЙ (выживший)
+# ---------------------------------------------------------
+
+on right click holding splash potion:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    cancel event
+    if name of player's tool is "&dЗелье исцеления":
+        if {char.%player%} is "alexey":
+            if tryCooldown(player, "alexey_heal", 60) is true:
+                # В БР нет союзников — АОЕ-хил всех рядом лечил бы и
+                # противников, поэтому там лечим только себя
+                if {event.misha.br_active} is true:
+                    if health of player < max health of player:
+                        heal player by 1
+                        send "&dИспользовано: Зелье исцеления (только на себя)" to player
+                        addAnger(player, 0.5)
+                        awardXP(player, "alexey", 15)
+                    else:
+                        send "&dИспользовано: Зелье исцеления" to player
+                else:
+                    set {_healedCount} to 0
+                    loop all players within 4 blocks of player:
+                        if loop-player is not player:
+                            if {alive.%loop-player%} is true:
+                                if isManiac({char.%loop-player%}) is false:
+                                    if {char.%loop-player%} is not "kirill":
+                                        if health of loop-player < max health of loop-player:
+                                            add 1 to {_healedCount}
+                    loop all players within 4 blocks of player:
+                        # МякШмяк лечит себя на 1 сердце, союзников — на 3.
+                        if loop-player is player:
+                            heal loop-player by 1
+                        else:
+                            if {alive.%loop-player%} is true:
+                                if isManiac({char.%loop-player%}) is false:
+                                    if {char.%loop-player%} is not "kirill":
+                                        heal loop-player by 3
+                    send "&dИспользовано: Зелье исцеления" to player
+                    if {_healedCount} > 0:
+                        progressWinterPassQuest(player, "alexey", "heal_ally", {_healedCount})
+                        addAnger(player, 0.5 * {_healedCount})
+                        awardXP(player, "alexey", 15 * {_healedCount})
+                give splash potion named "&dЗелье исцеления" to player
+                wait 60 seconds
+                send "&a✔ Зелье исцеления снова готово!" to player
+
+on right click holding sugar:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if name of player's tool is "&5Рывок":
+        if {char.%player%} is "alexey":
+            if tryCooldown(player, "alexey_pearl", 40) is true:
+                set {_nearKiller} to false
+                loop all players within 6 blocks of player:
+                    if isManiac({char.%loop-player%}) is true:
+                        if {alive.%loop-player%} is true:
+                            set {_nearKiller} to true
+                if {_nearKiller} is true:
+                    progressWinterPassQuest(player, "alexey", "dash_near", 1)
+                apply speed 4 to player for 3 seconds
+                send "&dИспользовано: Рывок" to player
+                addAnger(player, 0.5)
+                awardXP(player, "alexey", 15)
+                wait 40 seconds
+                send "&a✔ Рывок снова готов!" to player
+
+# ---------------------------------------------------------

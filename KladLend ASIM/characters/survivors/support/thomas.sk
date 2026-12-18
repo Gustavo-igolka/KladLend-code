@@ -1,0 +1,217 @@
+# =========================================================
+# ВЫЖИВШИЙ — THOMAS
+# Индивидуальная реализация персонажа.
+# =========================================================
+
+options:
+    thomasBeamRange: 25
+
+# ТОМАС — выживший, класс поддержки
+# ---------------------------------------------------------
+
+# Три способности — мгновенные лучи (как Магический лук Некромансика), стрел нет.
+# Предметы остаются луками, но по ПКМ стреляет не стрела, а луч: цель в прицеле,
+# дальность {@thomasBeamRange} блоков. Для луча используется увеличенный hitbox.
+#   Лук: Скорость   (КД 25) — союзник: Speed I + поглощение на 3 сек
+#   Лук: Замедление (КД 25) — убийца: замедление + свечение 5 сек + ошеломление 4 сек
+#   Лук: Стойкость  (КД 35) — союзник: Resistance IV до 7 сек; Томас получает Slowness IV
+#   и не может двигаться. Промах по Стойкости не тратит перезарядку.
+# В Батл Рояле (event.sk) союзников нет: баф Скорости/Стойкости уходит самому Томасу,
+# а луч Замедления бьёт любого другого игрока.
+
+function thomasBeam(p: player, len: number):
+    loop floor({_len}) times:
+        execute console command "/execute as %{_p}% at @s anchored eyes run particle minecraft:dust{color:[0.2,0.8,1.0],scale:1} ^ ^ ^%loop-number% 0 0 0 0 2 force"
+
+# Цель луча Томаса. Увеличенный ray size расширяет хитбоксы целей вокруг прицела.
+function thomasTarget(p: player, kind: text) :: entity:
+    delete {_found}
+    set {_t} to target entity of {_p} with ray size 1
+    if {_t} is a player:
+        if {_t} is not {_p}:
+            if distance between {_p} and {_t} <= {@thomasBeamRange}:
+                if {_kind} is "ally":
+                    if isManiac({char.%{_t}%}) is false:
+                        set {_found} to {_t}
+                else:
+                    if isManiac({char.%{_t}%}) is true:
+                        set {_found} to {_t}
+                    else if {event.misha.br_active} is true:
+                        set {_found} to {_t}
+    else if {samurai.blessedOwner.%{_t}%} is set:
+        if distance between {_p} and {_t} <= {@thomasBeamRange}:
+            set {_found} to {_t}
+    else if {dummy.kind.%{_t}%} is set:
+        if distance between {_p} and {_t} <= {@thomasBeamRange}:
+            if {_kind} is "ally":
+                if {dummy.kind.%{_t}%} is "survivor":
+                    set {_found} to {_t}
+            else:
+                if {dummy.kind.%{_t}%} is "maniac":
+                    set {_found} to {_t}
+    return {_found}
+
+function thomasEndResist(p: player):
+    set {_target} to {thomas.resistTarget.%{_p}%}
+    delete {thomas.resistActive.%{_p}%}
+    delete {thomas.resistTarget.%{_p}%}
+    delete {thomas.resistToken.%{_p}%}
+    if {_p} is online:
+        remove slowness from {_p}
+    if {_target} is set:
+        if {_target} is alive:
+            remove resistance from {_target}
+
+# Томас фиксируется на выбранной цели максимум на 7 секунд.
+# Потеря прямой видимости, смерть/выход цели или любой полученный урон прерывают эффект.
+function thomasResist(p: player, t: entity):
+    set {_token} to now
+    set {thomas.resistActive.%{_p}%} to true
+    set {thomas.resistTarget.%{_p}%} to {_t}
+    set {thomas.resistToken.%{_p}%} to {_token}
+    apply slowness 4 to {_p} for 7 seconds
+    apply resistance 4 to {_t} for 7 seconds
+    send "&bТы закрепился на союзнике. Удерживай его в поле зрения 7 секунд!" to {_p}
+    if {_t} is a player:
+        send "&bТомас поддерживает тебя: Resistance IV на 7 секунд." to {_t}
+    else:
+        send "&b[DUMMY] Томас: Resistance IV на манекене на срок до 7 сек." to {_p}
+
+    loop 140 times:
+        wait 1 tick
+        if {thomas.resistToken.%{_p}%} is not {_token}:
+            stop loop
+        if {_p} is not online:
+            thomasEndResist({_p})
+            stop loop
+        if {_t} is a player:
+            if {_t} is not online:
+                thomasEndResist({_p})
+                stop loop
+        if {_t} is not alive:
+            thomasEndResist({_p})
+            if {_p} is online:
+                send "&cСоюзник больше не может поддерживать связь. Способность прервана." to {_p}
+            stop loop
+        if {_p} has no direct line of sight to {_t}:
+            thomasEndResist({_p})
+            send "&cТы потерял союзника из виду. Способность прервана." to {_p}
+            stop loop
+
+    if {thomas.resistToken.%{_p}%} is {_token}:
+        thomasEndResist({_p})
+        send "&aПоддержка завершена." to {_p}
+
+# Во время Стойкости Томас физически не может перемещаться.
+on player move:
+    if {thomas.resistActive.%player%} is true:
+        cancel event
+
+function thomasApply(p: player, t: entity, type: text):
+    if {_t} is a player:
+        addAnger({_p}, 0.5)
+        awardXP({_p}, "thomas", 15)
+        if {_type} is "speed":
+            if isManiac({char.%{_t}%}) is false:
+                progressWinterPassQuest({_p}, "thomas", "bow_speed", 1)
+            if {event.misha.br_active} is true:
+                apply speed 1 to {_p} for 3 seconds
+                apply absorption 1 to {_p} for 3 seconds
+                send "&bБатл Рояль: баф уходит тебе — Скорость + Оверхил!" to {_p}
+            else:
+                apply speed 1 to {_t} for 3 seconds
+                apply absorption 1 to {_t} for 3 seconds
+                send "&bЛуч попал: союзник получил Скорость + Оверхил!" to {_p}
+                send "&bПолучен баф: Скорость + Оверхил!" to {_t}
+        else if {_type} is "slow":
+            if isManiac({char.%{_t}%}) is true:
+                progressWinterPassQuest({_p}, "thomas", "bow_slow", 1)
+            send "&bЛуч попал: замедление, подсветка и ошеломление!" to {_p}
+            apply slowness 1 to {_t} for 5 seconds
+            if {_t} is a player:
+                set {thomas.slowUntil.%{_t}%} to now + 5 seconds
+            apply glowing to {_t} for 5 seconds
+            staggerPlayer({_t}, 4 seconds)
+    else if {dummy.kind.%{_t}%} is set:
+        if {_type} is "speed":
+            apply speed 1 to {_t} for 3 seconds
+            apply absorption 1 to {_t} for 3 seconds
+            send "&b[DUMMY] Томас: баф Скорость 1 + Оверхил на 3 сек." to {_p}
+        else if {_type} is "slow":
+            apply slowness 1 to {_t} for 5 seconds
+            apply glowing to {_t} for 5 seconds
+            send "&b[DUMMY] Томас: замедление 1 + подсветка 5 сек + ошеломление 4 сек." to {_p}
+            dummyStatus({_t}, "&e[ОШЕЛОМЛЁН]", 4 seconds)
+
+function thomasCast(p: player, type: text):
+    if {_type} is "speed":
+        set {_key} to "thomas_speed"
+        set {_cd} to 25
+        set {_kind} to "ally"
+        set {_ready} to "&a✔ Лук скорости снова готов!"
+    else if {_type} is "slow":
+        set {_key} to "thomas_slow"
+        set {_cd} to 25
+        set {_kind} to "enemy"
+        set {_ready} to "&a✔ Лук замедления снова готов!"
+    else:
+        set {_key} to "thomas_resist"
+        set {_cd} to 35
+        set {_kind} to "ally"
+        set {_ready} to "&a✔ Лук стойкости снова готов!"
+
+    if {_type} is "resist":
+        # В Батл Рояле союзников нет: сохраняем личный баф, теперь Resistance IV.
+        if {event.misha.br_active} is true:
+            if tryCooldown({_p}, {_key}, {_cd}) is true:
+                apply resistance 4 to {_p} for 7 seconds
+                send "&bБатл Рояль: Стойкость IV на 7 секунд." to {_p}
+                set {_wait} to {_cd} * 1 second
+                wait {_wait}
+                send colored {_ready} to {_p}
+            stop
+        # Если способность ещё на перезарядке, не выдаём ложное сообщение о промахе.
+        if getCooldownRemaining({_p}, "thomas_resist") > 0:
+            send "&cЕщё не восстановилось, подожди немного." to {_p}
+            stop
+        set {_target} to thomasTarget({_p}, "ally")
+        if {_target} is set:
+            if tryCooldown({_p}, {_key}, {_cd}) is true:
+                thomasBeam({_p}, distance between {_p} and {_target})
+                if {_target} is a player:
+                    addAnger({_p}, 0.5)
+                    awardXP({_p}, "thomas", 15)
+                thomasResist({_p}, {_target})
+        else:
+            thomasBeam({_p}, {@thomasBeamRange})
+            send "&7Луч ушёл в пустоту. Перезарядка не потрачена." to {_p}
+        stop
+
+    if tryCooldown({_p}, {_key}, {_cd}) is true:
+        set {_target} to thomasTarget({_p}, {_kind})
+        if {_target} is set:
+            thomasBeam({_p}, distance between {_p} and {_target})
+            thomasApply({_p}, {_target}, {_type})
+        else:
+            thomasBeam({_p}, {@thomasBeamRange})
+            send "&7Луч ушёл в пустоту." to {_p}
+        set {_wait} to {_cd} * 1 second
+        wait {_wait}
+        send colored {_ready} to {_p}
+
+on right click holding bow:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if {char.%player%} is "thomas":
+        cancel event
+        if name of player's tool is "&bЛук: Скорость":
+            thomasCast(player, "speed")
+        else if name of player's tool is "&bЛук: Замедление":
+            thomasCast(player, "slow")
+        else if name of player's tool is "&bЛук: Стойкость":
+            thomasCast(player, "resist")

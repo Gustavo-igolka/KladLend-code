@@ -1,0 +1,134 @@
+# =========================================================
+# ВЫЖИВШИЙ — МИХУИЛОНГ
+# Индивидуальная реализация персонажа.
+# =========================================================
+
+# МИХУИЛОНГ (выживший)
+# ---------------------------------------------------------
+
+function getGuardStunDuration(charid: text) :: timespan:
+    set {_base} to 5
+    if {_charid} is "ilya":
+        set {_base} to 7
+    else if {_charid} is "mayor":
+        set {_base} to 4.5
+
+    set {_guardsCount} to 0
+    loop all players:
+        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil":
+            add 1 to {_guardsCount}
+
+    if {_guardsCount} <= 1:
+        set {_seconds} to {_base}
+    else:
+        set {_seconds} to {_base} - (({_guardsCount} - 1) * 0.5)
+
+    if {_seconds} < 1:
+        set {_seconds} to 1
+
+    return "%{_seconds}% seconds" parsed as timespan
+
+on damage:
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if attacker is a player:
+        if victim is a player:
+            if name of attacker's tool is "&9Меч оглушения":
+                if {char.%attacker%} is "mihuilong":
+                    if isManiac({char.%victim%}) is true:
+                        cancel event
+                        if tryCooldown(attacker, "mihu_stun", 40) is true:
+                            send "&9Ты оглушил маньяка!" to attacker
+                            if winterCanStun(victim) is true:
+                                progressWinterPassQuest(attacker, "mihuilong", "stun", 1)
+                            stunPlayer(victim, getGuardStunDuration("mihuilong"))
+                            apply slowness 2 to attacker for 2 seconds
+                            addAnger(attacker, 1)
+                            awardXP(attacker, "mihuilong", 30)
+        else if victim is a zombie:
+            if {samurai.blessedOwner.%victim%} is set:
+                if {char.%attacker%} is "mihuilong":
+                    if name of attacker's tool is "&9Меч оглушения":
+                        cancel event
+                        if tryCooldown(attacker, "mihu_stun", 40) is true:
+                            samuraiStunBlessed(victim, getGuardStunDuration("mihuilong"))
+                            send "&9Ты оглушил Блаженного!" to attacker
+
+on left click:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if {round.active} is true:
+        if name of player's tool is "&9Меч оглушения":
+            if {char.%player%} is "mihuilong":
+                tryCooldown(player, "mihu_stun", 40)
+
+on right click holding potion:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    cancel event
+    if name of player's tool is "&aЗелье исцеления":
+        if {char.%player%} is "mihuilong":
+            if {mihuilong.heals.%player%} > 0:
+                heal player by 3
+                progressWinterPassQuest(player, "mihuilong", "heal_self", 1)
+                remove 1 from {mihuilong.heals.%player%}
+                send "&aИсцеление использовано. Осталось: %{mihuilong.heals.%player%}%" to player
+                addAnger(player, 0.5)
+                awardXP(player, "mihuilong", 15)
+            else:
+                send "&cЗелья исцеления закончились на этот раунд." to player
+
+on damage:
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if attacker is a player:
+        if victim is a player:
+            if isManiac({char.%attacker%}) is true:
+                if attacker's tool is stone sword:
+                    if {stunned.%attacker%} is true:
+                        cancel event
+                        stop
+                    if {staggered.%attacker%} is true:
+                        cancel event
+                        stop
+                    if {anomaly.stalking.%attacker%} is true:
+                        cancel event
+                        stop
+                    if tryCooldown(attacker, "maniac_melee", 3) is false:
+                        cancel event
+                    else:
+                        resetBloodlust(attacker)
+                        if {char.%attacker%} is "blind":
+                            sporeInfect(victim)
+
+on left click:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if {round.active} is true:
+        if player's tool is stone sword:
+            if isManiac({char.%player%}) is true:
+                if {stunned.%player%} is not true:
+                    if {staggered.%player%} is not true:
+                        if {anomaly.stalking.%player%} is not true:
+                            tryCooldown(player, "maniac_melee", 3)
+
+# ---------------------------------------------------------

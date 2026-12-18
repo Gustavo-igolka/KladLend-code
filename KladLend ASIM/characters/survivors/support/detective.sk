@@ -1,0 +1,150 @@
+# =========================================================
+# ВЫЖИВШИЙ — DETECTIVE
+# Индивидуальная реализация персонажа.
+# =========================================================
+
+# ДЕТЕКТИВ — поддержка / контроль через исследование и голема
+# =========================================================
+
+# Подзорная труба используется только как кнопка способности.
+on right click holding spyglass:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if name of player's tool is "&bИсследование":
+        cancel event
+        if {char.%player%} is not "detective":
+            stop
+        if {round.active} is true:
+            if {round.live} is not true:
+                stop
+            if {alive.%player%} is not true:
+                stop
+        if {stunned.%player%} is true:
+            send "&cТы оглушён и не можешь использовать способности!" to player
+            stop
+        if {staggered.%player%} is true:
+            send "&eТы ошеломлён и не можешь использовать способности!" to player
+            stop
+        if tryCooldown(player, "detective_research", 45) is true:
+            # Один общий источник не позволяет нескольким срабатываниям этого баффа складываться.
+            set {_source} to "detective_research"
+            set {_affected} to 1
+            # Детектив получает одно очко исследования за самого себя.
+            if {detective.research.%player%} < 12:
+                add 1 to {detective.research.%player%}
+            delete {_affectedPlayers::*}
+            loop all players:
+                set {_target} to loop-player
+                # Детектив не усиливает себя; убийца исключается и по роли, и по round.maniac.
+                if {_target} is not player:
+                    if {_target} is not {round.maniac}:
+                        if {char.%{_target}%} is set:
+                            if isManiac({char.%{_target}%}) is false:
+                                if {alive.%{_target}%} is true:
+                                    if distance between player and {_target} <= 5:
+                                        add 1 to {_affected}
+                                        add {_target} to {_affectedPlayers::*}
+                                        if {detective.research.%player%} < 12:
+                                            add 1 to {detective.research.%player%}
+                                        setCooldownModifier({_target}, {_source}, "all_except_detective", 1.5, 5)
+                                        send "&bДетектив ускорил восстановление твоих способностей на 5 секунд." to {_target}
+            progressWinterPassQuest(player, "detective", "research", 1)
+            send "&bИсследование завершено. Целей исследования: %{_affected}%. Очки исследования: %{detective.research.%player%}%/12." to player
+            awardXP(player, "detective", 20)
+            # Снимаем именно источник Детектива, не затрагивая другие модификаторы перезарядки.
+            wait 5 seconds
+            loop {_affectedPlayers::*}:
+                set {_target} to loop-value
+                # Если другой Детектив обновил общий бафф, не снимаем его раньше срока.
+                if {cd.modifier.until.%{_target}%.%{_source}%.all_except_detective} is set:
+                    if {cd.modifier.until.%{_target}%.%{_source}%.all_except_detective} <= now:
+                        delete {cd.modifier.until.%{_target}%.%{_source}%.all_except_detective}
+                        delete {cd.modifier.rate.%{_target}%.%{_source}%.all_except_detective}
+                        remove "all_except_detective" from {cd.modifierKeys.%{_target}%.%{_source}%::*}
+                        remove {_source} from {cd.modifierSources.%{_target}%::*}
+                        delete {cd.modifierKeys.%{_target}%.%{_source}%::*}
+
+# Железный слиток призывает единственного активного голема.
+on right click holding iron ingot:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if name of player's tool is "&7Призыв голема":
+        cancel event
+        if {char.%player%} is not "detective":
+            stop
+        if {round.active} is true:
+            if {round.live} is not true:
+                stop
+            if {alive.%player%} is not true:
+                stop
+        if {stunned.%player%} is true:
+            send "&cТы оглушён и не можешь использовать способности!" to player
+            stop
+        if {staggered.%player%} is true:
+            send "&eТы ошеломлён и не можешь использовать способности!" to player
+            stop
+        if {detective.research.%player%} < 3:
+            send "&cНужно минимум 3 очка исследования для призыва голема." to player
+            stop
+        if {detective.activeGolem} is set:
+            if {detective.activeGolem} is alive:
+                send "&cГолем уже существует. Дождись его исчезновения." to player
+                stop
+            delete {detective.activeGolem}
+        if tryCooldown(player, "detective_golem", 60) is true:
+            set {_research} to {detective.research.%player%}
+            set {_bonusSteps} to floor((({_research} - 3) / 3))
+            set {_golemHealth} to 7 + ({_bonusSteps} * 0.5)
+            spawn an iron golem at location of player
+            set {_golem} to last spawned entity
+            set max health of {_golem} to {_golemHealth}
+            set health of {_golem} to {_golemHealth}
+            set {detective.activeGolem} to {_golem}
+            set {detective.golemOwner.%{_golem}%} to player
+            set {detective.golemHealth.%{_golem}%} to {_golemHealth}
+            set {detective.research.%player%} to 0
+            if {round.maniac} is set:
+                set target of {_golem} to {round.maniac}
+            progressWinterPassQuest(player, "detective", "golem", 1)
+            send "&bГолем призван! Здоровье: %{_golemHealth}% сердца. Очки исследования потрачены." to player
+            awardXP(player, "detective", 30)
+            wait 30 seconds
+            if {detective.activeGolem} is {_golem}:
+                if {_golem} is alive:
+                    kill {_golem}
+                delete {detective.activeGolem}
+                delete {detective.golemOwner.%{_golem}%}
+                delete {detective.golemHealth.%{_golem}%}
+                send "&7Голем исчез." to player
+
+# Голем целится только в убийцу. Его удары отталкивают, но не наносят урон.
+on entity target:
+    if event-entity is an iron golem:
+        if {detective.golemOwner.%event-entity%} is set:
+            if {round.maniac} is set:
+                set target of event-entity to {round.maniac}
+
+on damage:
+    # Удары голема не наносят урон: вместо этого убийца отталкивается.
+    if attacker is an iron golem:
+        if {detective.golemOwner.%attacker%} is set:
+            cancel event
+            if victim is a player:
+                if isManiac({char.%victim%}) is true:
+                    push victim away from attacker with speed 1.2
+    # Выжившие не могут случайно уничтожить собственного голема.
+    if victim is an iron golem:
+        if {detective.golemOwner.%victim%} is set:
+            if attacker is a player:
+                if isManiac({char.%attacker%}) is false:
+                    cancel event
+
+on death of an iron golem:
+    if {detective.golemOwner.%victim%} is set:
+        clear drops
+        if {detective.activeGolem} is victim:
+            delete {detective.activeGolem}
+        delete {detective.golemOwner.%victim%}
+        delete {detective.golemHealth.%victim%}

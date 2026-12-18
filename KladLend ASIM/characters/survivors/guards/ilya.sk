@@ -1,0 +1,145 @@
+# =========================================================
+# ВЫЖИВШИЙ — ILYA
+# Индивидуальная реализация персонажа.
+# =========================================================
+
+# ИЛЬЯ (выживший, "страж")
+# ---------------------------------------------------------
+
+on damage:
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if attacker is a player:
+        if victim is a player:
+            if {char.%attacker%} is "ilya":
+                if attacker's tool is wooden sword:
+                    if isManiac({char.%victim%}) is true:
+                        cancel event
+                        if tryCooldown(attacker, "ilya_blade", 30) is true:
+                            if {ilya_buffed.%attacker%} is true:
+                                push attacker in direction of attacker at speed 1.5
+                                if winterCanStun(victim) is true:
+                                    progressWinterPassQuest(attacker, "ilya", "paint_stun", 1)
+                                stunPlayer(victim, getGuardStunDuration("ilya"))
+                                heal attacker by 1
+                                add 1 to {ilya_stunCount.%attacker%}
+                                send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
+                                send "&aРывок! Убийца оглушён со спины." to attacker
+                                addAnger(attacker, 0.2)
+                                awardXP(attacker, "ilya", 6)
+                                if {ilya_stunCount.%attacker%} >= 3:
+                                    set {ilya_charged.%attacker%} to true
+                                    send "&6Шкала заряжена! Ты сможешь возродиться при смерти." to attacker
+                            else if isBehind(attacker, victim) is true:
+                                if winterCanStun(victim) is true:
+                                    progressWinterPassQuest(attacker, "ilya", "backstab", 1)
+                                stunPlayer(victim, getGuardStunDuration("ilya"))
+                                heal attacker by 1
+                                add 1 to {ilya_stunCount.%attacker%}
+                                send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
+                                send "&aУдар в спину! Убийца оглушён." to attacker
+                                addAnger(attacker, 1)
+                                awardXP(attacker, "ilya", 30)
+                                if {ilya_stunCount.%attacker%} >= 3:
+                                    set {ilya_charged.%attacker%} to true
+                                    send "&6Шкала заряжена! Ты сможешь возродиться при смерти." to attacker
+                            else:
+                                apply slowness 1 to victim for 5 seconds
+                                heal attacker by 0.5
+                                send "&bУдар в лицо — только замедление." to attacker
+                                staggerPlayer(victim, 4 seconds)
+                                addAnger(attacker, 0.5)
+                                awardXP(attacker, "ilya", 15)
+                            wait 30 seconds
+                            send "&a✔ Деревянный клинок снова готов!" to attacker
+                        else:
+                            cancel event
+        else if victim is a zombie:
+            if {samurai.blessedOwner.%victim%} is set:
+                if {char.%attacker%} is "ilya":
+                    if attacker's tool is wooden sword:
+                        cancel event
+                        if tryCooldown(attacker, "ilya_blade", 30) is true:
+                            samuraiStunBlessed(victim, getGuardStunDuration("ilya"))
+                            add 1 to {ilya_stunCount.%attacker%}
+                            send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
+                            send "&aУдар по Блаженному! Он оглушён." to attacker
+                            awardXP(attacker, "ilya", 30)
+
+on left click:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if {round.active} is true:
+        if name of player's tool is "&fДеревянный клинок":
+            if {char.%player%} is "ilya":
+                tryCooldown(player, "ilya_blade", 30)
+
+every 1 second:
+    loop all players:
+        if {char.%loop-player%} is "ilya":
+            if {alive.%loop-player%} is true:
+                if {ilya_stunCount.%loop-player%} is not set:
+                    set {ilya_stunCount.%loop-player%} to 0
+                send action bar "&eОчки оглушения: %{ilya_stunCount.%loop-player%}%/3" to loop-player
+
+function isBehind(attacker: player, victim: player) :: boolean:
+    set {_victimYaw} to yaw of location of {_victim}
+    set {_dirVec} to vector from location of {_victim} to location of {_attacker}
+    set {_dirYaw} to yaw of {_dirVec}
+    set {_diff} to {_dirYaw} - {_victimYaw}
+    while {_diff} > 180:
+        subtract 360 from {_diff}
+    while {_diff} < -180:
+        add 360 to {_diff}
+    if {_diff} < 0:
+        set {_diff} to {_diff} * -1
+    if {_diff} > 120:
+        return true
+    else:
+        return false
+
+on right click holding gray dye:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if name of player's tool is "&fКраска":
+        if {char.%player%} is "ilya":
+            if tryCooldown(player, "ilya_paint", 60) is true:
+                set {ilya_buffed.%player%} to true
+                apply slowness 1 to player for 5 seconds
+                apply invisibility to player for 5 seconds
+                send "&fИспользовано: Краска" to player
+                wait 5 seconds
+                delete {ilya_buffed.%player%}
+                wait 55 seconds
+                send "&a✔ Краска снова готова!" to player
+
+on right click holding ghast tear:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if name of player's tool is "&aВозрождение":
+        if {char.%player%} is "ilya":
+            if {ilya.markUsed.%player%} is true:
+                send "&cТы уже поставил метку в этом раунде." to player
+                stop
+            set {ilya.mark.%player%} to location of player
+            set {ilya.markUsed.%player%} to true
+            send "&aТочка возрождения отмечена. Это можно сделать только раз за раунд." to player
+
+# ---------------------------------------------------------

@@ -1,0 +1,180 @@
+# =========================================================
+# ВЫЖИВШИЙ — MAYOR
+# Индивидуальная реализация персонажа.
+# =========================================================
+
+# МАЁР (выживший, "страж")
+# ---------------------------------------------------------
+
+function grantMayorAbsorption(p: player):
+    apply absorption 1 to {_p} for 999999 seconds
+    send "&6&l✚ Over Heal обновлён: +2 сердца." to {_p}
+
+on right click holding paper:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if name of player's tool is "&fПерри":
+        if {char.%player%} is "mayor":
+            cancel event
+            if tryCooldown(player, "mayor_perry", 23) is true:
+                set {mayor.parrying.%player%} to true
+                delete {mayor.parrySuccess.%player%}
+                apply slowness 5 to player for 3 seconds
+                apply resistance 5 to player for 3 seconds
+                send "&fТы приготовился парировать..." to player
+                wait 3 seconds
+                delete {mayor.parrying.%player%}
+                if {mayor.parrySuccess.%player%} is not true:
+                    apply slowness 1 to player for 3 seconds
+                    send "&cПарирование не удалось..." to player
+                wait 20 seconds
+                send "&a✔ Перри снова готово!" to player
+
+on damage:
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if victim is a player:
+        if {char.%victim%} is "mayor":
+            if {mayor.parrying.%victim%} is true:
+                if attacker is a player:
+                    set {_validParry} to false
+                    if isManiac({char.%attacker%}) is true:
+                        if attacker's tool is stone sword:
+                            set {_validParry} to true
+                    else if {event.misha.br_active} is true:
+                        if attacker's tool is wooden sword:
+                            set {_validParry} to true
+
+                    if {_validParry} is true:
+                        cancel event
+                        set {mayor.parryBlocked.%victim%} to true
+                        if {mayor.parrySuccess.%victim%} is not true:
+                            set {mayor.parrySuccess.%victim%} to true
+                            progressWinterPassQuest(victim, "mayor", "parry", 1)
+                            set {mayor.power.%victim%} to true
+                            grantMayorAbsorption(victim)
+                            delete {cd.mayor_strike.%victim%}
+                            clearCooldown(victim, "mayor_strike")
+                            delete {cdr::mayor_strike.%victim%}
+                            addAnger(victim, 1)
+                            awardXP(victim, "mayor", 30)
+                            send "&a&lПарирование удалось! Удар мгновенно готов, Сверхудар активен 2 сек." to victim
+                            wait 2 seconds
+                            delete {mayor.power.%victim%}
+
+on damage:
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if attacker is a player:
+        if victim is a player:
+            if name of attacker's tool is "&6Пинок":
+                if {char.%attacker%} is "mayor":
+                    set {_kickAllowed} to false
+                    if isManiac({char.%victim%}) is true:
+                        set {_kickAllowed} to true
+                    else if {event.misha.br_active} is true:
+                        set {_kickAllowed} to true
+                    if {_kickAllowed} is true:
+                        cancel event
+                        if tryCooldown(attacker, "mayor_kick", 45) is true:
+                            push victim away from attacker with speed 3
+                            progressWinterPassQuest(attacker, "mayor", "kick", 1)
+                            staggerPlayer(victim, 4 seconds)
+                            send "&6Пинок! Противник отброшен и ошеломлён." to attacker
+                            addAnger(attacker, 1)
+                            awardXP(attacker, "mayor", 30)
+                            wait 45 seconds
+                            send "&a✔ Пинок снова готов!" to attacker
+                        else:
+                            cancel event
+
+on left click:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if {round.active} is true:
+        if name of player's tool is "&6Пинок":
+            if {char.%player%} is "mayor":
+                tryCooldown(player, "mayor_kick", 45)
+
+on damage:
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if attacker is a player:
+        if victim is a player:
+            if name of attacker's tool is "&7Удар":
+                if {char.%attacker%} is "mayor":
+                    set {_strikeAllowed} to false
+                    if isManiac({char.%victim%}) is true:
+                        set {_strikeAllowed} to true
+                    else if {event.misha.br_active} is true:
+                        set {_strikeAllowed} to true
+                    if {_strikeAllowed} is true:
+                        cancel event
+                        if tryCooldown(attacker, "mayor_strike", 60) is true:
+                            if {mayor.power.%attacker%} is true:
+                                stunPlayer(victim, getGuardStunDuration("mayor"))
+                                push victim away from attacker with speed 3
+                                send "&6&lСверхудар! Противник оглушён (стан)!" to attacker
+                                addAnger(attacker, 1.5)
+                                awardXP(attacker, "mayor", 45)
+                                wait 60 seconds
+                                send "&a✔ Удар снова готов!" to attacker
+                            else:
+                                apply slowness 1 to victim for 3 seconds
+                                staggerPlayer(victim, 3 seconds)
+                                push victim away from attacker with speed 1.2
+                                send "&7Удар прошёл! Противник замедлен и ошеломлён." to attacker
+                                addAnger(attacker, 1)
+                                awardXP(attacker, "mayor", 30)
+                                wait 60 seconds
+                                send "&a✔ Удар снова готов!" to attacker
+                        else:
+                            cancel event
+        else if victim is a zombie:
+            if {samurai.blessedOwner.%victim%} is set:
+                if {char.%attacker%} is "mayor":
+                    if name of attacker's tool is "&7Удар":
+                        cancel event
+                        if tryCooldown(attacker, "mayor_strike", 60) is true:
+                            if {mayor.power.%attacker%} is true:
+                                samuraiStunBlessed(victim, getGuardStunDuration("mayor"))
+                                send "&6&lСверхудар! Блаженный оглушён!" to attacker
+                                awardXP(attacker, "mayor", 45)
+                            else:
+                                apply slowness 1 to victim for 3 seconds
+                                send "&7Блаженный замедлен." to attacker
+                            wait 60 seconds
+                            send "&a✔ Удар снова готов!" to attacker
+                        else:
+                            cancel event
+
+on left click:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if {round.active} is true:
+        if name of player's tool is "&7Удар":
+            if {char.%player%} is "mayor":
+                tryCooldown(player, "mayor_strike", 60)
+
+# ---------------------------------------------------------

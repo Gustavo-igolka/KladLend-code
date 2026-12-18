@@ -1,0 +1,104 @@
+# =========================================================
+# ВЫЖИВШИЙ — HACKER
+# Индивидуальная реализация персонажа.
+# =========================================================
+
+# РАТАТУЙ — выживший
+# ---------------------------------------------------------
+on right click holding clock:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if name of player's tool is "&bМетка телепорта":
+        if {char.%player%} is "hacker":
+            if tryCooldown(player, "hacker_mark", 1) is true:
+                set {hacker.mark.%player%} to location of player
+                send "&bМетка телепорта поставлена." to player
+
+on right click holding chorus fruit:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if name of player's tool is "&bТелепорт":
+        if {char.%player%} is "hacker":
+            cancel event
+            if tryCooldown(player, "hacker_teleport", 60) is true:
+                if {hacker.mark.%player%} is not set:
+                    send "&cСначала поставь метку телепорта." to player
+                    stop
+                set {hacker.teleporting.%player%} to true
+                apply slowness 3 to player for 6 seconds
+                send "&bТелепортация начата... не получай урон!" to player
+                wait 6 seconds
+                if {hacker.teleporting.%player%} is true:
+                    delete {hacker.teleporting.%player%}
+                    teleport player to {hacker.mark.%player%}
+                    progressWinterPassQuest(player, "hacker", "teleport", 1)
+                    apply glowing to player for 5 seconds
+                    send "&bТелепортация завершена!" to player
+                    addAnger(player, 1)
+                    awardXP(player, "hacker", 30)
+                wait 60 seconds
+                send "&a✔ Телепорт снова готов!" to player
+
+on damage:
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if victim is a player:
+        if {hacker.teleporting.%victim%} is true:
+            delete {hacker.teleporting.%victim%}
+            send "&cТелепортация прервана!" to victim
+
+on right click holding redstone:
+    if {max.captured.%player%} is true:
+        cancel event
+        stop
+    if {round.active} is true:
+        if {round.live} is not true:
+            cancel event
+            stop
+    if name of player's tool is "&bСила":
+        if {char.%player%} is "hacker":
+            if tryCooldown(player, "hacker_cheat", 15) is true:
+                progressWinterPassQuest(player, "hacker", "strength", 1)
+                addAnger(player, 0.2)
+                awardXP(player, "hacker", 6)
+                # --- Основной эффект: Скорость / Резист / Невидимость ---
+                set {_rollMain} to a random integer between 1 and 3
+                if {_rollMain} is 1:
+                    apply speed 1 to player for 4 seconds
+                    send "&bБафф (основной): Скорость!" to player
+                else if {_rollMain} is 2:
+                    apply resistance 1 to player for 4 seconds
+                    send "&bБафф (основной): Резист!" to player
+                else:
+                    apply invisibility to player for 4 seconds
+                    send "&bБафф (основной): Невидимость!" to player
+                # --- Дополнительный эффект: Прыгучесть / Регенерация / Ночное зрение / Медленное падение ---
+                set {_rollExtra} to a random integer between 1 and 4
+                if {_rollExtra} is 1:
+                    apply jump boost 1 to player for 4 seconds
+                    send "&bБафф (доп.): Прыгучесть!" to player
+                else if {_rollExtra} is 2:
+                    apply regeneration 1 to player for 4 seconds
+                    send "&bБафф (доп.): Регенерация!" to player
+                else if {_rollExtra} is 3:
+                    apply night vision to player for 4 seconds
+                    send "&bБафф (доп.): Ночное зрение!" to player
+                else:
+                    apply slow falling to player for 4 seconds
+                    send "&bБафф (доп.): Медленное падение!" to player
+                wait 15 seconds
+                send "&a✔ Сила снова готова!" to player
+
+# ---------------------------------------------------------
