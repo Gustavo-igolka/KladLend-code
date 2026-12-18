@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111114">
+  <meta name="description" content="Официальная энциклопедия авторской вселенной KladLend и игровых проектов.">
+  <title>{{ page.title | default: page.name | replace: '.md', '' }} · KladLend Wiki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/css/wiki.css' | relative_url }}">
+</head>
+<body id="top">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark">K</span><span class="brand-copy"><b>KLADLEND</b><small>THE PROJECT ARCHIVE</small></span></a>
+    <div class="topbar-right"><span class="status-dot"></span><span>WIKI / ENCYCLOPEDIA</span><span class="wiki-version">v0.32</span><a class="github-link" href="https://github.com/Gustavo-igolka/KladLend-code" target="_blank" rel="noopener">GITHUB ↗</a></div>
+  </header>
+  <div class="mobile-nav">
+    <details><summary>☰ Открыть навигацию</summary>
+      <nav class="mobile-links">
+        <a href="{{ '/' | relative_url }}">Главная</a>
+        <a href="{{ '/01-asim.html' | relative_url }}">ASIM</a>
+        <a href="{{ '/02-characters.html' | relative_url }}">Персонажи</a>
+        <a href="{{ '/12-lms.html' | relative_url }}">LMS</a>
+        <a href="{{ '/music/' | relative_url }}">Музыкальный архив</a>
+        <a href="{{ '/03-mechanics.html' | relative_url }}">Механики</a>
+        <a href="{{ '/04-progression.html' | relative_url }}">Прогрессия и скины</a>
+        <a href="{{ '/05-events.html' | relative_url }}">События</a>
+        <a href="{{ '/06-maps.html' | relative_url }}">Карты</a>
+        <a href="{{ '/07-lore.html' | relative_url }}">Лор</a>
+        <a href="{{ '/11-servers.html' | relative_url }}">Серверы</a>
+        <a href="{{ '/08-commands.html' | relative_url }}">Команды</a>
+        <a href="{{ '/09-projects.html' | relative_url }}">Другие проекты</a>
+        <a href="{{ '/10-development.html' | relative_url }}">Разработка</a>
+        <a href="{{ '/13-wiki-history.html' | relative_url }}">Версии Wiki</a>
+      </nav>
+    </details>
+  </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-label">НАВИГАЦИЯ</div>
+      <a class="side-home {% if page.url == '/' %}active{% endif %}" href="{{ '/' | relative_url }}">⌂ <span>Главная</span></a>
+      <div class="side-label">KLADLEND ASIM</div>
+      <a class="side-link {% if page.url contains '01-asim' %}active{% endif %}" href="{{ '/01-asim.html' | relative_url }}"><i>01</i> Об игре</a>
+      <a class="side-link {% if page.url contains '02-characters' or page.url contains '/characters/' %}active{% endif %}" href="{{ '/02-characters.html' | relative_url }}"><i>02</i> Персонажи</a>
+      <a class="side-link {% if page.url contains '12-lms' or page.url contains '/lms/' %}active{% endif %}" href="{{ '/12-lms.html' | relative_url }}"><i>12</i> LMS</a>
+      <a class="side-link {% if page.url contains '/music/' %}active{% endif %}" href="{{ '/music/' | relative_url }}"><i>♪</i> Музыкальный архив</a>
+      <a class="side-link {% if page.url contains '03-mechanics' %}active{% endif %}" href="{{ '/03-mechanics.html' | relative_url }}"><i>03</i> Механики</a>
+      <a class="side-link {% if page.url contains '04-progression' %}active{% endif %}" href="{{ '/04-progression.html' | relative_url }}"><i>04</i> Прогрессия и скины</a>
+      <a class="side-link {% if page.url contains '05-events' %}active{% endif %}" href="{{ '/05-events.html' | relative_url }}"><i>05</i> События</a>
+      <a class="side-link {% if page.url contains '06-maps' or page.url contains '/maps/' %}active{% endif %}" href="{{ '/06-maps.html' | relative_url }}"><i>06</i> Карты</a>
+      <a class="side-link {% if page.url contains '07-lore' %}active{% endif %}" href="{{ '/07-lore.html' | relative_url }}"><i>07</i> Лор KladLend</a>
+      <a class="side-link {% if page.url contains '08-commands' %}active{% endif %}" href="{{ '/08-commands.html' | relative_url }}"><i>08</i> Команды</a>
+      <a class="side-link {% if page.url contains '11-servers' or page.url contains '/servers/' %}active{% endif %}" href="{{ '/11-servers.html' | relative_url }}"><i>11</i> Серверы KladLend</a>
+      <div class="side-label side-gap">ДРУГИЕ РАЗДЕЛЫ</div>
+      <a class="side-link {% if page.url contains '09-projects' %}active{% endif %}" href="{{ '/09-projects.html' | relative_url }}"><i>09</i> Другие проекты</a>
+      <a class="side-link {% if page.url contains '10-development' %}active{% endif %}" href="{{ '/10-development.html' | relative_url }}"><i>10</i> Разработка</a>
+      <a class="side-link {% if page.url contains '13-wiki-history' %}active{% endif %}" href="{{ '/13-wiki-history.html' | relative_url }}"><i>13</i> Версии Wiki</a>
+      <div class="sidebar-note"><span class="note-icon">✦</span><b>Архив KladLend</b><p>Единая точка входа в мир, игры и историю проекта.</p></div>
+    </aside>
+    <main class="content">
+      <div class="breadcrumb"><a href="{{ '/' | relative_url }}">KLADLEND WIKI</a><span>/</span><span>{{ page.title | default: page.name | replace: '.md', '' }}</span></div>
+      <article class="article">
+        {{ content }}
+      </article>
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const article = document.querySelector('.article');
+          if (!article) return;
+          const headings = Array.from(article.querySelectorAll('h2'));
+          if (headings.length < 3) return;
+          const toc = document.createElement('nav');
+          toc.className = 'article-toc';
+          toc.setAttribute('aria-label', 'Содержание статьи');
+          const title = document.createElement('strong');
+          title.className = 'article-toc-title';
+          title.textContent = 'СОДЕРЖАНИЕ';
+          const list = document.createElement('ol');
+          headings.forEach(function (heading, index) {
+            if (!heading.id) heading.id = 'section-' + (index + 1);
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = '#' + heading.id;
+            link.textContent = heading.textContent;
+            item.appendChild(link);
+            list.appendChild(item);
+          });
+          toc.appendChild(title);
+          toc.appendChild(list);
+          const lead = article.querySelector('.lead');
+          const infobox = article.querySelector('.character-infobox');
+          const anchor = infobox || lead || article.querySelector('h1');
+          if (anchor) anchor.insertAdjacentElement('afterend', toc);
+          else article.prepend(toc);
+        });
+      </script>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const storageKey = 'kladlend_secret_quest_progress_v2';
+          const params = new URLSearchParams(window.location.search);
+          if (params.has('reset-secret-quest')) {
+            try {
+              localStorage.removeItem(storageKey);
+            } catch (error) {
+              // The command still cleans its URL if browser storage is unavailable.
+            }
+            params.delete('reset-secret-quest');
+            const cleanQuery = params.toString();
+            const cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+            window.alert('Прогресс секретного квеста сброшен. Начни с первой кнопки!');
+          }
+
+          const article = document.querySelector('.article');
+          if (!article) return;
+          const secretUrl = "{{ '/secret-archive-7f3a.html' | relative_url }}";
+          const secretPath = new URL(secretUrl, window.location.origin).pathname.replace(/\\/+$/, '');
+          const currentPath = window.location.pathname.replace(/\\/+$/, '');
+          if (currentPath === secretPath) {
+            try {
+              localStorage.removeItem(storageKey);
+            } catch (error) {
+              // Reset is best-effort when browser storage is unavailable.
+            }
+            return;
+          }
+          const quests = Array.from(article.querySelectorAll('[data-secret-quest-step]'));
+          if (!quests.length) return;
+
+          // Keep quest controls outside infoboxes and other nested article components.
+          // Some older article fragments had unclosed infobox wrappers.
+          quests.forEach(function (quest) { article.appendChild(quest); });
+
+          let progress = 1;
+          try {
+            progress = Number.parseInt(localStorage.getItem(storageKey) || '1', 10);
+          } catch (error) {
+            progress = 1;
+          }
+          if (!Number.isInteger(progress) || progress < 1 || progress > 11) progress = 1;
+
+          quests.forEach(function (quest) {
+            const step = Number.parseInt(quest.dataset.secretQuestStep, 10);
+            const button = quest.querySelector('.secret-quest-button');
+            const clue = quest.querySelector('[data-secret-quest-clue]');
+            if (!button || !clue || !Number.isInteger(step) || step < 1 || step > 10) {
+              quest.hidden = true;
+              return;
+            }
+
+            if (step < progress) {
+              button.hidden = true;
+              clue.hidden = false;
+            } else if (step === progress) {
+              button.hidden = false;
+              clue.hidden = true;
+            } else {
+              quest.hidden = true;
+            }
+
+            button.addEventListener('click', function () {
+              clue.hidden = false;
+              button.hidden = true;
+              progress = step + 1;
+              try {
+                localStorage.setItem(storageKey, String(progress));
+              } catch (error) {
+                // The clue still opens for this page if browser storage is unavailable.
+              }
+            });
+          });
+        });
+      </script>
+      <footer class="page-footer"><span>KLADLEND WIKI · v0.32</span><span>Документация авторского проекта</span><a href="{{ '/13-wiki-history.html' | relative_url }}">ИСТОРИЯ ВЕРСИЙ ↗</a><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">НАВЕРХ ↑</a></footer>
+    </main>
+  </div>
+</body>
+</html>
