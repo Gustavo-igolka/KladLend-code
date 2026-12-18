@@ -97,7 +97,7 @@ command /setsurvivorspawn <text>:
 command /setmaptime <text> <number>:
     permission: op
     trigger:
-        if arg-1 is not in {maps::*}:
+        if {maps::*} does not contain arg-1:
             send "&cНеизвестная карта. Сначала добавь её через /addmap." to player
             stop
         if arg-2 < 0:
@@ -109,7 +109,7 @@ command /setmaptime <text> <number>:
 command /clearmaptime <text>:
     permission: op
     trigger:
-        if arg-1 is not in {maps::*}:
+        if {maps::*} does not contain arg-1:
             send "&cНеизвестная карта." to player
             stop
         delete {map.%arg-1%.baseTime}
