@@ -62,6 +62,8 @@ function getSurvivorClassDisplayName(charid: text) :: text:
         return "Страж"
     else if {_charid} is "dartikil":
         return "Страж"
+    else if {_charid} is "dou":
+        return "Страж"
     else if {_charid} is "detective":
         return "Поддержка"
     else if {_charid} is "alexey":
@@ -434,6 +436,8 @@ command /startround <text>:
                     give_kirill_kit({_p})
                 else if {char.%{_p}%} is "dartikil":
                     give_dartikil_kit({_p})
+                else if {char.%{_p}%} is "dou":
+                    give_dou_kit({_p})
                 else if {char.%{_p}%} is "detective":
                     give_detective_kit({_p})
                 else if {char.%{_p}%} is "vladimir":
