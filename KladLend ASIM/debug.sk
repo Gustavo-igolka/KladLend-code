@@ -64,8 +64,10 @@ command /debugchar <text>:
             give_lastfighter_kit({_p})
         else if {_id} is "vladimir":
             give_vladimir_kit({_p})
+        else if {_id} is "dou":
+            give_dou_kit({_p})
         else:
-            send "&cНеизвестный id. Варианты: denden, necromancer, anomaly, project, blind, andrey, mihuilong, alexey, ilya, hacker, thomas, mayor, sanya, kirill, dartikil, detective, samurai, max, lastfighter, vladimir" to {_p}
+            send "&cНеизвестный id. Варианты: denden, necromancer, anomaly, project, blind, andrey, mihuilong, alexey, ilya, hacker, thomas, mayor, sanya, kirill, dartikil, detective, samurai, max, lastfighter, vladimir, dou" to {_p}
             stop
         set {char.%{_p}%} to {_id}
         applyCharacterSkin({_p}, {_id})
