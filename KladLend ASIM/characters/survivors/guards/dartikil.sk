@@ -31,20 +31,8 @@ function dartCharges(p: player) :: number:
         return 0
     return {dart.charges.%{_p}%}
 
-# Стан Выстрела: 6 сек в упор, линейно падает до 1 сек на предельной дальности луча.
-# Как и у остальных стражей, -0.5 сек за каждого лишнего стража в раунде (не меньше 1).
-function dartStunSeconds(dist: number) :: number:
-    set {_s} to 6 - (({_dist} / {@thomasBeamRange}) * 5)
-    set {_guards} to 0
-    loop all players:
-        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil" or "dou":
-            add 1 to {_guards}
-    if {_guards} > 1:
-        set {_s} to {_s} - (({_guards} - 1) * 0.5)
-    if {_s} < 1:
-        set {_s} to 1
-    return {_s}
-
+# Базовый стан выстрела: 6 сек в упор, линейно падает до 1 сек на предельной дальности.
+# Общую поправку за число живых Стражей применяет mechanics.sk.
 function dartBeam(p: player, len: number):
     loop floor({_len}) times:
         execute console command "/execute as %{_p}% at @s anchored eyes run particle minecraft:dust{color:[1.0,0.6,0.1],scale:1} ^ ^ ^%loop-number% 0 0 0 0 2 force"
@@ -185,7 +173,8 @@ on right click holding crossbow:
                                     progressWinterPassQuest(player, "dartikil", "pistol_hit", 1)
                             set {_dist} to distance between player and {_t}
                             dartBeam(player, {_dist})
-                            set {_secs} to dartStunSeconds({_dist})
+                            set {_baseSecs} to 6 - (({_dist} / {@thomasBeamRange}) * 5)
+                            set {_secs} to getGuardStunSeconds({_baseSecs})
                             send "&6&lВыстрел! &7Стан на %round({_secs} * 10) / 10% сек (дистанция ~%round({_dist})% м.)." to player
                             awardXP(player, "dartikil", 20)
                             dartStunTarget({_t}, {_secs})
@@ -218,11 +207,11 @@ on right click holding crossbow:
                             dummyStatus({_dm}, "&e[ОГЛУШЕН]", 10 seconds)
                         loop {samurai.blessed::*}:
                             if distance between loop-value and {_loc} <= {@dartBlastRadius}:
-                                samuraiStunBlessed(loop-value, 10 seconds)
+                                samuraiStunBlessed(loop-value, getGuardStunDuration(10))
                         loop {_hit::*}:
                             send "&6Взрыв накрыл убийцу: стан на 10 сек!" to player
                             awardXP(player, "dartikil", 25)
-                            stunPlayer(loop-value, 10 seconds)
+                            stunPlayer(loop-value, getGuardStunDuration(10))
                 set {_left} to 40 seconds - (difference between {_start} and now)
                 if {_left} > 0 seconds:
                     wait {_left}
