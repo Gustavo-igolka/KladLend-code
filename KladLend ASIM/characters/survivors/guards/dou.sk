@@ -1,0 +1,181 @@
+# =========================================================
+# ВЫЖИВШИЙ — ДОУ
+# Класс: Страж (Guardian)
+# =========================================================
+
+options:
+    dou_bank_radius: 1.5
+    dou_dash_speed: 1.35
+
+# Золотые сердца — отдельный ресурс, не potion effect.
+# Значение хранится в сердцах; 1 сердце поглощает 2 единицы урона.
+function douGoldHearts(p: player) :: number:
+    if {dou.gold.%{_p}%} is not set:
+        return 0
+    return {dou.gold.%{_p}%}
+
+function douAddGold(p: player, amount: number):
+    set {_value} to douGoldHearts({_p}) + {_amount}
+    if {_value} > 6:
+        set {_value} to 6
+    if {_value} < 0:
+        set {_value} to 0
+    set {dou.gold.%{_p}%} to {_value}
+    send action bar "&6Золотые сердца: %{_value}%/6" to {_p}
+
+# Накладывает / повышает эффект цели. Третий уровень не обновляет таймер.
+function douApplyTarget(t: player):
+    if {dou.target.until.%{_t}%} is set:
+        if {dou.target.until.%{_t}%} > now:
+            if {dou.target.level.%{_t}%} >= 3:
+                stop
+            add 1 to {dou.target.level.%{_t}%}
+        else:
+            set {dou.target.level.%{_t}%} to 1
+    else:
+        set {dou.target.level.%{_t}%} to 1
+    set {dou.target.until.%{_t}%} to now + 30 seconds
+    send "&6На тебе эффект цели Доу: уровень %{dou.target.level.%{_t}%} (30 сек)." to {_t}
+
+function douClearTarget(t: player):
+    delete {dou.target.level.%{_t}%}
+    delete {dou.target.until.%{_t}%}
+
+# --- Пассивка и собственная защита ---
+# Золотые сердца поглощают урон до того, как он попадёт по обычному здоровью.
+on damage:
+    if victim is a player:
+        if {char.%victim%} is "dou":
+            if douGoldHearts(victim) > 0:
+                set {_available} to douGoldHearts(victim) * 2
+                set {_incoming} to damage
+                if {_incoming} <= {_available}:
+                    set {_left} to ({_available} - {_incoming}) / 2
+                    set {dou.gold.%victim%} to {_left}
+                    cancel event
+                else:
+                    set {dou.gold.%victim%} to 0
+                    set damage to {_incoming} - {_available}
+                send action bar "&6Золотые сердца: %{dou.gold.%victim%}%/6" to victim
+
+# --- Банка ---
+on right click:
+    if {char.%player%} is "dou":
+        if name of player's tool is "&6Банка":
+            cancel event
+            if {round.active} is true:
+                if {round.live} is not true:
+                    stop
+            if {stunned.%player%} is true or {staggered.%player%} is true:
+                send "&cТы не можешь использовать способность сейчас." to player
+                stop
+            if tryCooldown(player, "dou_bank", 25) is false:
+                stop
+            shoot a snowball from player at speed 1.5
+            set {_projectile} to last spawned entity
+            set {dou.bankOwner.%{_projectile}%} to player
+
+on projectile hit:
+    if {dou.bankOwner.%projectile%} is set:
+        set {_owner} to {dou.bankOwner.%projectile%}
+        set {_projectile} to projectile
+        set {_center} to location of projectile
+        delete {dou.bank.hitSurvivor.%{_projectile}%}
+        delete {dou.bank.hitKiller.%{_projectile}%}
+        loop 4 times:
+            if {char.%{_owner}%} is not "dou":
+                stop
+            loop all players:
+                set {_target} to loop-player
+                if {_target} is not {_owner}:
+                    if {alive.%{_target}%} is true:
+                        if distance between {_target} and {_center} <= {@dou_bank_radius}:
+                            if isManiac({char.%{_target}%}) is true:
+                                if {dou.bank.hitKiller.%{_projectile}%} is not true:
+                                    set {dou.bank.hitKiller.%{_projectile}%} to true
+                                    douApplyTarget({_target})
+                                    douAddGold({_owner}, 1)
+                            else:
+                                apply resistance 1 to {_target} for 4 seconds
+                                apply jump boost 2 to {_target} for 4 seconds
+                                if {dou.bank.hitSurvivor.%{_projectile}%} is not true:
+                                    set {dou.bank.hitSurvivor.%{_projectile}%} to true
+                                    douAddGold({_owner}, 0.5)
+            wait 1 tick
+        delete {dou.bankOwner.%{_projectile}%}
+        delete {dou.bank.hitSurvivor.%{_projectile}%}
+        delete {dou.bank.hitKiller.%{_projectile}%}
+
+# --- Топор ---
+on right click:
+    if {char.%player%} is "dou":
+        if name of player's tool is "&cТопор":
+            cancel event
+            if {round.active} is true:
+                if {round.live} is not true:
+                    stop
+            if {stunned.%player%} is true or {staggered.%player%} is true:
+                send "&cТы не можешь использовать способность сейчас." to player
+                stop
+            if tryCooldown(player, "dou_axe", 55) is false:
+                stop
+            set {_p} to player
+            send "&eГотовишь рывок..." to {_p}
+            wait 1.5 seconds
+            if {char.%{_p}%} is not "dou":
+                stop
+            if {alive.%{_p}%} is not true:
+                stop
+            if {stunned.%{_p}%} is true:
+                stop
+            push {_p} in direction of {_p} at speed {@dou_dash_speed}
+            wait 2 ticks
+            set {_target} to target entity of {_p} with ray size 1
+            if {_target} is a player:
+                if isManiac({char.%{_target}%}) is true:
+                    douAxeHit({_p}, {_target})
+
+function douAxeHit(p: player, t: player):
+    set {_level} to 0
+    if {dou.target.until.%{_t}%} is set:
+        if {dou.target.until.%{_t}%} > now:
+            set {_level} to {dou.target.level.%{_t}%}
+        else:
+            douClearTarget({_t})
+    if {_level} <= 0:
+        apply slowness 1 to {_t} for 2 seconds
+        staggerPlayer({_t}, 2 seconds)
+        send "&eТопор задел убийцу: Slowness I и ошеломление на 2 сек." to {_p}
+    else if {_level} is 1:
+        stunPlayer({_t}, 3 seconds)
+        douAddGold({_p}, 1.5)
+    else if {_level} is 2:
+        stunPlayer({_t}, 5.5 seconds)
+        douAddGold({_p}, 2)
+    else:
+        stunPlayer({_t}, 8 seconds)
+        douAddGold({_p}, 2.5)
+
+# --- Отображение ресурса и истечение эффекта цели ---
+every 1 second:
+    loop all players:
+        if {char.%loop-player%} is "dou":
+            if {alive.%loop-player%} is true:
+                send action bar "&6Золотые сердца: %douGoldHearts(loop-player)%/6" to loop-player
+        if {dou.target.until.%loop-player%} is set:
+            if {dou.target.until.%loop-player%} <= now:
+                douClearTarget(loop-player)
+
+on death:
+    if victim is a player:
+        if {char.%victim%} is "dou":
+            delete {dou.gold.%victim%}
+    if attacker is a player:
+        if {char.%attacker%} is "dou":
+            delete {dou.target.level.%victim%}
+            delete {dou.target.until.%victim%}
+
+on quit:
+    delete {dou.gold.%player%}
+    delete {dou.target.level.%player%}
+    delete {dou.target.until.%player%}
