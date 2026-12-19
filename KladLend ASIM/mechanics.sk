@@ -255,15 +255,33 @@ on consume:
         cancel event
 
 # ---------------------------------------------------------
-# Функция "стана" — используется Михуилонгом при ударе мечом оглушения (см. ниже).
+# ЕДИНАЯ СИСТЕМА СТАНОВ СТРАЖЕЙ
+# Базовую длительность задаёт способность персонажа.
+# За каждого дополнительного ЖИВОГО Стража снимается 0.5 сек.
+# Минимальная длительность любого стана — 1 секунда.
+# Класс берётся из общего реестра getSurvivorClassDisplayName() в round.sk:
+# новый Страж регистрируется там один раз, без правок файлов других Стражей.
 # ---------------------------------------------------------
 function countAliveGuards() :: number:
     set {_count} to 0
     loop all players:
-        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil" or "dou":
-            if {alive.%loop-player%} is true:
+        if {alive.%loop-player%} is true:
+            if getSurvivorClassDisplayName({char.%loop-player%}) is "Страж":
                 add 1 to {_count}
     return {_count}
+
+function getGuardStunSeconds(baseDuration: number) :: number:
+    set {_seconds} to {_baseDuration}
+    set {_guards} to countAliveGuards()
+    if {_guards} > 1:
+        set {_seconds} to {_seconds} - (({_guards} - 1) * 0.5)
+    if {_seconds} < 1:
+        set {_seconds} to 1
+    return {_seconds}
+
+function getGuardStunDuration(baseDuration: number) :: timespan:
+    set {_seconds} to getGuardStunSeconds({_baseDuration})
+    return "%{_seconds}% seconds" parsed as timespan
 
 function stunPlayer(p: player, duration: timespan):
     if {lastfighter.rageActive.%{_p}%} is true:
