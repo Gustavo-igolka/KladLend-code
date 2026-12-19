@@ -241,6 +241,31 @@ on damage:
                 if isManiac({char.%attacker%}) is true:
                     if attacker's tool is not stone sword:
                         cancel event
+                    else:
+                        # Единый M1-кулдаун для ВСЕХ убийц. Проверка выполняется
+                        # до разрешения урона, поэтому удар не проходит сквозь щиты/цели
+                        # во время восстановления.
+                        if {stunned.%attacker%} is true:
+                            cancel event
+                            stop
+                        if {staggered.%attacker%} is true:
+                            cancel event
+                            stop
+                        if {anomaly.stalking.%attacker%} is true:
+                            cancel event
+                            stop
+                        set {_m1Cooldown} to 3
+                        # У Последнего Бойца во время Ярости сохраняется его особый M1 — 2 сек.
+                        if {char.%attacker%} is "lastfighter":
+                            if {lastfighter.rageActive.%attacker%} is true:
+                                set {_m1Cooldown} to 2
+                        if getCooldownRemaining(attacker, "maniac_melee") > 0:
+                            cancel event
+                            stop
+                        setCooldownRemaining(attacker, "maniac_melee", {_m1Cooldown})
+                        resetBloodlust(attacker)
+                        if {char.%attacker%} is "blind":
+                            sporeInfect(victim)
                 else:
                     cancel event
 
