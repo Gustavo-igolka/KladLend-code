@@ -161,7 +161,6 @@ every 1 second:
     loop all players:
         if {char.%loop-player%} is "dou":
             if {alive.%loop-player%} is true:
-                send action bar "&6Золотые сердца: %douGoldHearts(loop-player)%/6" to loop-player
         if {dou.target.until.%loop-player%} is set:
             if {dou.target.until.%loop-player%} <= now:
                 douClearTarget(loop-player)
