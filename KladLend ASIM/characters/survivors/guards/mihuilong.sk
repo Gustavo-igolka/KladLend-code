@@ -15,7 +15,7 @@ function getGuardStunDuration(charid: text) :: timespan:
 
     set {_guardsCount} to 0
     loop all players:
-        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil":
+        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil" or "dou":
             add 1 to {_guardsCount}
 
     if {_guardsCount} <= 1:
