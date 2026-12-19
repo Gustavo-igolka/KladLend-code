@@ -52,6 +52,11 @@ function milestoneSkinId(charid: text, level: number) :: text:
         set {_index} to 3
     else if {_level} is 100:
         set {_index} to 4
+    # Исторические ID текстур уже зарегистрированы в SkinsRestorer.
+    if {_charid} is "ratatuy":
+        return "hacker_%{_index}%m"
+    else if {_charid} is "myakshmyak":
+        return "alexey_%{_index}%m"
     return "%{_charid}%_%{_index}%m"
 
 # Классический скин всегда считается разлоченным

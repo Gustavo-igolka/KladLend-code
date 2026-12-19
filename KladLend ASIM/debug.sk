@@ -193,6 +193,61 @@ command /asimsetchar <player> <text> <text>:
         send "&aИгроку %arg-1% назначен персонаж %getCharDisplayName({_id})% на следующий раунд." to sender
         send "&eАдминистратор назначил тебе персонажа на следующий раунд: %getCharDisplayName({_id})%." to arg-1
 
+
+# Перенос сохранений со старых ID персонажей на новые.
+# Старые переменные намеренно не удаляются: они остаются резервной копией.
+function migrateCharacterSave(p: player, oldId: text, newId: text):
+    if {character.owned.%{_p}%.%{_oldId}%} is true:
+        set {character.owned.%{_p}%.%{_newId}%} to true
+    if {char.survivorPref.%{_p}%} is {_oldId}:
+        set {char.survivorPref.%{_p}%} to {_newId}
+    if {char.maniacPref.%{_p}%} is {_oldId}:
+        set {char.maniacPref.%{_p}%} to {_newId}
+    if {playerLevel.%{_p}%.%{_oldId}%} is set:
+        if {playerLevel.%{_p}%.%{_newId}%} is not set:
+            set {playerLevel.%{_p}%.%{_newId}%} to {playerLevel.%{_p}%.%{_oldId}%}
+        else if {playerLevel.%{_p}%.%{_oldId}%} > {playerLevel.%{_p}%.%{_newId}%}:
+            set {playerLevel.%{_p}%.%{_newId}%} to {playerLevel.%{_p}%.%{_oldId}%}
+    if {playerExp.%{_p}%.%{_oldId}%} is set:
+        if {playerExp.%{_p}%.%{_newId}%} is not set:
+            set {playerExp.%{_p}%.%{_newId}%} to {playerExp.%{_p}%.%{_oldId}%}
+        else if {playerExp.%{_p}%.%{_oldId}%} > {playerExp.%{_p}%.%{_newId}%}:
+            set {playerExp.%{_p}%.%{_newId}%} to {playerExp.%{_p}%.%{_oldId}%}
+    if {milestone.%{_p}%.%{_oldId}%} is set:
+        if {milestone.%{_p}%.%{_newId}%} is not set:
+            set {milestone.%{_p}%.%{_newId}%} to {milestone.%{_p}%.%{_oldId}%}
+        else if {milestone.%{_p}%.%{_oldId}%} > {milestone.%{_p}%.%{_newId}%}:
+            set {milestone.%{_p}%.%{_newId}%} to {milestone.%{_p}%.%{_oldId}%}
+    # Объединяем открытые скины; ID текстур (например hacker_1m) сохраняются.
+    loop {unlocked.skin.%{_p}%.%{_oldId}%::*}:
+        if loop-value is true:
+            set {_skinId} to loop-index
+            if {_skinId} is {_oldId}:
+                set {_skinId} to {_newId}
+            set {unlocked.skin.%{_p}%.%{_newId}%.%{_skinId}%} to true
+    if {selected.skin.%{_p}%.%{_oldId}%} is set:
+        if {selected.skin.%{_p}%.%{_newId}%} is not set:
+            set {_selectedSkin} to {selected.skin.%{_p}%.%{_oldId}%}
+            if {_selectedSkin} is {_oldId}:
+                set {_selectedSkin} to {_newId}
+            set {selected.skin.%{_p}%.%{_newId}%} to {_selectedSkin}
+
+command /asimmigrateids <player>:
+    permission: op
+    trigger:
+        if {round.active} is true:
+            send "&cПеренос сохранений доступен только между раундами." to sender
+            stop
+        if {asim.charid.migration.v1.%arg-1%} is true:
+            send "&eСохранения %arg-1% уже переносились. Повторный запуск пропущен." to sender
+            stop
+        migrateCharacterSave(arg-1, "alexey", "myakshmyak")
+        migrateCharacterSave(arg-1, "hacker", "ratatuy")
+        set {asim.charid.migration.v1.%arg-1%} to true
+        send "&aПеренос ID для %arg-1% завершён: alexey → myakshmyak, hacker → ratatuy." to sender
+        send "&aПокупки, предпочтения, уровни, опыт, милстоуны и открытые/выбранные скины перенесены, если старые данные существовали." to arg-1
+        send "&7Старые записи сохранены как резервная копия. Повторный перенос заблокирован." to sender
+
 # Прогнать реальный unlockMilestone() для персонажа/уровня — тот же код,
 # что срабатывает от awardXP() в levels.sk, включая разлок скина
 # charid_Nm и сообщение игроку. Уровень: 25/50/75/100.

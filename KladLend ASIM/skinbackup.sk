@@ -42,7 +42,7 @@ on load:
     delete {skinbackup.url::*}
     delete {skinbackup.model::*}
 
-    # RATATUY (в системе персонажей ID ratatuy)
+    # RATATUY (ID персонажа ratatuy; исторические ID текстур hacker_Nm сохранены)
     addSkinBackupEntry("ratatuy", "ratatuy", "Ratatuy", 0, "https://minesk.in/d6fd5265dca7467dbe61efb2d4037fcd", "classic")
     addSkinBackupEntry("hacker_1m", "ratatuy", "Ratatuy — 1-й милстоун", 0, "https://minesk.in/c37354fddd0645cc9e5da63bdb79ce2d", "classic")
     addSkinBackupEntry("hacker_2m", "ratatuy", "Ratatuy — 2-й милстоун", 0, "https://minesk.in/ab0e5b4aab4d44cfa168ddff9e55ecfe", "classic")

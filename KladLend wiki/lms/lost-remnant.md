@@ -20,5 +20,5 @@ title: "Lost Remnant"
 <h2>Приоритет скинов</h2>
 <p>Если для фактически надетой пары скинов зарегистрирован отдельный парный кастомный трек, он заменяет базовую сюжетную тему. В противном случае используется Lost Remnant.</p>
 <h2>Связанные страницы</h2>
-<ul><li><a href="../characters/last-fighter.html">Последний Боец</a></li><li><a href="../characters/alexey.html">МякШмяк</a></li><li><a href="../12-lms.html">Все LMS</a></li><li><a href="../music/">Музыкальный архив</a></li></ul>
+<ul><li><a href="../characters/last-fighter.html">Последний Боец</a></li><li><a href="../characters/myakshmyak.html">МякШмяк</a></li><li><a href="../12-lms.html">Все LMS</a></li><li><a href="../music/">Музыкальный архив</a></li></ul>
 <p class="source-note">Пара и внутренний ID трека сверены с <code>KladLend ASIM/lms.sk</code>. Лорная часть отдельно не расширяется, поскольку исходник LMS подтверждает только пару и назначенный трек.</p>

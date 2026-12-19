@@ -15,7 +15,7 @@ title: "Персонажи KladLend"
 <a href="characters/kirill.html"><b>Кирилл</b><span>Брат Макса, Самураи KladLend 3</span></a>
 <a href="characters/andrey.html"><b>Андрей</b><span>KladLend 3</span></a>
 <a href="characters/ilya.html"><b>Илья</b><span>Polit, Бункер</span></a>
-<a href="characters/alexey.html"><b>МякШмяк</b><span>Rebut, Последний Боец</span></a>
+<a href="characters/myakshmyak.html"><b>МякШмяк</b><span>Rebut, Последний Боец</span></a>
 <a href="characters/sanya.html"><b>Саня / Александр</b><span>Один персонаж, два имени</span></a>
 <a href="characters/vladimir.html"><b>Владимир</b><span>Polit (предположительно), Одоград</span></a>
 </div>

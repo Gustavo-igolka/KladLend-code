@@ -27,5 +27,5 @@ title: "Последний Боец"
 <h2>Интересные факты</h2>
 <p>Он стал единственным выжившим среди оживших предметов-бравлеров после падения арены.</p>
 <h2>Похожие темы</h2>
-<ul><li><a href="../servers/rebut.html">KladLend Rebut</a></li><li><a href="alexey.html">МякШмяк</a></li><li><a href="../07-lore.html">Лор KladLend</a></li><li><a href="../01-asim.html">KladLend ASIM</a></li></ul>
+<ul><li><a href="../servers/rebut.html">KladLend Rebut</a></li><li><a href="myakshmyak.html">МякШмяк</a></li><li><a href="../07-lore.html">Лор KladLend</a></li><li><a href="../01-asim.html">KladLend ASIM</a></li></ul>
 <p class="source-note">Лорная часть основана на справочной базе. Игровая часть сверена с <code>KladLend ASIM/characters/killers/lastfighter.sk</code> и <code>round.sk</code>. Статическая сверка кода не заменяет серверный плейтест.</p>

@@ -3,7 +3,7 @@
 # Индивидуальная реализация персонажа.
 # =========================================================
 
-# АЛЕКСЕЙ (выживший)
+# МЯКШМЯК (выживший)
 # ---------------------------------------------------------
 
 on right click holding splash potion:
@@ -17,7 +17,7 @@ on right click holding splash potion:
     cancel event
     if name of player's tool is "&dЗелье исцеления":
         if {char.%player%} is "myakshmyak":
-            if tryCooldown(player, "alexey_heal", 60) is true:
+            if tryCooldown(player, "myakshmyak_heal", 60) is true:
                 # В БР нет союзников — АОЕ-хил всех рядом лечил бы и
                 # противников, поэтому там лечим только себя
                 if {event.misha.br_active} is true:
@@ -65,7 +65,7 @@ on right click holding sugar:
             stop
     if name of player's tool is "&5Рывок":
         if {char.%player%} is "myakshmyak":
-            if tryCooldown(player, "alexey_pearl", 40) is true:
+            if tryCooldown(player, "myakshmyak_dash", 40) is true:
                 set {_nearKiller} to false
                 loop all players within 6 blocks of player:
                     if isManiac({char.%loop-player%}) is true:

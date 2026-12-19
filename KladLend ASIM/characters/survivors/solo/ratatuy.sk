@@ -15,7 +15,7 @@ on right click holding clock:
             stop
     if name of player's tool is "&bМетка телепорта":
         if {char.%player%} is "ratatuy":
-            if tryCooldown(player, "hacker_mark", 1) is true:
+            if tryCooldown(player, "ratatuy_mark", 1) is true:
                 set {ratatuy.mark.%player%} to location of player
                 send "&bМетка телепорта поставлена." to player
 
@@ -30,7 +30,7 @@ on right click holding chorus fruit:
     if name of player's tool is "&bТелепорт":
         if {char.%player%} is "ratatuy":
             cancel event
-            if tryCooldown(player, "hacker_teleport", 60) is true:
+            if tryCooldown(player, "ratatuy_teleport", 60) is true:
                 if {ratatuy.mark.%player%} is not set:
                     send "&cСначала поставь метку телепорта." to player
                     stop
@@ -69,7 +69,7 @@ on right click holding redstone:
             stop
     if name of player's tool is "&bСила":
         if {char.%player%} is "ratatuy":
-            if tryCooldown(player, "hacker_cheat", 15) is true:
+            if tryCooldown(player, "ratatuy_strength", 15) is true:
                 progressWinterPassQuest(player, "ratatuy", "strength", 1)
                 addAnger(player, 0.2)
                 awardXP(player, "ratatuy", 6)
