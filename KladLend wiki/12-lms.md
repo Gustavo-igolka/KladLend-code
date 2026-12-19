@@ -18,10 +18,11 @@ title: "LMS — финальные дуэли"
   <a href="lms/fatal-ritual.html"><b>FATAL RITUAL</b><span>Самураи Одограда против Детектива</span></a>
   <a href="lms/kirill-vs-max.html"><b>Broken Bond</b><span>Макс против Кирилла</span></a>
   <a href="lms/lost-remnant.html"><b>Lost Remnant</b><span>Последний Боец против МякШмяка</span></a>
+  <a href="lms/broken-pursuit.html"><b>Broken Pursuit</b><span>Последний Боец против Доу</span></a>
 </div>
 <p class="source-note">Примечание: в коде Рататуй по историческим причинам использует внутренний id <code>hacker</code>. Это не отдельный персонаж. Переименование id сбросило бы сохранения игроков; у других персонажей такой особенности нет. <a href="lms/divine-game.html">Подробнее о Divine Game</a>.</p>
 
-<p class="source-note">Девять сюжетных пар используют восемь уникальных LMS-тем: Apokalypse Neo назначена двум парам — Некромансик/Майор и Незрячий/Майор. Пара Последний Боец/МякШмяк использует Lost Remnant.</p>
+<p class="source-note">Девять сюжетных пар используют восемь уникальных LMS-тем: Apokalypse Neo назначена двум парам — Некромансик/Майор и Незрячий/Майор. Пара Последний Боец/МякШмяк использует Lost Remnant; пара Последний Боец/Доу — Broken Pursuit.</p>
 <h2>Приоритет выбора музыки</h2>
 <p><code>lms.sk</code> выбирает первый подходящий слой в следующем порядке:</p>
 <ol>
