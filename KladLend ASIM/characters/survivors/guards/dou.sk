@@ -85,7 +85,7 @@ on right click:
             if {staggered.%player%} is true:
                 send "&cТы не можешь использовать способность сейчас." to player
                 stop
-            if tryCooldown(player, "dou_bank", 25) is false:
+            if tryCooldown(player, "dou_bank", 23) is false:
                 stop
             shoot a snowball from player at speed 1.5
             set {_projectile} to last shot snowball
@@ -156,7 +156,7 @@ on right click:
             if {staggered.%player%} is true:
                 send "&cТы не можешь использовать способность сейчас." to player
                 stop
-            if tryCooldown(player, "dou_axe", 55) is false:
+            if tryCooldown(player, "dou_axe", 37) is false:
                 stop
             set {_p} to player
             send "&eГотовишь рывок..." to {_p}
