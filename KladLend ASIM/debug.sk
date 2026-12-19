@@ -218,13 +218,32 @@ function migrateCharacterSave(p: player, oldId: text, newId: text):
             set {milestone.%{_p}%.%{_newId}%} to {milestone.%{_p}%.%{_oldId}%}
         else if {milestone.%{_p}%.%{_oldId}%} > {milestone.%{_p}%.%{_newId}%}:
             set {milestone.%{_p}%.%{_newId}%} to {milestone.%{_p}%.%{_oldId}%}
-    # Объединяем открытые скины; ID текстур (например hacker_1m) сохраняются.
-    loop {unlocked.skin.%{_p}%.%{_oldId}%::*}:
-        if loop-value is true:
-            set {_skinId} to loop-index
+    # Переносим открытые скины из индекса игрока (новые записи),
+    # резервного реестра и списка магазина (старые записи без индекса).
+    loop {unlocked.skin.ids.%{_p}%.%{_oldId}%::*}:
+        set {_skinId} to loop-value
+        if {unlocked.skin.%{_p}%.%{_oldId}%.%{_skinId}%} is true:
             if {_skinId} is {_oldId}:
                 set {_skinId} to {_newId}
             set {unlocked.skin.%{_p}%.%{_newId}%.%{_skinId}%} to true
+            if {unlocked.skin.ids.%{_p}%.%{_newId}%::*} does not contain {_skinId}:
+                add {_skinId} to {unlocked.skin.ids.%{_p}%.%{_newId}%::*}
+    loop {skinbackup.ids::*}:
+        set {_skinId} to loop-value
+        if {unlocked.skin.%{_p}%.%{_oldId}%.%{_skinId}%} is true:
+            if {_skinId} is {_oldId}:
+                set {_skinId} to {_newId}
+            set {unlocked.skin.%{_p}%.%{_newId}%.%{_skinId}%} to true
+            if {unlocked.skin.ids.%{_p}%.%{_newId}%::*} does not contain {_skinId}:
+                add {_skinId} to {unlocked.skin.ids.%{_p}%.%{_newId}%::*}
+    loop {shop.skinlist.%{_oldId}%::*}:
+        set {_skinId} to loop-value
+        if {unlocked.skin.%{_p}%.%{_oldId}%.%{_skinId}%} is true:
+            if {_skinId} is {_oldId}:
+                set {_skinId} to {_newId}
+            set {unlocked.skin.%{_p}%.%{_newId}%.%{_skinId}%} to true
+            if {unlocked.skin.ids.%{_p}%.%{_newId}%::*} does not contain {_skinId}:
+                add {_skinId} to {unlocked.skin.ids.%{_p}%.%{_newId}%::*}
     if {selected.skin.%{_p}%.%{_oldId}%} is set:
         if {selected.skin.%{_p}%.%{_newId}%} is not set:
             set {_selectedSkin} to {selected.skin.%{_p}%.%{_oldId}%}
