@@ -117,6 +117,9 @@ every 1 second:
                     set {_prefix} to "&6Заряды &f%dartCharges({_p})%/3 &8| "
                     if {dart.pistolBroken.%{_p}%} is true:
                         set {_prefix} to "%{_prefix}%&c[пистолет сломан] &8| "
+                else if {char.%{_p}%} is "dou":
+                    set {_gold} to douGoldHearts({_p})
+                    set {_prefix} to "&6Золотые сердца &f%{_gold}%/6 &8| "
                 else if {char.%{_p}%} is "detective":
                     if {detective.research.%{_p}%} is not set:
                         set {detective.research.%{_p}%} to 0
