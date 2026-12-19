@@ -7,6 +7,18 @@ options:
     dou_bank_radius: 1.5
     dou_dash_speed: 1.35
 
+# Стартовый набор и начальное состояние Доу.
+function give_dou_kit(p: player):
+    clear inventory of {_p}
+    give glass bottle named "&6Банка" to {_p}
+    give iron axe named "&cТопор" to {_p}
+    set max health of {_p} to 6
+    wait 1 tick
+    set health of {_p} to 6
+    set {dou.gold.%{_p}%} to 3
+    delete {dou.target.level.%{_p}%}
+    delete {dou.target.until.%{_p}%}
+
 # Золотые сердца — отдельный ресурс, не potion effect.
 # Значение хранится в сердцах; 1 сердце поглощает 2 единицы урона.
 function douGoldHearts(p: player) :: number:
@@ -35,7 +47,8 @@ function douApplyTarget(t: player):
     else:
         set {dou.target.level.%{_t}%} to 1
     set {dou.target.until.%{_t}%} to now + 30 seconds
-    send "&6На тебе эффект цели Доу: уровень %{dou.target.level.%{_t}%} (30 сек)." to {_t}
+    set {_level} to {dou.target.level.%{_t}%}
+    send "&6На тебе эффект цели Доу: уровень %{_level}% (30 сек)." to {_t}
 
 function douClearTarget(t: player):
     delete {dou.target.level.%{_t}%}
@@ -66,7 +79,10 @@ on right click:
             if {round.active} is true:
                 if {round.live} is not true:
                     stop
-            if {stunned.%player%} is true or {staggered.%player%} is true:
+            if {stunned.%player%} is true:
+                send "&cТы не можешь использовать способность сейчас." to player
+                stop
+            if {staggered.%player%} is true:
                 send "&cТы не можешь использовать способность сейчас." to player
                 stop
             if tryCooldown(player, "dou_bank", 25) is false:
@@ -134,7 +150,10 @@ on right click:
             if {round.active} is true:
                 if {round.live} is not true:
                     stop
-            if {stunned.%player%} is true or {staggered.%player%} is true:
+            if {stunned.%player%} is true:
+                send "&cТы не можешь использовать способность сейчас." to player
+                stop
+            if {staggered.%player%} is true:
                 send "&cТы не можешь использовать способность сейчас." to player
                 stop
             if tryCooldown(player, "dou_axe", 55) is false:
