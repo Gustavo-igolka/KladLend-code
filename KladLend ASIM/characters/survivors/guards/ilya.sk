@@ -22,7 +22,7 @@ on damage:
                                 push attacker in direction of attacker at speed 1.5
                                 if winterCanStun(victim) is true:
                                     progressWinterPassQuest(attacker, "ilya", "paint_stun", 1)
-                                stunPlayer(victim, getGuardStunDuration("ilya"))
+                                stunPlayer(victim, getGuardStunDuration(7))
                                 heal attacker by 1
                                 add 1 to {ilya_stunCount.%attacker%}
                                 send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
@@ -35,7 +35,7 @@ on damage:
                             else if isBehind(attacker, victim) is true:
                                 if winterCanStun(victim) is true:
                                     progressWinterPassQuest(attacker, "ilya", "backstab", 1)
-                                stunPlayer(victim, getGuardStunDuration("ilya"))
+                                stunPlayer(victim, getGuardStunDuration(7))
                                 heal attacker by 1
                                 add 1 to {ilya_stunCount.%attacker%}
                                 send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
@@ -62,7 +62,7 @@ on damage:
                     if attacker's tool is wooden sword:
                         cancel event
                         if tryCooldown(attacker, "ilya_blade", 30) is true:
-                            samuraiStunBlessed(victim, getGuardStunDuration("ilya"))
+                            samuraiStunBlessed(victim, getGuardStunDuration(7))
                             add 1 to {ilya_stunCount.%attacker%}
                             send action bar "&eОчки оглушения: %{ilya_stunCount.%attacker%}%/3" to attacker
                             send "&aУдар по Блаженному! Он оглушён." to attacker
