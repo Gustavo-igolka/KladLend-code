@@ -159,8 +159,6 @@ function douAxeHit(p: player, t: player):
 # --- Отображение ресурса и истечение эффекта цели ---
 every 1 second:
     loop all players:
-        if {char.%loop-player%} is "dou":
-            if {alive.%loop-player%} is true:
         if {dou.target.until.%loop-player%} is set:
             if {dou.target.until.%loop-player%} <= now:
                 douClearTarget(loop-player)
