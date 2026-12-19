@@ -208,6 +208,9 @@ function cdBar(p: player) :: text:
     else if {_c} is "dartikil":
         set {_k::*} to "dart_coin", "dart_pistol", "dart_sign" and "dart_hat"
         set {_l::*} to "Монета", "Пистолет", "Знак" and "Шляпа"
+    else if {_c} is "dou":
+        set {_k::*} to "dou_bank" and "dou_axe"
+        set {_l::*} to "Банка" and "Топор"
     else if {_c} is "kirill":
         set {_k::*} to "kirill_dash" and "kirill_implant"
         set {_l::*} to "Рывок" and "Имплант"
