@@ -366,7 +366,7 @@
   - Рататуй: КД Телепорта 70 → 60 секунд.
   - Кирилл: проверка столкновения с убийцей учитывает горизонтальную дистанцию и перепад высоты до 2 блоков.
   - Илья: добавлен постоянный action bar со счётчиком оглушений X/3.
-  - МякШмяк (id alexey): лечение Зелья исцеления уменьшено с 3 до 1 сердца.
+  - МякШмяк (id myakshmyak): лечение Зелья исцеления уменьшено с 3 до 1 сердца.
   - Детектив: за собственное участие в Исследовании начисляется 1 очко.
 - Коммиты:
   8d39c99e, 9721c8ae, 446f0855, f3caacb7, 724f504a,
@@ -487,7 +487,7 @@
 
 [06.12.2026] — Исправление лечения МякШмяка
 - Файл: characters/survivors/support.sk.
-- Исправлено: в обычном режиме Зелье исцеления лечит самого МякШмяка (ID alexey) на 1 сердце, а живых союзников в радиусе 4 блоков — на 3 сердца. Убийцы и Кирилл по-прежнему исключены из лечения.
+- Исправлено: в обычном режиме Зелье исцеления лечит самого МякШмяка (ID myakshmyak) на 1 сердце, а живых союзников в радиусе 4 блоков — на 3 сердца. Убийцы и Кирилл по-прежнему исключены из лечения.
 - В Battle Royale сохранено самолечение на 1 сердце.
 - Коммит support.sk: 04bc9918.
 - Проверка: статическая; Skript reload и игровой тест не выполнялись.
@@ -604,7 +604,7 @@
 
 [18.12.2026] — Разделение выживших на индивидуальные файлы
 
-- Файлы: characters/survivors/solo/ (andrey.sk, hacker.sk, kirill.sk, vladimir.sk); characters/survivors/guards/ (mihuilong.sk, ilya.sk, dartikil.sk, mayor.sk); characters/survivors/support/ (alexey.sk, thomas.sk, sanya.sk, detective.sk); characters.sk; ARCHITECTURE.md; Зимний_ивент_—_список_оставшихся_задач.txt; KladLend wiki/05-events.md; KladLend wiki/characters/kirill.md.
+- Файлы: characters/survivors/solo/ (andrey.sk, ratatuy.sk, kirill.sk, vladimir.sk); characters/survivors/guards/ (mihuilong.sk, ilya.sk, dartikil.sk, mayor.sk); characters/survivors/support/ (myakshmyak.sk, thomas.sk, sanya.sk, detective.sk); characters.sk; ARCHITECTURE.md; Зимний_ивент_—_список_оставшихся_задач.txt; KladLend wiki/05-events.md; KladLend wiki/characters/kirill.md.
 - Удалены старые групповые файлы: characters/survivors/solo.sk, characters/survivors/guards.sk, characters/survivors/support.sk.
 - Изменение: способности и локальные функции перенесены в отдельные файлы по персонажам без изменения их логики. Сохранены внутренние ID и переменные. Общие параметры разнесены к соответствующим персонажам: kirillHitRadius — Кирилл, параметры Dartikil — Dartikil, thomasBeamRange — Томас. Выдача наборов и реестр остались в characters.sk. Обновлены ссылки в комментариях и документации.
 - Коммит: 33389337c45c388c753bc8b29382ee75826c5de5.

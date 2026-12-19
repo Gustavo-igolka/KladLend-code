@@ -7,7 +7,7 @@
 # командой /sr createcustom в SkinsRestorer.
 #
 # Три источника скина у персонажа:
-#   1. Классический — id самого персонажа (denden, hacker, ...), открыт
+#   1. Классический — id самого персонажа (denden, ratatuy, ...), открыт
 #      всегда всем, ничего разлочивать не нужно. Это тоже скин — он
 #      всегда первым в списке в /skins и /skinshop.
 #   2. Милстоун-скины — "charid_1m"/"_2m"/"_3m"/"_4m" (по номеру
@@ -125,7 +125,7 @@ function getCharIcon(charid: text) :: item type:
         return trident
     else if {_charid} is "andrey":
         return bow
-    else if {_charid} is "hacker":
+    else if {_charid} is "ratatuy":
         return clock
     else if {_charid} is "mihuilong":
         return iron sword
@@ -133,7 +133,7 @@ function getCharIcon(charid: text) :: item type:
         return wooden sword
     else if {_charid} is "mayor":
         return golden sword
-    else if {_charid} is "alexey":
+    else if {_charid} is "myakshmyak":
         return sugar
     else if {_charid} is "thomas":
         return bow
@@ -288,13 +288,13 @@ function openSkinCharSelect(p: player, mode: text):
     set slot 6 of {_inv} to getCharIcon("max") named "&cМакс"
     set slot 7 of {_inv} to getCharIcon("lastfighter") named "&4Последний Боец"
     set slot 9 of {_inv} to getCharIcon("andrey") named "&aАндрей"
-    set slot 10 of {_inv} to getCharIcon("hacker") named "&bРататуй"
+    set slot 10 of {_inv} to getCharIcon("ratatuy") named "&bРататуй"
     set slot 11 of {_inv} to getCharIcon("kirill") named "&aКирилл"
     set slot 12 of {_inv} to getCharIcon("mihuilong") named "&9Михуилонг"
     set slot 13 of {_inv} to getCharIcon("ilya") named "&fИлья"
     set slot 14 of {_inv} to getCharIcon("mayor") named "&7Маёр"
     set slot 15 of {_inv} to getCharIcon("dartikil") named "&6Dartikil"
-    set slot 16 of {_inv} to getCharIcon("alexey") named "&dМякШмяка"
+    set slot 16 of {_inv} to getCharIcon("myakshmyak") named "&dМякШмяка"
     set slot 17 of {_inv} to getCharIcon("thomas") named "&bТомас"
     set slot 18 of {_inv} to getCharIcon("sanya") named "&2Саня"
     set slot 19 of {_inv} to getCharIcon("detective") named "&bДетектив"
@@ -325,7 +325,7 @@ function charidForSlot(slot: number) :: text:
     else if {_slot} is 9:
         return "andrey"
     else if {_slot} is 10:
-        return "hacker"
+        return "ratatuy"
     else if {_slot} is 11:
         return "kirill"
     else if {_slot} is 12:
@@ -337,7 +337,7 @@ function charidForSlot(slot: number) :: text:
     else if {_slot} is 15:
         return "dartikil"
     else if {_slot} is 16:
-        return "alexey"
+        return "myakshmyak"
     else if {_slot} is 17:
         return "thomas"
     else if {_slot} is 18:

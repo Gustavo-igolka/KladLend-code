@@ -1,5 +1,5 @@
 # =========================================================
-# ВЫЖИВШИЙ — ALEXEY
+# ВЫЖИВШИЙ — MYAKSHMYAK
 # Индивидуальная реализация персонажа.
 # =========================================================
 
@@ -16,7 +16,7 @@ on right click holding splash potion:
             stop
     cancel event
     if name of player's tool is "&dЗелье исцеления":
-        if {char.%player%} is "alexey":
+        if {char.%player%} is "myakshmyak":
             if tryCooldown(player, "alexey_heal", 60) is true:
                 # В БР нет союзников — АОЕ-хил всех рядом лечил бы и
                 # противников, поэтому там лечим только себя
@@ -25,7 +25,7 @@ on right click holding splash potion:
                         heal player by 1
                         send "&dИспользовано: Зелье исцеления (только на себя)" to player
                         addAnger(player, 0.5)
-                        awardXP(player, "alexey", 15)
+                        awardXP(player, "myakshmyak", 15)
                     else:
                         send "&dИспользовано: Зелье исцеления" to player
                 else:
@@ -48,9 +48,9 @@ on right click holding splash potion:
                                         heal loop-player by 3
                     send "&dИспользовано: Зелье исцеления" to player
                     if {_healedCount} > 0:
-                        progressWinterPassQuest(player, "alexey", "heal_ally", {_healedCount})
+                        progressWinterPassQuest(player, "myakshmyak", "heal_ally", {_healedCount})
                         addAnger(player, 0.5 * {_healedCount})
-                        awardXP(player, "alexey", 15 * {_healedCount})
+                        awardXP(player, "myakshmyak", 15 * {_healedCount})
                 give splash potion named "&dЗелье исцеления" to player
                 wait 60 seconds
                 send "&a✔ Зелье исцеления снова готово!" to player
@@ -64,7 +64,7 @@ on right click holding sugar:
             cancel event
             stop
     if name of player's tool is "&5Рывок":
-        if {char.%player%} is "alexey":
+        if {char.%player%} is "myakshmyak":
             if tryCooldown(player, "alexey_pearl", 40) is true:
                 set {_nearKiller} to false
                 loop all players within 6 blocks of player:
@@ -72,11 +72,11 @@ on right click holding sugar:
                         if {alive.%loop-player%} is true:
                             set {_nearKiller} to true
                 if {_nearKiller} is true:
-                    progressWinterPassQuest(player, "alexey", "dash_near", 1)
+                    progressWinterPassQuest(player, "myakshmyak", "dash_near", 1)
                 apply speed 4 to player for 3 seconds
                 send "&dИспользовано: Рывок" to player
                 addAnger(player, 0.5)
-                awardXP(player, "alexey", 15)
+                awardXP(player, "myakshmyak", 15)
                 wait 40 seconds
                 send "&a✔ Рывок снова готов!" to player
 

@@ -50,7 +50,7 @@ function spawnWaitHologram(loc: location, content: text):
 function getSurvivorClassDisplayName(charid: text) :: text:
     if {_charid} is "andrey":
         return "Выживальшик / Рашер"
-    else if {_charid} is "hacker":
+    else if {_charid} is "ratatuy":
         return "Выживальшик / Рашер"
     else if {_charid} is "kirill":
         return "Выживальшик / Рашер"
@@ -66,7 +66,7 @@ function getSurvivorClassDisplayName(charid: text) :: text:
         return "Страж"
     else if {_charid} is "detective":
         return "Поддержка"
-    else if {_charid} is "alexey":
+    else if {_charid} is "myakshmyak":
         return "Поддержка"
     else if {_charid} is "thomas":
         return "Поддержка"
@@ -420,12 +420,12 @@ command /startround <text>:
                     give_andrey_kit({_p})
                 else if {char.%{_p}%} is "mihuilong":
                     give_mihuilong_kit({_p})
-                else if {char.%{_p}%} is "alexey":
-                    give_alexey_kit({_p})
+                else if {char.%{_p}%} is "myakshmyak":
+                    give_myakshmyak_kit({_p})
                 else if {char.%{_p}%} is "ilya":
                     give_ilya_kit({_p})
-                else if {char.%{_p}%} is "hacker":
-                    give_hacker_kit({_p})
+                else if {char.%{_p}%} is "ratatuy":
+                    give_ratatuy_kit({_p})
                 else if {char.%{_p}%} is "thomas":
                     give_thomas_kit({_p})
                 else if {char.%{_p}%} is "mayor":
@@ -556,7 +556,7 @@ command /startround <text>:
 
         # --- Страховка от читов с меткой Рататуя: всё, что поставили до старта, сбрасываем ---
         loop all players:
-            delete {hacker.mark.%loop-player%}
+            delete {ratatuy.mark.%loop-player%}
         set {round.live} to true
         selectRoundModifier()
         broadcast "&4&lРАУНД НАЧАЛСЯ &7на карте &f%{_map}%"

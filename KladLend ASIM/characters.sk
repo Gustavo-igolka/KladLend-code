@@ -7,7 +7,7 @@
 # =========================================================
 
 # Красивое отображаемое имя персонажа для сообщений в чат — id остаются
-# прежними (denden/hacker/alexey и т.д.), меняется только то, что видит игрок
+# прежними (denden/ratatuy/myakshmyak и т.д.), меняется только то, что видит игрок
 function getCharDisplayName(charid: text) :: text:
     if {_charid} is "denden":
         return "ДэнДэн"
@@ -19,11 +19,11 @@ function getCharDisplayName(charid: text) :: text:
         return "Андрей"
     else if {_charid} is "mihuilong":
         return "Михуилонг"
-    else if {_charid} is "alexey":
+    else if {_charid} is "myakshmyak":
         return "МякШмяка"
     else if {_charid} is "ilya":
         return "Илья"
-    else if {_charid} is "hacker":
+    else if {_charid} is "ratatuy":
         return "Рататуй"
     else if {_charid} is "thomas":
         return "Томас"
@@ -68,7 +68,7 @@ function getCharacterPrice(charid: text) :: number:
         return 1467
     else if {_charid} is "ilya":
         return 500
-    else if {_charid} is "hacker":
+    else if {_charid} is "ratatuy":
         return 500
     else if {_charid} is "thomas":
         return 600
@@ -184,13 +184,13 @@ function openSurvivorChoiceMenu(p: player):
     set {_inv} to a new chest inventory with 3 rows named "&aВыживший (предпочтение)"
     set {_label} to getCharacterMenuLabelWithLevel({_p}, "andrey")
     set slot 0 of {_inv} to bow named "%{_label}%"
-    set {_label} to getCharacterMenuLabelWithLevel({_p}, "alexey")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "myakshmyak")
     set slot 1 of {_inv} to sugar named "%{_label}%"
     set {_label} to getCharacterMenuLabelWithLevel({_p}, "mihuilong")
     set slot 2 of {_inv} to iron sword named "%{_label}%"
     set {_label} to getCharacterMenuLabelWithLevel({_p}, "ilya")
     set slot 3 of {_inv} to wooden sword named "%{_label}%"
-    set {_label} to getCharacterMenuLabelWithLevel({_p}, "hacker")
+    set {_label} to getCharacterMenuLabelWithLevel({_p}, "ratatuy")
     set slot 4 of {_inv} to clock named "%{_label}%"
     set {_label} to getCharacterMenuLabelWithLevel({_p}, "thomas")
     set slot 5 of {_inv} to bow named "%{_label}%"
@@ -246,13 +246,13 @@ on inventory click:
                 if clicked slot is 0:
                     chooseCharacter(player, "survivor", "andrey")
                 else if clicked slot is 1:
-                    chooseCharacter(player, "survivor", "alexey")
+                    chooseCharacter(player, "survivor", "myakshmyak")
                 else if clicked slot is 2:
                     chooseCharacter(player, "survivor", "mihuilong")
                 else if clicked slot is 3:
                     chooseCharacter(player, "survivor", "ilya")
                 else if clicked slot is 4:
-                    chooseCharacter(player, "survivor", "hacker")
+                    chooseCharacter(player, "survivor", "ratatuy")
                 else if clicked slot is 5:
                     chooseCharacter(player, "survivor", "thomas")
                 else if clicked slot is 6:
@@ -356,7 +356,7 @@ function give_mihuilong_kit(p: player):
     give potion named "&aЗелье исцеления" to {_p}
     set {mihuilong.heals.%{_p}%} to 2
 
-function give_alexey_kit(p: player):
+function give_myakshmyak_kit(p: player):
     clear inventory of {_p}
     give splash potion named "&dЗелье исцеления" to {_p}
     give sugar named "&5Рывок" to {_p}
@@ -378,12 +378,12 @@ function give_ilya_kit(p: player):
     set {ilya_stunCount.%{_p}%} to 0
     set {ilya_charged.%{_p}%} to false
 
-function give_hacker_kit(p: player):
+function give_ratatuy_kit(p: player):
     clear inventory of {_p}
     give clock named "&bМетка телепорта" to {_p}
     give chorus fruit named "&bТелепорт" to {_p}
     give redstone named "&bСила" to {_p}
-    set {hacker.mark.%{_p}%} to nothing
+    set {ratatuy.mark.%{_p}%} to nothing
 
 function give_thomas_kit(p: player):
     clear inventory of {_p}
@@ -475,12 +475,12 @@ function giveSurvivorKit(p: player, charid: text):
         give_andrey_kit({_p})
     else if {_charid} is "mihuilong":
         give_mihuilong_kit({_p})
-    else if {_charid} is "alexey":
-        give_alexey_kit({_p})
+    else if {_charid} is "myakshmyak":
+        give_myakshmyak_kit({_p})
     else if {_charid} is "ilya":
         give_ilya_kit({_p})
-    else if {_charid} is "hacker":
-        give_hacker_kit({_p})
+    else if {_charid} is "ratatuy":
+        give_ratatuy_kit({_p})
     else if {_charid} is "thomas":
         give_thomas_kit({_p})
     else if {_charid} is "mayor":

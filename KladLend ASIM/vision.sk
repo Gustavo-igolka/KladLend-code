@@ -77,7 +77,7 @@ every 1 second:
                     if {_closest} < 9999:
                         set {_vision} to "Вижен: %{_closestName}% (~%round({_closest})% м.)"
                 else if {alive.%{_p}%} is true:
-                    if {char.%{_p}%} is "alexey":
+                    if {char.%{_p}%} is "myakshmyak":
                         set {_closest} to 9999
                         set {_closestName} to ""
                         loop all players:
@@ -105,9 +105,9 @@ every 1 second:
             # --- Экшнбар (кулдауны). Пока игрок держит генератор — там прогресс генератора. ---
             if {gen.holding.%{_p}%} is not set:
                 set {_prefix} to ""
-                if {char.%{_p}%} is "hacker":
-                    if {hacker.mark.%{_p}%} is set:
-                        set {_dist} to distance between {_p} and {hacker.mark.%{_p}%}
+                if {char.%{_p}%} is "ratatuy":
+                    if {ratatuy.mark.%{_p}%} is set:
+                        set {_dist} to distance between {_p} and {ratatuy.mark.%{_p}%}
                         set {_prefix} to "&b📍 ~%round({_dist})% м. &8| "
                 else if {char.%{_p}%} is "kirill":
                     if {kirill.cells.%{_p}%} is not set:
@@ -202,7 +202,7 @@ function cdBar(p: player) :: text:
     if {_c} is "andrey":
         set {_k::*} to "andrey_speed", "andrey_resist" and "andrey_invis"
         set {_l::*} to "Скорость", "Стойкость" and "Невид."
-    else if {_c} is "hacker":
+    else if {_c} is "ratatuy":
         set {_k::*} to "hacker_teleport" and "hacker_cheat"
         set {_l::*} to "Телепорт" and "Сила"
     else if {_c} is "detective":
@@ -229,7 +229,7 @@ function cdBar(p: player) :: text:
     else if {_c} is "sanya":
         set {_k::*} to "sanya_turret" and "sanya_dispenser"
         set {_l::*} to "Турель" and "Раздатчик"
-    else if {_c} is "alexey":
+    else if {_c} is "myakshmyak":
         set {_k::*} to "alexey_heal" and "alexey_pearl"
         set {_l::*} to "Лечение" and "Рывок"
     else if {_c} is "thomas":

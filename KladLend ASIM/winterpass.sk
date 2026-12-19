@@ -33,12 +33,12 @@ function winterPassSetup():
     # Выжившие — ровно два задания на каждого персонажа.
     winterPassSetQuest("mihuilong_stun", "mihuilong", "stun", "Меч оглушения", "Застань убийцу Мечом оглушения", 3)
     winterPassSetQuest("mihuilong_heal", "mihuilong", "heal_self", "Зелье исцеления", "Используй Зелье исцеления на себе", 4)
-    winterPassSetQuest("alexey_heal", "alexey", "heal_ally", "Помощь союзникам", "Вылечи союзников Зельем исцеления", 5)
-    winterPassSetQuest("alexey_dash", "alexey", "dash_near", "Рывок", "Используй Рывок рядом с убийцей", 2)
+    winterPassSetQuest("alexey_heal", "myakshmyak", "heal_ally", "Помощь союзникам", "Вылечи союзников Зельем исцеления", 5)
+    winterPassSetQuest("alexey_dash", "myakshmyak", "dash_near", "Рывок", "Используй Рывок рядом с убийцей", 2)
     winterPassSetQuest("andrey_potions", "andrey", "potion", "Любые зелья", "Используй любые зелья Андрея", 6)
     winterPassSetQuest("andrey_resist", "andrey", "resist", "Зелье стойкости", "Используй Зелье стойкости", 3)
-    winterPassSetQuest("hacker_teleport", "hacker", "teleport", "Телепортация", "Успешно телепортируйся", 3)
-    winterPassSetQuest("hacker_strength", "hacker", "strength", "Сила", "Используй способность «Сила»", 6)
+    winterPassSetQuest("hacker_teleport", "ratatuy", "teleport", "Телепортация", "Успешно телепортируйся", 3)
+    winterPassSetQuest("hacker_strength", "ratatuy", "strength", "Сила", "Используй способность «Сила»", 6)
     winterPassSetQuest("kirill_contact", "kirill", "charged_dash", "Заряженный рывок", "Коснись убийцы заряженным Бампером или Призраком", 3)
     winterPassSetQuest("kirill_implant", "kirill", "implant", "Имплант", "Активируй Имплант", 4)
     winterPassSetQuest("ilya_backstab", "ilya", "backstab", "Удар в спину", "Ударь убийцу Деревянным клинком в спину", 2)
@@ -143,7 +143,7 @@ function getWinterPassRewardValue(level: number) :: text:
     else if {_level} is 6:
         return "250"
     else if {_level} is 7:
-        return "hacker|hacker_winter"
+        return "ratatuy|hacker_winter"
     else if {_level} is 8:
         return "300"
     else if {_level} is 9:
@@ -174,10 +174,10 @@ function getWinterPassRewardValue(level: number) :: text:
 
 function winterPassRegisterShopSkins():
     # Старые варианты МякШмяка и Кирилла больше не входят в зимний магазин.
-    remove "alexey_winter" from {shop.skinlist.alexey::*}
+    remove "alexey_winter" from {shop.skinlist.myakshmyak::*}
     remove "kirill_winter" from {shop.skinlist.kirill::*}
     set {winterpass.skinchar.andrey_winter} to "andrey"
-    set {winterpass.skinchar.hacker_winter} to "hacker"
+    set {winterpass.skinchar.hacker_winter} to "ratatuy"
     set {winterpass.skinchar.mihuilong_winter} to "mihuilong"
     set {winterpass.skinchar.sanya_winter} to "sanya"
     set {winterpass.skinchar.denden_winter} to "denden"
@@ -195,7 +195,7 @@ function winterPassRegisterShopSkins():
     if {winterpass.skins::*} does not contain "necromancer_winter":
         add "necromancer_winter" to {winterpass.skins::*}
     set {shop.skin.andrey.andrey_winter.price} to {@winterSkinPrice}
-    set {shop.skin.hacker.hacker_winter.price} to {@winterSkinPrice}
+    set {shop.skin.ratatuy.hacker_winter.price} to {@winterSkinPrice}
     set {shop.skin.mihuilong.mihuilong_winter.price} to {@winterSkinPrice}
     set {shop.skin.sanya.sanya_winter.price} to {@winterSkinPrice}
     set {shop.skin.denden.denden_winter.price} to {@winterSkinPrice}
@@ -204,8 +204,8 @@ function winterPassRegisterShopSkins():
         if {shop.skinlist.andrey::*} does not contain "andrey_winter":
             add "andrey_winter" to {shop.skinlist.andrey::*}
     if {winterpass.skinurl.hacker_winter} is set:
-        if {shop.skinlist.hacker::*} does not contain "hacker_winter":
-            add "hacker_winter" to {shop.skinlist.hacker::*}
+        if {shop.skinlist.ratatuy::*} does not contain "hacker_winter":
+            add "hacker_winter" to {shop.skinlist.ratatuy::*}
     if {winterpass.skinurl.mihuilong_winter} is set:
         if {shop.skinlist.mihuilong::*} does not contain "mihuilong_winter":
             add "mihuilong_winter" to {shop.skinlist.mihuilong::*}
@@ -221,8 +221,8 @@ function winterPassRegisterShopSkins():
 
 function winterPassRemoveShopSkins():
     remove "andrey_winter" from {shop.skinlist.andrey::*}
-    remove "alexey_winter" from {shop.skinlist.alexey::*}
-    remove "hacker_winter" from {shop.skinlist.hacker::*}
+    remove "alexey_winter" from {shop.skinlist.myakshmyak::*}
+    remove "hacker_winter" from {shop.skinlist.ratatuy::*}
     remove "mihuilong_winter" from {shop.skinlist.mihuilong::*}
     remove "kirill_winter" from {shop.skinlist.kirill::*}
     remove "sanya_winter" from {shop.skinlist.sanya::*}

@@ -42,16 +42,16 @@ on load:
     delete {skinbackup.url::*}
     delete {skinbackup.model::*}
 
-    # RATATUY (в системе персонажей ID hacker)
-    addSkinBackupEntry("hacker", "hacker", "Ratatuy", 0, "https://minesk.in/d6fd5265dca7467dbe61efb2d4037fcd", "classic")
-    addSkinBackupEntry("hacker_1m", "hacker", "Ratatuy — 1-й милстоун", 0, "https://minesk.in/c37354fddd0645cc9e5da63bdb79ce2d", "classic")
-    addSkinBackupEntry("hacker_2m", "hacker", "Ratatuy — 2-й милстоун", 0, "https://minesk.in/ab0e5b4aab4d44cfa168ddff9e55ecfe", "classic")
-    addSkinBackupEntry("hacker_3m", "hacker", "Ratatuy — 3-й милстоун", 0, "https://minesk.in/0b9ee427ae1e40adb7104a95ca33975e", "classic")
-    addSkinBackupEntry("hacker_4m", "hacker", "Ratatuy — 4-й милстоун", 0, "https://minesk.in/21e96d61d0874b2c8b6f4d4a7d8ba011", "classic")
-    addSkinBackupEntry("bez_tykvy", "hacker", "Без тыквы", 500, "https://minesk.in/3f89410f371f44fc8d8f84b57729fbae", "classic")
-    addSkinBackupEntry("banil", "hacker", "Banil", 456, "https://minesk.in/dc83c2cd9714433ba4fda2ec24482c1c", "classic")
-    addSkinBackupEntry("rat2015", "hacker", "Rat 2015", 515, "https://minesk.in/6b3cac6f1f784961a315db5639003a6c", "classic")
-    addSkinBackupEntry("anonimus", "hacker", "Ананимус", 500, "https://minesk.in/bcea9284d0f94441a815e5e716f36c16", "classic")
+    # RATATUY (в системе персонажей ID ratatuy)
+    addSkinBackupEntry("ratatuy", "ratatuy", "Ratatuy", 0, "https://minesk.in/d6fd5265dca7467dbe61efb2d4037fcd", "classic")
+    addSkinBackupEntry("hacker_1m", "ratatuy", "Ratatuy — 1-й милстоун", 0, "https://minesk.in/c37354fddd0645cc9e5da63bdb79ce2d", "classic")
+    addSkinBackupEntry("hacker_2m", "ratatuy", "Ratatuy — 2-й милстоун", 0, "https://minesk.in/ab0e5b4aab4d44cfa168ddff9e55ecfe", "classic")
+    addSkinBackupEntry("hacker_3m", "ratatuy", "Ratatuy — 3-й милстоун", 0, "https://minesk.in/0b9ee427ae1e40adb7104a95ca33975e", "classic")
+    addSkinBackupEntry("hacker_4m", "ratatuy", "Ratatuy — 4-й милстоун", 0, "https://minesk.in/21e96d61d0874b2c8b6f4d4a7d8ba011", "classic")
+    addSkinBackupEntry("bez_tykvy", "ratatuy", "Без тыквы", 500, "https://minesk.in/3f89410f371f44fc8d8f84b57729fbae", "classic")
+    addSkinBackupEntry("banil", "ratatuy", "Banil", 456, "https://minesk.in/dc83c2cd9714433ba4fda2ec24482c1c", "classic")
+    addSkinBackupEntry("rat2015", "ratatuy", "Rat 2015", 515, "https://minesk.in/6b3cac6f1f784961a315db5639003a6c", "classic")
+    addSkinBackupEntry("anonimus", "ratatuy", "Ананимус", 500, "https://minesk.in/bcea9284d0f94441a815e5e716f36c16", "classic")
 
     # ANDREY
     addSkinBackupEntry("andrey", "andrey", "Андрей", 0, "https://minesk.in/9bbcef4ee2dd40f9973680affc238a32", "classic")
@@ -96,7 +96,7 @@ on load:
 
     # Сезонные текстуры: Андрей задан владельцем; остальные добавляются через /winterpassskinurl.
     if {winterpass.skinurl.hacker_winter} is set:
-        addSkinBackupEntry("hacker_winter", "hacker", "Зимний Рататуй", 750, {winterpass.skinurl.hacker_winter}, "classic")
+        addSkinBackupEntry("hacker_winter", "ratatuy", "Зимний Рататуй", 750, {winterpass.skinurl.hacker_winter}, "classic")
     if {winterpass.skinurl.mihuilong_winter} is set:
         addSkinBackupEntry("mihuilong_winter", "mihuilong", "Зимний Михуилонг", 750, {winterpass.skinurl.mihuilong_winter}, "classic")
     if {winterpass.skinurl.sanya_winter} is set:

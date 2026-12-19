@@ -29,7 +29,7 @@ KladLend ASIM/
 │   └── survivors/
 │       ├── solo/
 │       │   ├── andrey.sk
-│       │   ├── hacker.sk
+│       │   ├── ratatuy.sk
 │       │   ├── kirill.sk
 │       │   └── vladimir.sk
 │       ├── guards/
@@ -39,7 +39,7 @@ KladLend ASIM/
 │       │   ├── mayor.sk
 │       │   └── dou.sk
 │       └── support/
-│           ├── alexey.sk
+│           ├── myakshmyak.sk
 │           ├── thomas.sk
 │           ├── sanya.sk
 │           └── detective.sk
@@ -82,9 +82,9 @@ KladLend ASIM/
 ### Персонажи
 
 - `characters/killers/` — уникальные способности, пассивки, состояния и сущности каждого убийцы. `lastfighter.sk` содержит Волну, Аперкот, пассивное Чувство страха, ярость, иммунитет к станам и временную остановку таймера.
-- `characters/survivors/solo/` — индивидуальные файлы Андрея (`andrey.sk`), Рататуя (`hacker.sk`, внутренний ID `hacker`), Кирилла (`kirill.sk`) и Владимира (`vladimir.sk`).
+- `characters/survivors/solo/` — индивидуальные файлы Андрея (`andrey.sk`), Рататуя (`ratatuy.sk`, внутренний ID `ratatuy`), Кирилла (`kirill.sk`) и Владимира (`vladimir.sk`).
 - `characters/survivors/guards/` — индивидуальные файлы Михуилонга (`mihuilong.sk`), Ильи (`ilya.sk`), Dartikil (`dartikil.sk`) и Маёра (`mayor.sk`) and Доу (`dou.sk`).
-- `characters/survivors/support/` — индивидуальные файлы МякШмяка/Алексея (`alexey.sk`), Томаса (`thomas.sk`), Сани (`sanya.sk`) и Детектива (`detective.sk`).
+- `characters/survivors/support/` — индивидуальные файлы МякШмяка/Алексея (`myakshmyak.sk`), Томаса (`thomas.sk`), Сани (`sanya.sk`) и Детектива (`detective.sk`).
 
 Каждый файл содержит способности и локальные функции одного персонажа. Общие функции группы сохранены в `mihuilong.sk`, чтобы не дублировать определения; наборы и диспетчер выдачи остаются в `characters.sk`.
 

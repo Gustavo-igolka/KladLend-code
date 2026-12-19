@@ -40,7 +40,7 @@ function getStoryLmsSound(kc: text, sc: text) :: text:
         if {_sc} is "mayor":
             return "kladlend:apokalipsis_neo"
     else if {_kc} is "project":
-        if {_sc} is "hacker":
+        if {_sc} is "ratatuy":
             return "kladlend:divine_game"
     else if {_kc} is "blind":
         if {_sc} is "mayor":
@@ -52,7 +52,7 @@ function getStoryLmsSound(kc: text, sc: text) :: text:
         if {_sc} is "kirill":
             return "kladlend:broken_bond"
     else if {_kc} is "lastfighter":
-        if {_sc} is "alexey":
+        if {_sc} is "myakshmyak":
             return "kladlend:lost_remnant"
         else if {_sc} is "dou":
             return "kladlend:broken_pursuit"
