@@ -501,19 +501,6 @@ function giveSurvivorKit(p: player, charid: text):
         give_andrey_kit({_p})
 
 
-# Детектив — поддержка. Ускоряет восстановление способностей союзников,
-# собирает очки исследования и призывает усиливающегося голема.
-function give_dou_kit(p: player):
-    clear inventory of {_p}
-    give glass bottle named "&6Банка" to {_p}
-    give iron axe named "&cТопор" to {_p}
-    set max health of {_p} to 6
-    wait 1 tick
-    set health of {_p} to 6
-    set {dou.gold.%{_p}%} to 3
-    delete {dou.target.level.%{_p}%}
-    delete {dou.target.until.%{_p}%}
-
 function give_detective_kit(p: player):
     clear inventory of {_p}
     give spyglass named "&bИсследование" to {_p}
