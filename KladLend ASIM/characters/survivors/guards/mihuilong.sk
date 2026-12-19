@@ -68,30 +68,7 @@ on right click holding potion:
             else:
                 send "&cЗелья исцеления закончились на этот раунд." to player
 
-on damage:
-    if {round.active} is true:
-        if {round.live} is not true:
-            cancel event
-            stop
-    if attacker is a player:
-        if victim is a player:
-            if isManiac({char.%attacker%}) is true:
-                if attacker's tool is stone sword:
-                    if {stunned.%attacker%} is true:
-                        cancel event
-                        stop
-                    if {staggered.%attacker%} is true:
-                        cancel event
-                        stop
-                    if {anomaly.stalking.%attacker%} is true:
-                        cancel event
-                        stop
-                    if tryCooldown(attacker, "maniac_melee", 3) is false:
-                        cancel event
-                    else:
-                        resetBloodlust(attacker)
-                        if {char.%attacker%} is "blind":
-                            sporeInfect(victim)
+# Общая обработка M1 всех убийц находится в mechanics.sk.
 
 on left click:
     if {max.captured.%player%} is true:
@@ -101,12 +78,5 @@ on left click:
         if {round.live} is not true:
             cancel event
             stop
-    if {round.active} is true:
-        if player's tool is stone sword:
-            if isManiac({char.%player%}) is true:
-                if {stunned.%player%} is not true:
-                    if {staggered.%player%} is not true:
-                        if {anomaly.stalking.%player%} is not true:
-                            tryCooldown(player, "maniac_melee", 3)
 
 # ---------------------------------------------------------
