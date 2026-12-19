@@ -168,13 +168,13 @@ function douAxeHit(p: player, t: player):
         send "&eТопор задел убийцу: Slowness I и ошеломление на 2 сек." to {_p}
     else if {_level} is 1:
         douAddGold({_p}, 1.5)
-        stunPlayer({_t}, 3 seconds)
+        stunPlayer({_t}, getGuardStunDuration(3))
     else if {_level} is 2:
         douAddGold({_p}, 2)
-        stunPlayer({_t}, 5.5 seconds)
+        stunPlayer({_t}, getGuardStunDuration(5.5))
     else:
         douAddGold({_p}, 2.5)
-        stunPlayer({_t}, 8 seconds)
+        stunPlayer({_t}, getGuardStunDuration(8))
 
 # --- Отображение ресурса и истечение эффекта цели ---
 every 1 second:
