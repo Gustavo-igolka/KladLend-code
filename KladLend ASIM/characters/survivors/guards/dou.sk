@@ -72,16 +72,20 @@ on right click:
             if tryCooldown(player, "dou_bank", 25) is false:
                 stop
             shoot a snowball from player at speed 1.5
-            set {_projectile} to last spawned entity
-            set {dou.bankOwner.%{_projectile}%} to player
+            set {_projectile} to last shot snowball
+            if {_projectile} is set:
+                set owner of {_projectile} to player
+                set {dou.bankOwner::%uuid of {_projectile}%} to player
+            else:
+                send "&cНе удалось бросить Банку." to player
 
 on projectile hit:
-    if {dou.bankOwner.%projectile%} is set:
-        set {_owner} to {dou.bankOwner.%projectile%}
-        set {_projectile} to projectile
-        set {_center} to location of projectile
-        delete {dou.bank.hitSurvivor.%{_projectile}%}
-        delete {dou.bank.hitKiller.%{_projectile}%}
+    if {dou.bankOwner::%uuid of event-projectile%} is set:
+        set {_owner} to {dou.bankOwner::%uuid of event-projectile%}
+        set {_projectileId} to uuid of event-projectile
+        set {_center} to location of event-projectile
+        delete {dou.bank.hitSurvivor::%{_projectileId}%}
+        delete {dou.bank.hitKiller::%{_projectileId}%}
         loop 4 times:
             if {char.%{_owner}%} is not "dou":
                 stop
@@ -91,20 +95,20 @@ on projectile hit:
                     if {alive.%{_target}%} is true:
                         if distance between {_target} and {_center} <= {@dou_bank_radius}:
                             if isManiac({char.%{_target}%}) is true:
-                                if {dou.bank.hitKiller.%{_projectile}%} is not true:
-                                    set {dou.bank.hitKiller.%{_projectile}%} to true
+                                if {dou.bank.hitKiller::%{_projectileId}%} is not true:
+                                    set {dou.bank.hitKiller::%{_projectileId}%} to true
                                     douApplyTarget({_target})
                                     douAddGold({_owner}, 1)
                             else:
                                 apply resistance 1 to {_target} for 4 seconds
                                 apply jump boost 2 to {_target} for 4 seconds
-                                if {dou.bank.hitSurvivor.%{_projectile}%} is not true:
-                                    set {dou.bank.hitSurvivor.%{_projectile}%} to true
+                                if {dou.bank.hitSurvivor::%{_projectileId}%} is not true:
+                                    set {dou.bank.hitSurvivor::%{_projectileId}%} to true
                                     douAddGold({_owner}, 0.5)
             wait 1 tick
-        delete {dou.bankOwner.%{_projectile}%}
-        delete {dou.bank.hitSurvivor.%{_projectile}%}
-        delete {dou.bank.hitKiller.%{_projectile}%}
+        delete {dou.bankOwner::%{_projectileId}%}
+        delete {dou.bank.hitSurvivor::%{_projectileId}%}
+        delete {dou.bank.hitKiller::%{_projectileId}%}
 
 # --- Топор ---
 on right click:
