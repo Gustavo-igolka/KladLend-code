@@ -260,7 +260,7 @@ on consume:
 function countAliveGuards() :: number:
     set {_count} to 0
     loop all players:
-        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil":
+        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil" or "dou":
             if {alive.%loop-player%} is true:
                 add 1 to {_count}
     return {_count}
