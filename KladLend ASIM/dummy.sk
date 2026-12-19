@@ -210,7 +210,7 @@ function dummyHitManiac(a: player, e: entity):
     if name of {_a}'s tool is "&9Меч оглушения":
         if {char.%{_a}%} is "mihuilong":
             if tryCooldown({_a}, "mihu_stun", 40) is true:
-                set {_d} to getGuardStunDuration("mihuilong")
+                set {_d} to getGuardStunDuration(5)
                 send "&9[DUMMY] Стан Михуилонга: манекен оглушён на %{_d}%." to {_a}
                 apply slowness 2 to {_a} for 2 seconds
                 dummyStatus({_e}, "&5[ОГЛУШЁН]", {_d})
@@ -219,7 +219,7 @@ function dummyHitManiac(a: player, e: entity):
     if {char.%{_a}%} is "ilya":
         if {_a}'s tool is wooden sword:
             if tryCooldown({_a}, "ilya_blade", 30) is true:
-                set {_d} to getGuardStunDuration("ilya")
+                set {_d} to getGuardStunDuration(7)
                 if {ilya_buffed.%{_a}%} is true:
                     push {_a} in direction of {_a} at speed 1.5
                     send "&a[DUMMY] Илья: Рывок (Краска)! Манекен оглушён на %{_d}%." to {_a}
@@ -242,7 +242,7 @@ function dummyHitManiac(a: player, e: entity):
         else if name of {_a}'s tool is "&7Удар":
             if tryCooldown({_a}, "mayor_strike", 60) is true:
                 if {mayor.power.%{_a}%} is true:
-                    set {_d} to getGuardStunDuration("mayor")
+                    set {_d} to getGuardStunDuration(4.5)
                     push {_e} away from {_a} with speed 3
                     send "&6&l[DUMMY] Маёр: Сверхудар! Манекен оглушён на %{_d}%." to {_a}
                     dummyStatus({_e}, "&5[ОГЛУШЁН]", {_d})
