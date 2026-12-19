@@ -2,8 +2,8 @@
 # stamina.sk — тестовая система выносливости
 #
 # Использует стандартную полоску голода Minecraft:
-#   - выжившие: -1 голод за 3 секунды бега;
-#   - убийца в погоне: -1 голод за 5 секунд бега;
+#   - выжившие: -1 голод за 2 секунды бега;
+#   - убийца в погоне: -1 голод за 3 секунды бега;
 #   - ходьба/движение без бега: +1 голод за 2 секунды;
 #   - стояние без движения: выносливость не восстанавливает и не тратит.
 #
@@ -142,12 +142,12 @@ every 1 second:
 
                         set {_canDrain} to false
                         set {_canRecover} to false
-                        set {_drainTime} to 3
+                        set {_drainTime} to 2
 
                         if isManiac({char.%{_p}%}) is true:
                             set {_canRecover} to true
                             if staminaKillerInChase({_p}) is true:
-                                set {_drainTime} to 5
+                                set {_drainTime} to 3
                                 set {_canDrain} to true
                         else:
                             if {alive.%{_p}%} is true:
