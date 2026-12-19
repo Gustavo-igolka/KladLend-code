@@ -917,6 +917,9 @@ function stopRound(message: text):
         delete {savedArmor.boots.%{_p}%}
         delete {anomaly.traps.%{_p}%::*}
         delete {anomaly.stalking.%{_p}%}
+        delete {dou.gold.%{_p}%}
+        delete {dou.target.level.%{_p}%}
+        delete {dou.target.until.%{_p}%}
         sporeClear({_p})
         if {lobby.spawn} is set:
             teleport {_p} to {lobby.spawn}
