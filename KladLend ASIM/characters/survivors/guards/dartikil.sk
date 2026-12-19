@@ -37,7 +37,7 @@ function dartStunSeconds(dist: number) :: number:
     set {_s} to 6 - (({_dist} / {@thomasBeamRange}) * 5)
     set {_guards} to 0
     loop all players:
-        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil":
+        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil" or "dou":
             add 1 to {_guards}
     if {_guards} > 1:
         set {_s} to {_s} - (({_guards} - 1) * 0.5)
