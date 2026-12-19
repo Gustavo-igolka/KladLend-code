@@ -245,8 +245,14 @@ function migrateCharacterSave(p: player, oldId: text, newId: text):
             if {unlocked.skin.ids.%{_p}%.%{_newId}%::*} does not contain {_skinId}:
                 add {_skinId} to {unlocked.skin.ids.%{_p}%.%{_newId}%::*}
     if {selected.skin.%{_p}%.%{_oldId}%} is set:
+        set {_selectedSkin} to {selected.skin.%{_p}%.%{_oldId}%}
+        if {unlocked.skin.%{_p}%.%{_oldId}%.%{_selectedSkin}%} is true:
+            if {_selectedSkin} is {_oldId}:
+                set {_selectedSkin} to {_newId}
+            set {unlocked.skin.%{_p}%.%{_newId}%.%{_selectedSkin}%} to true
+            if {unlocked.skin.ids.%{_p}%.%{_newId}%::*} does not contain {_selectedSkin}:
+                add {_selectedSkin} to {unlocked.skin.ids.%{_p}%.%{_newId}%::*}
         if {selected.skin.%{_p}%.%{_newId}%} is not set:
-            set {_selectedSkin} to {selected.skin.%{_p}%.%{_oldId}%}
             if {_selectedSkin} is {_oldId}:
                 set {_selectedSkin} to {_newId}
             set {selected.skin.%{_p}%.%{_newId}%} to {_selectedSkin}
