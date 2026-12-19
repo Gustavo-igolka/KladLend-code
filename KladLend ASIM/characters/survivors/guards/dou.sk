@@ -92,7 +92,12 @@ on projectile hit:
             loop all players:
                 set {_target} to loop-player
                 if {_target} is not {_owner}:
+                    set {_validTarget} to false
                     if {alive.%{_target}%} is true:
+                        set {_validTarget} to true
+                    if isManiac({char.%{_target}%}) is true:
+                        set {_validTarget} to true
+                    if {_validTarget} is true:
                         set {_dx} to x-coordinate of {_target} - x-coordinate of {_center}
                         set {_dy} to y-coordinate of {_target} - y-coordinate of {_center}
                         set {_dz} to z-coordinate of {_target} - z-coordinate of {_center}
