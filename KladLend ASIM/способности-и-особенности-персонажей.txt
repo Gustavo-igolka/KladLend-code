@@ -200,14 +200,12 @@ THE PROJECT
 - ДЭНДЭН против САНИ — **Old Friend** (kladlend:old_friend).
 - THE ANOMALY против ТОМАСА — **You Slow** (kladlend:you_slow).
 - НЕКРОМАНСИК против МАЁРА — **Apokalipsis Neo** (kladlend:apokalipsis_neo).
-- THE PROJECT против ХАКЕРА — **Divine Game** (kladlend:divine_game).
+- THE PROJECT против РАТАТУЯ — **Divine Game** (kladlend:divine_game).
 - НЕЗРЯЧИЙ против МАЁРА — **Apokalipsis Neo** (kladlend:apokalipsis_neo).
 - САМУРАИ против ДЕТЕКТИВА — **FATAL RITUAL** (kladlend:fatal_ritual).
 - МАКС против КИРИЛЛА — **Broken Bond** (kladlend:broken_bond).
-- ПОСЛЕДНИЙ БОЕЦ против АЛЕКСЕЯ — **Lost Remnant** (kladlend:lost_remnant).
+- ПОСЛЕДНИЙ БОЕЦ против МЯК ШМЯКА — **Lost Remnant** (kladlend:lost_remnant).
 - ПОСЛЕДНИЙ БОЕЦ против ДОУ — **Broken Pursuit** (kladlend:broken_pursuit).
-
-Порядок сторон важен: сначала указан убийца, затем последний выживший. Это именно сюжетные пары, а не полный список всех возможных ЛМС-треков. У отдельных скинов могут быть собственные одиночные или парные музыкальные темы; согласно приоритетам lms.sk, подходящий кастомный трек пары скинов способен заменить сюжетную композицию. Остальные уровни выбора (Big Game, праздничный и обычный ЛМС) также остаются без изменений.
 
 ======================================================================
 4. ОБЩИЕ ПРАВИЛА
