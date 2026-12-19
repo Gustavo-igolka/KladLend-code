@@ -62,18 +62,23 @@ function kirillTryDashCollision(p: player, resolvedMode: text, sample: location)
     set {_nearest} to 9999
     delete {_maniac}
     loop all players:
-        if isManiac({char.%loop-player%}) is true:
-            if {alive.%loop-player%} is true:
-                # Проверяем горизонтальный радиус и вертикальный допуск
-                # относительно точки на фактической траектории рывка.
-                set {_vertical} to (y-coordinate of {_sample}) - (y-coordinate of loop-player)
-                if {_vertical} >= -2:
-                    if {_vertical} <= 2:
-                        set {_flatLoc} to location(x-coordinate of {_sample}, y-coordinate of loop-player, z-coordinate of {_sample}, world of {_sample})
-                        set {_d} to distance between {_flatLoc} and loop-player
-                        if {_d} < {_nearest}:
-                            set {_nearest} to {_d}
-                            set {_maniac} to loop-player
+        # Убийца не входит в счётчик живых выживших: {alive.%p%}
+        # для него обычно не устанавливается. Поэтому здесь нельзя
+        # проверять alive=true — иначе столкновение с реальным убийцей
+        # никогда не будет найдено.
+        if loop-player is not {_p}:
+            if isManiac({char.%loop-player%}) is true:
+                if world of loop-player is world of {_sample}:
+                    # Проверяем горизонтальный радиус и вертикальный допуск
+                    # относительно точки на фактической траектории рывка.
+                    set {_vertical} to (y-coordinate of {_sample}) - (y-coordinate of loop-player)
+                    if {_vertical} >= -2:
+                        if {_vertical} <= 2:
+                            set {_flatLoc} to location(x-coordinate of {_sample}, y-coordinate of loop-player, z-coordinate of {_sample}, world of {_sample})
+                            set {_d} to distance between {_flatLoc} and loop-player
+                            if {_d} < {_nearest}:
+                                set {_nearest} to {_d}
+                                set {_maniac} to loop-player
     delete {_dummyHit}
     set {_dm} to dummyNearest({_sample}, "maniac", {_nearest})
     if {_dm} is set:
