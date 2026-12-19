@@ -69,6 +69,8 @@ function isSkinUnlocked(p: player, charid: text, skinid: text) :: boolean:
 
 function unlockSkin(p: player, charid: text, skinid: text):
     set {unlocked.skin.%{_p}%.%{_charid}%.%{_skinid}%} to true
+    if {unlocked.skin.ids.%{_p}%.%{_charid}%::*} does not contain {_skinid}:
+        add {_skinid} to {unlocked.skin.ids.%{_p}%.%{_charid}%::*}
 
 function getSelectedSkin(p: player, charid: text) :: text:
     if {selected.skin.%{_p}%.%{_charid}%} is set:
