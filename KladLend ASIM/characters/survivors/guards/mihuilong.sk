@@ -6,28 +6,6 @@
 # МИХУИЛОНГ (выживший)
 # ---------------------------------------------------------
 
-function getGuardStunDuration(charid: text) :: timespan:
-    set {_base} to 5
-    if {_charid} is "ilya":
-        set {_base} to 7
-    else if {_charid} is "mayor":
-        set {_base} to 4.5
-
-    set {_guardsCount} to 0
-    loop all players:
-        if {char.%loop-player%} is "mihuilong" or "ilya" or "mayor" or "dartikil" or "dou":
-            add 1 to {_guardsCount}
-
-    if {_guardsCount} <= 1:
-        set {_seconds} to {_base}
-    else:
-        set {_seconds} to {_base} - (({_guardsCount} - 1) * 0.5)
-
-    if {_seconds} < 1:
-        set {_seconds} to 1
-
-    return "%{_seconds}% seconds" parsed as timespan
-
 on damage:
     if {round.active} is true:
         if {round.live} is not true:
@@ -43,7 +21,7 @@ on damage:
                             send "&9Ты оглушил маньяка!" to attacker
                             if winterCanStun(victim) is true:
                                 progressWinterPassQuest(attacker, "mihuilong", "stun", 1)
-                            stunPlayer(victim, getGuardStunDuration("mihuilong"))
+                            stunPlayer(victim, getGuardStunDuration(5))
                             apply slowness 2 to attacker for 2 seconds
                             addAnger(attacker, 1)
                             awardXP(attacker, "mihuilong", 30)
@@ -53,7 +31,7 @@ on damage:
                     if name of attacker's tool is "&9Меч оглушения":
                         cancel event
                         if tryCooldown(attacker, "mihu_stun", 40) is true:
-                            samuraiStunBlessed(victim, getGuardStunDuration("mihuilong"))
+                            samuraiStunBlessed(victim, getGuardStunDuration(5))
                             send "&9Ты оглушил Блаженного!" to attacker
 
 on left click:
