@@ -93,18 +93,29 @@ on projectile hit:
                 set {_target} to loop-player
                 if {_target} is not {_owner}:
                     if {alive.%{_target}%} is true:
-                        if distance between {_target} and {_center} <= {@dou_bank_radius}:
-                            if isManiac({char.%{_target}%}) is true:
-                                if {dou.bank.hitKiller::%{_projectileId}%} is not true:
-                                    set {dou.bank.hitKiller::%{_projectileId}%} to true
-                                    douApplyTarget({_target})
-                                    douAddGold({_owner}, 1)
-                            else:
-                                apply resistance 1 to {_target} for 4 seconds
-                                apply jump boost 2 to {_target} for 4 seconds
-                                if {dou.bank.hitSurvivor::%{_projectileId}%} is not true:
-                                    set {dou.bank.hitSurvivor::%{_projectileId}%} to true
-                                    douAddGold({_owner}, 0.5)
+                        set {_dx} to x-coordinate of {_target} - x-coordinate of {_center}
+                        set {_dy} to y-coordinate of {_target} - y-coordinate of {_center}
+                        set {_dz} to z-coordinate of {_target} - z-coordinate of {_center}
+                        if {_dx} < 0:
+                            set {_dx} to {_dx} * -1
+                        if {_dy} < 0:
+                            set {_dy} to {_dy} * -1
+                        if {_dz} < 0:
+                            set {_dz} to {_dz} * -1
+                        if {_dx} <= {@dou_bank_radius}:
+                            if {_dy} <= {@dou_bank_radius}:
+                                if {_dz} <= {@dou_bank_radius}:
+                                    if isManiac({char.%{_target}%}) is true:
+                                        if {dou.bank.hitKiller::%{_projectileId}%} is not true:
+                                            set {dou.bank.hitKiller::%{_projectileId}%} to true
+                                            douApplyTarget({_target})
+                                            douAddGold({_owner}, 1)
+                                    else:
+                                        apply resistance 1 to {_target} for 4 seconds
+                                        apply jump boost 2 to {_target} for 4 seconds
+                                        if {dou.bank.hitSurvivor::%{_projectileId}%} is not true:
+                                            set {dou.bank.hitSurvivor::%{_projectileId}%} to true
+                                            douAddGold({_owner}, 0.5)
             wait 1 tick
         delete {dou.bankOwner::%{_projectileId}%}
         delete {dou.bank.hitSurvivor::%{_projectileId}%}
@@ -151,14 +162,14 @@ function douAxeHit(p: player, t: player):
         staggerPlayer({_t}, 2 seconds)
         send "&eТопор задел убийцу: Slowness I и ошеломление на 2 сек." to {_p}
     else if {_level} is 1:
-        stunPlayer({_t}, 3 seconds)
         douAddGold({_p}, 1.5)
+        stunPlayer({_t}, 3 seconds)
     else if {_level} is 2:
-        stunPlayer({_t}, 5.5 seconds)
         douAddGold({_p}, 2)
+        stunPlayer({_t}, 5.5 seconds)
     else:
-        stunPlayer({_t}, 8 seconds)
         douAddGold({_p}, 2.5)
+        stunPlayer({_t}, 8 seconds)
 
 # --- Отображение ресурса и истечение эффекта цели ---
 every 1 second:
