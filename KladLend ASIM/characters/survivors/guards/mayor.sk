@@ -128,7 +128,7 @@ on damage:
                         cancel event
                         if tryCooldown(attacker, "mayor_strike", 60) is true:
                             if {mayor.power.%attacker%} is true:
-                                stunPlayer(victim, getGuardStunDuration("mayor"))
+                                stunPlayer(victim, getGuardStunDuration(4.5))
                                 push victim away from attacker with speed 3
                                 send "&6&lСверхудар! Противник оглушён (стан)!" to attacker
                                 addAnger(attacker, 1.5)
@@ -153,7 +153,7 @@ on damage:
                         cancel event
                         if tryCooldown(attacker, "mayor_strike", 60) is true:
                             if {mayor.power.%attacker%} is true:
-                                samuraiStunBlessed(victim, getGuardStunDuration("mayor"))
+                                samuraiStunBlessed(victim, getGuardStunDuration(4.5))
                                 send "&6&lСверхудар! Блаженный оглушён!" to attacker
                                 awardXP(attacker, "mayor", 45)
                             else:
