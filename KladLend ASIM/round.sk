@@ -36,6 +36,50 @@ function isManiac(charid: text) :: boolean:
         return false
 
 
+# =========================================================
+# roundmodes.sk — модификаторы Double Trouble и One Bounce
+# Все режимы остаются частью обычного цикла ASIM.
+# =========================================================
+
+# Проверяет, есть ли у игрока хотя бы одно действующее предпочтение роли.
+function hasRoundRolePreference(p: player) :: boolean:
+    if {char.maniacPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
+            return true
+    if {char.survivorPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
+            return true
+    return false
+
+# Возвращает выбранного убийцу игрока или стандартного ДэнДэна.
+function getRoundManiacCharacter(p: player) :: text:
+    if {char.maniacPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
+            return {char.maniacPref.%{_p}%}
+    return "denden"
+
+# Выдача полного индивидуального набора убийцы второму участнику Double Trouble.
+function giveRoundManiacKit(p: player, charid: text):
+    clear inventory of {_p}
+    if {_charid} is "denden":
+        give_denden_kit({_p})
+    else if {_charid} is "necromancer":
+        give_necromancer_kit({_p})
+    else if {_charid} is "anomaly":
+        give_anomaly_kit({_p})
+    else if {_charid} is "project":
+        give_project_kit({_p})
+    else if {_charid} is "blind":
+        give_blind_kit({_p})
+    else if {_charid} is "samurai":
+        give_samurai_kit({_p})
+    else if {_charid} is "max":
+        give_max_kit({_p})
+    else if {_charid} is "lastfighter":
+        give_lastfighter_kit({_p})
+    applyCharacterSkin({_p}, {_charid})
+
+
 # --- Голограммы комнат ожидания (Minecraft 1.19.4+) ---
 function clearWaitHolograms():
     execute console command "kill @e[type=minecraft:text_display,tag=asim_wait_info]"
@@ -112,8 +156,8 @@ every 1 second:
     if {round.active} is true:
         if {round.duelActive} is not true:
             set {_timerPaused} to false
-            if {round.maniac} is set:
-                if {lastfighter.rageActive.%{round.maniac}%} is true:
+            loop {round.maniacs::*}:
+                if {lastfighter.rageActive.%loop-value%} is true:
                     set {_timerPaused} to true
             if {_timerPaused} is false:
                 if {round.timeLeft} is set:
@@ -135,6 +179,93 @@ function resetBloodlust(p: player):
     if {bloodlust.timer.%{_p}%} is set:
         if {bloodlust.timer.%{_p}%} > 0:
             set {bloodlust.timer.%{_p}%} to 0
+
+# Полная очистка индивидуальных эффектов выбывшего убийцы в режимах с несколькими убийцами.
+function cleanupRoundKiller(p: player):
+    stopChaseMusic({_p})
+    clear the active and hidden potion effects of {_p}
+    set walk speed of {_p} to 0.2
+    maxClearState({_p})
+    lastfighterClearState({_p})
+    delete {bloodlust.timer.%{_p}%}
+    delete {maniac.boostUntil.%{_p}%}
+    delete {maniac.boostTier.%{_p}%}
+    delete {project.dashStack.%{_p}%}
+    delete {project.dashStackToken.%{_p}%}
+    delete {project.channeling.%{_p}%}
+    delete {project.stunImmune.%{_p}%}
+    delete {project.rushReadyAt.%{_p}%}
+    delete {project.freezeToken.%{_p}%}
+    delete {stunShield.%{_p}%}
+    delete {staggered.%{_p}%}
+    delete {stunned.%{_p}%}
+    delete {necro.zombies.%{_p}%}
+    delete {samurai.grabTarget.%{_p}%}
+    delete {samurai.grabToken.%{_p}%}
+    delete {anomaly.traps.%{_p}%::*}
+    loop {denden.creepers::*}:
+        set {_entity} to loop-value
+        if {denden.creeperOwner.%{_entity}%} is {_p}:
+            kill {_entity}
+            remove {_entity} from {denden.creepers::*}
+            delete {denden.creeperBorn.%{_entity}%}
+            delete {denden.creeperOwner.%{_entity}%}
+    loop {necro.activeZombies::*}:
+        set {_entity} to loop-value
+        if {necroOwner.%{_entity}%} is {_p}:
+            kill {_entity}
+            remove {_entity} from {necro.activeZombies::*}
+            delete {necroOwner.%{_entity}%}
+    loop {samurai.blessed::*}:
+        set {_entity} to loop-value
+        if {samurai.blessedOwner.%{_entity}%} is {_p}:
+            kill {_entity}
+            remove {_entity} from {samurai.blessed::*}
+            delete {samurai.blessedOwner.%{_entity}%}
+    delete {samurai.marked.%{_p}%}
+    delete {samurai.markToken.%{_p}%}
+    delete {samurai.grabbing.%{_p}%}
+    delete {samurai.grabbed.%{_p}%}
+    delete {samurai.switching.%{_p}%}
+    delete {samurai.switchToken.%{_p}%}
+    delete {samurai.stunImmune.%{_p}%}
+
+# Награда первому убийце Double Trouble, если второй убийца выбывает.
+function rewardDTSurvivingKiller(p: player):
+    if {round.mode} is not "double_trouble":
+        stop
+    if {round.dt.killerLeftRewarded} is true:
+        stop
+    set {_remainingKiller} to ""
+    loop {round.maniacs::*}:
+        if loop-value is not {_p}:
+            if loop-value is online:
+                if {round.killerAlive.%loop-value%} is true:
+                    set {_remainingKiller} to loop-value
+                    stop loop
+    if {_remainingKiller} is "":
+        stop
+    set {round.dt.killerLeftRewarded} to true
+    if {round.timeLeft} is set:
+        add 30 to {round.timeLeft}
+        updateRoundBossBar()
+    apply strength 2 to {_remainingKiller} for 999999 seconds
+    send "&c&lDOUBLE TROUBLE: &eНапарник выбыл! Ты получил &a+30 секунд &eи &cСилу II&e." to {_remainingKiller}
+    broadcast "&4&lDOUBLE TROUBLE: &c%{_p}% &7выбыл. Оставшемуся убийце выданы +30 секунд и Сила II."
+
+# Если основной убийца выбыл во время LMS, переключаем существующую парную тему на оставшегося.
+function refreshLmsMusicForActiveKiller():
+    if {round.duelActive} is true:
+        if {round.maniac} is set:
+            delete {_last}
+            loop all players:
+                if {char.%loop-player%} is set:
+                    if isManiac({char.%loop-player%}) is false:
+                        if {alive.%loop-player%} is true:
+                            set {_last} to loop-player
+            if {_last} is set:
+                stopLmsMusic()
+                playLmsTrack({round.maniac}, {_last})
 
 # --- Музыка меню/лобби: играет всем на сервере, пока раунд не идёт ---
 every 1 second:
@@ -171,25 +302,28 @@ every 1 second:
 #     либо мгновенно при успешном ударе М1 (см. mechanics.sk). ---
 every 1 second:
     if {round.active} is true:
-        if {round.maniac} is set:
-            set {_inChase} to false
-            loop all players:
-                if isManiac({char.%loop-player%}) is false:
-                    if {alive.%loop-player%} is true:
-                        if distance between loop-player and {round.maniac} <= 15:
-                            set {_inChase} to true
-            if {_inChase} is true:
-                if {bloodlust.timer.%{round.maniac}%} is not set:
-                    set {bloodlust.timer.%{round.maniac}%} to 0
-                add 1 to {bloodlust.timer.%{round.maniac}%}
-                if {bloodlust.timer.%{round.maniac}%} is 15:
-                    send "&6&lBloodlust I" to {round.maniac}
-                else if {bloodlust.timer.%{round.maniac}%} is 30:
-                    send "&6&lBloodlust II" to {round.maniac}
-                else if {bloodlust.timer.%{round.maniac}%} is 45:
-                    send "&6&lBloodlust III" to {round.maniac}
-            else:
-                resetBloodlust({round.maniac})
+        loop {round.maniacs::*}:
+            set {_killer} to loop-value
+            if {_killer} is online:
+                if {round.killerAlive.%{_killer}%} is true:
+                    set {_inChase} to false
+                    loop all players:
+                        if isManiac({char.%loop-player%}) is false:
+                            if {alive.%loop-player%} is true:
+                                if distance between loop-player and {_killer} <= 15:
+                                    set {_inChase} to true
+                    if {_inChase} is true:
+                        if {bloodlust.timer.%{_killer}%} is not set:
+                            set {bloodlust.timer.%{_killer}%} to 0
+                        add 1 to {bloodlust.timer.%{_killer}%}
+                        if {bloodlust.timer.%{_killer}%} is 15:
+                            send "&6&lBloodlust I" to {_killer}
+                        else if {bloodlust.timer.%{_killer}%} is 30:
+                            send "&6&lBloodlust II" to {_killer}
+                        else if {bloodlust.timer.%{_killer}%} is 45:
+                            send "&6&lBloodlust III" to {_killer}
+                    else:
+                        resetBloodlust({_killer})
 
 # --- СКОРОСТЬ УБИЙЦЫ (единственное место, где на убийцу ставится speed).
 #     Уровень считает maniacSpeedTier() в mechanics.sk: вне погони Speed I,
@@ -285,48 +419,91 @@ command /startround <text>:
             broadcast "&cДля карты '%{_map}%' нет точек выживших. Используй /setsurvivorspawn %{_map}%"
             stop
 
-        # --- Сначала учитываем принудительное назначение убийцы на следующий раунд.
-        # Команда не позволяет создать несколько таких назначений одновременно.
-        delete {_killer}
+        # Модификатор фиксируется до выбора ролей и действует только на этот раунд.
+        set {_mode} to "normal"
+        if {round.nextMode} is set:
+            set {_mode} to {round.nextMode}
+        delete {round.nextMode}
+        set {round.mode} to {_mode}
+        delete {round.maniacs::*}
+        delete {round.dt.selected}
+        delete {round.dt.pending}
+        delete {round.dt.killerLeftRewarded}
         loop all players:
-            set {_p} to loop-player
-            if {asim.forceRole.%{_p}%} is "maniac":
-                if {afk.%{_p}%} is not true:
-                    if {killer.disabled.%{_p}%} is not true:
-                        if {char.maniacPref.%{_p}%} is set:
-                            if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
-                                set {_killer} to {_p}
-                                stop loop
+            delete {round.forceSurvivor.%loop-player%}
 
-        # --- Если принудительного убийцы нет, выбираем по злости как обычно.
-        # Игрок с принудительной ролью survivor не участвует в выборе убийцы.
-        if {_killer} is not set:
+        delete {_killer}
+        delete {_bounceSurvivor}
+
+        # One Bounce: единственный выживший — игрок с максимальной злостью.
+        # /nokiller полностью игнорируется в этом модификаторе.
+        if {_mode} is "one_bounce":
             set {_maxAnger} to -1
             loop all players:
                 set {_p} to loop-player
-                if {asim.forceRole.%{_p}%} is not "survivor":
+                if {afk.%{_p}%} is not true:
+                    if hasRoundRolePreference({_p}) is true:
+                        set {_a} to 0
+                        if {anger.%{_p}%} is set:
+                            set {_a} to {anger.%{_p}%}
+                        if {_a} > {_maxAnger}:
+                            set {_maxAnger} to {_a}
+                            set {_bounceSurvivor} to {_p}
+                        else if {_a} = {_maxAnger}:
+                            if a random integer between 1 and 2 is 1:
+                                set {_bounceSurvivor} to {_p}
+
+            # Все остальные подходящие игроки становятся убийцами.
+            loop all players:
+                set {_p} to loop-player
+                if {_p} is not {_bounceSurvivor}:
+                    if {afk.%{_p}%} is not true:
+                        # /nokiller не блокирует роль убийцы в One Bounce.
+                        if {asim.forceRole.%{_p}%} is not "survivor":
+                            if hasRoundRolePreference({_p}) is true:
+                                if {_killer} is not set:
+                                    set {_killer} to {_p}
+            if {_bounceSurvivor} is not set:
+                broadcast "&cOne Bounce отменён: нет подходящего игрока для роли выжившего."
+                delete {round.mode}
+                stop
+            if {_killer} is not set:
+                broadcast "&cOne Bounce отменён: нет подходящих игроков для роли убийцы."
+                delete {round.mode}
+                stop
+        else:
+            # Обычный режим и Double Trouble используют прежний выбор первого убийцы.
+            loop all players:
+                set {_p} to loop-player
+                if {asim.forceRole.%{_p}%} is "maniac":
                     if {afk.%{_p}%} is not true:
                         if {killer.disabled.%{_p}%} is not true:
-                            set {_hasPref} to false
                             if {char.maniacPref.%{_p}%} is set:
                                 if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
-                                    set {_hasPref} to true
-                            if {char.survivorPref.%{_p}%} is set:
-                                if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
-                                    set {_hasPref} to true
-                            if {_hasPref} is true:
-                                set {_a} to 0
-                                if {anger.%{_p}%} is set:
-                                    set {_a} to {anger.%{_p}%}
-                                if {_a} > {_maxAnger}:
-                                    set {_maxAnger} to {_a}
                                     set {_killer} to {_p}
-                                else if {_a} = {_maxAnger}:
-                                    if a random integer between 1 and 2 is 1:
+                                    stop loop
+
+            if {_killer} is not set:
+                set {_maxAnger} to -1
+                loop all players:
+                    set {_p} to loop-player
+                    if {asim.forceRole.%{_p}%} is not "survivor":
+                        if {afk.%{_p}%} is not true:
+                            if {killer.disabled.%{_p}%} is not true:
+                                if hasRoundRolePreference({_p}) is true:
+                                    set {_a} to 0
+                                    if {anger.%{_p}%} is set:
+                                        set {_a} to {anger.%{_p}%}
+                                    if {_a} > {_maxAnger}:
+                                        set {_maxAnger} to {_a}
                                         set {_killer} to {_p}
+                                    else if {_a} = {_maxAnger}:
+                                        if a random integer between 1 and 2 is 1:
+                                            set {_killer} to {_p}
 
         if {_killer} is not set:
             broadcast "&cНет доступного кандидата на убийцу. Проверьте предпочтения ролей и отключение /nokiller."
+            delete {round.mode}
             stop
 
 
@@ -371,34 +548,58 @@ command /startround <text>:
         resetAllGenerators()
         spawnMapItems({_map})
 
-        set {_killerChar} to "denden"
-        if {char.maniacPref.%{_killer}%} is set:
-            if isCharacterOwned({_killer}, {char.maniacPref.%{_killer}%}) is true:
-                set {_killerChar} to {char.maniacPref.%{_killer}%}
-        set {char.%{_killer}%} to {_killerChar}
-        set {anger.%{_killer}%} to 0
-
-        loop all players:
-            set {_p} to loop-player
-            if {afk.%{_p}%} is not true:
-                if {_p} is not {_killer}:
-                    set {_hasPref2} to false
-                    if {char.maniacPref.%{_p}%} is set:
-                        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
-                            set {_hasPref2} to true
-                    if {char.survivorPref.%{_p}%} is set:
-                        if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
-                            set {_hasPref2} to true
-                    if {_hasPref2} is true:
+        if {_mode} is "one_bounce":
+            loop all players:
+                set {_p} to loop-player
+                if {afk.%{_p}%} is not true:
+                    if {_p} is {_bounceSurvivor}:
                         set {_sChar} to "andrey"
                         if {char.survivorPref.%{_p}%} is set:
                             if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
                                 set {_sChar} to {char.survivorPref.%{_p}%}
                         set {char.%{_p}%} to {_sChar}
+                    else:
+                        if {killer.disabled.%{_p}%} is not true:
+                            if {asim.forceRole.%{_p}%} is not "survivor":
+                                if hasRoundRolePreference({_p}) is true:
+                                    set {_killerChar} to getRoundManiacCharacter({_p})
+                                    set {char.%{_p}%} to {_killerChar}
+                                    add {_p} to {round.maniacs::*}
+                                    set {round.killerAlive.%{_p}%} to true
+                                    set {anger.%{_p}%} to 0
+            set {round.maniac} to {_killer}
+            set {round.maniacName} to "%{_killer}%"
+            set {round.killerAlive.%{_killer}%} to true
+        else:
+            set {_killerChar} to getRoundManiacCharacter({_killer})
+            set {char.%{_killer}%} to {_killerChar}
+            set {anger.%{_killer}%} to 0
+            add {_killer} to {round.maniacs::*}
+            set {round.maniac} to {_killer}
+            set {round.maniacName} to "%{_killer}%"
+            set {round.killerAlive.%{_killer}%} to true
 
-        # Принудительные роли одноразовые: применяются только к этому старту.
+            loop all players:
+                set {_p} to loop-player
+                if {afk.%{_p}%} is not true:
+                    if {_p} is not {_killer}:
+                        set {_hasPref2} to false
+                        if hasRoundRolePreference({_p}) is true:
+                            set {_hasPref2} to true
+                        if {_hasPref2} is true:
+                            set {_sChar} to "andrey"
+                            if {char.survivorPref.%{_p}%} is set:
+                                if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
+                                    set {_sChar} to {char.survivorPref.%{_p}%}
+                            set {char.%{_p}%} to {_sChar}
+
+        # Принудительные роли одноразовые. Сохраняем маркер forced-survivor
+        # до завершения выбора второго убийцы в Double Trouble.
         loop all players:
+            if {asim.forceRole.%loop-player%} is "survivor":
+                set {round.forceSurvivor.%loop-player%} to true
             delete {asim.forceRole.%loop-player%}
+        set {round.killersAlive} to size of {round.maniacs::*}
 
         set {round.participantCount} to 0
         loop all players:
@@ -455,6 +656,17 @@ command /startround <text>:
                 if {char.%{_p}%} is set:
                     applyCharacterSkin({_p}, {char.%{_p}%})
 
+        # Double Trouble требует двух убийц и минимум одного оставшегося выжившего.
+        if {_mode} is "double_trouble":
+            set {_survivorCandidates} to 0
+            loop all players:
+                if {char.%loop-player%} is set:
+                    if isManiac({char.%loop-player%}) is false:
+                        add 1 to {_survivorCandidates}
+            if {_survivorCandidates} < 2:
+                stopRound("&cDouble Trouble отменён: нужно минимум три подходящих участника.")
+                stop
+
         # --- Подготовка в отдельных комнатах ожидания: 15 секунд + голограммы ---
         if {wait.maniac.spawn} is not set:
             broadcast "&cНе установлена комната ожидания убийцы. Используй /setwaitmaniac."
@@ -473,9 +685,51 @@ command /startround <text>:
             else if {char.%{_p}%} is set:
                 teleport {_p} to {wait.survivor.spawn}
 
-        # Формируем сведения после назначения персонажей: убийца видит весь состав
-        # выживших с официальными классами, а выжившие — карту и персонажа-убийцу.
-        set {_killerDisplayName} to getCharDisplayName({char.%{_killer}%})
+        # Double Trouble: первому убийце автоматически открывается GUI выбора второго.
+        if {_mode} is "double_trouble":
+            set {round.dt.primary} to {_killer}
+            set {round.dt.pending} to true
+            set {_choiceWait} to 45
+            if {debug.mode} is true:
+                set {_choiceWait} to 10
+            send "&4&lDOUBLE TROUBLE" to {_killer}
+            send "&eВыбери второго убийцу в открывшемся меню. Просто нажми на его имя." to {_killer}
+            openDTSelectionMenu({_killer})
+            loop {_choiceWait} times:
+                if {round.dt.selected} is set:
+                    stop loop
+                wait 1 second
+            delete {round.dt.pending}
+            if {round.active} is not true:
+                stop
+            if {round.dt.selected} is not set:
+                stopRound("&cРаунд отменён: первый убийца не выбрал второго для Double Trouble за отведённое время.")
+                stop
+            set {_secondKiller} to {round.dt.selected}
+            if {_secondKiller} is not online:
+                stopRound("&cРаунд отменён: выбранный второй убийца вышел из игры.")
+                stop
+            if {killer.disabled.%{_secondKiller}%} is true:
+                stopRound("&cРаунд отменён: выбранный второй убийца отключил роль через /nokiller.")
+                stop
+            set {_secondChar} to getRoundManiacCharacter({_secondKiller})
+            set {char.%{_secondKiller}%} to {_secondChar}
+            set {anger.%{_secondKiller}%} to 0
+            set {round.killerAlive.%{_secondKiller}%} to true
+            add {_secondKiller} to {round.maniacs::*}
+            set {round.killersAlive} to size of {round.maniacs::*}
+            giveRoundManiacKit({_secondKiller}, {_secondChar})
+            teleport {_secondKiller} to {wait.maniac.spawn}
+            send "&aВторой убийца выбран: &c%{_secondKiller}%&a." to {_killer}
+            broadcast "&4&lDOUBLE TROUBLE: &c%{_killer}% &7и &c%{_secondKiller}% &7— убийцы этого раунда."
+
+        # Формируем сведения после назначения персонажей: убийцы видят состав
+        # выживших, а выжившие — всех назначенных убийц.
+        delete {_killerLines::*}
+        loop all players:
+            if isManiac({char.%loop-player%}) is true:
+                add getCharDisplayName({char.%loop-player%}) to {_killerLines::*}
+        set {_killerDisplayName} to join {_killerLines::*} with " + "
         delete {_survivorLines::*}
         set {_survivorCount} to 0
         loop all players:
@@ -491,8 +745,8 @@ command /startround <text>:
         if {_survivorList} is "":
             set {_survivorList} to "Нет назначенных выживших"
 
-        set {_killerRoomInfo} to "ИНФОРМАЦИЯ О РАУНДЕ\\n\\nУБИЙЦА\\n%{_killerDisplayName}%\\n\\nКАРТА: %{_map}%\\n\\nВЫЖИВШИЕ (%{_survivorCount}%):\\n%{_survivorList}%"
-        set {_survivorRoomInfo} to "ИНФОРМАЦИЯ О РАУНДЕ\\n\\nКАРТА: %{_map}%\\n\\nУГРОЗА\\n%{_killerDisplayName}%"
+        set {_killerRoomInfo} to "ИНФОРМАЦИЯ О РАУНДЕ\\n\\nУБИЙЦЫ\\n%{_killerDisplayName}%\\n\\nКАРТА: %{_map}%\\n\\nВЫЖИВШИЕ (%{_survivorCount}%):\\n%{_survivorList}%"
+        set {_survivorRoomInfo} to "ИНФОРМАЦИЯ О РАУНДЕ\\n\\nКАРТА: %{_map}%\\n\\nУГРОЗЫ\\n%{_killerDisplayName}%"
 
         spawnWaitHologram({wait.maniac.spawn}, {_killerRoomInfo})
         spawnWaitHologram({wait.survivor.spawn}, {_survivorRoomInfo})
@@ -516,8 +770,12 @@ command /startround <text>:
             if isManiac({char.%{_p}%}) is true:
                 teleport {_p} to {map.%{_map}%.maniac.spawn}
                 set {_maniacFound} to true
-                set {round.maniacName} to "%{_p}%"
-                set {round.maniac} to {_p}
+                if {_p} is not in {round.maniacs::*}:
+                    add {_p} to {round.maniacs::*}
+                if {round.maniac} is not set:
+                    set {round.maniacName} to "%{_p}%"
+                    set {round.maniac} to {_p}
+                set {round.killerAlive.%{_p}%} to true
                 # Вечное ночное зрение всем убийцам (снимается в stopRound через clear the active and hidden potion effects)
                 apply an ambient potion effect of night vision to {_p} for 999999 seconds
                 if {char.%{_p}%} is "denden":
@@ -532,10 +790,21 @@ command /startround <text>:
                 teleport {_p} to {map.%{_map}%.survivor.spawns::%{_i}%}
                 add 1 to {round.survivorsAlive}
                 set {alive.%{_p}%} to true
+                # Бонусы выживших для специальных режимов.
+                if {round.mode} is "double_trouble":
+                    set max health of {_p} to 13
+                    set health of {_p} to 13
+                    apply resistance 1 to {_p} for 999999 seconds
+                else if {round.mode} is "one_bounce":
+                    set max health of {_p} to 23
+                    set health of {_p} to 23
+                    apply resistance 1 to {_p} for 999999 seconds
+                    apply speed 1 to {_p} for 999999 seconds
                 # --- Злость + XP за старт раунда выжившим ---
                 addAnger({_p}, 1)
                 awardXP({_p}, {char.%{_p}%}, 30)
 
+        set {round.killersAlive} to size of {round.maniacs::*}
         if {_maniacFound} is false:
             broadcast "&cОшибка: убийца не назначен."
             set {round.active} to false
@@ -561,24 +830,28 @@ command /startround <text>:
         selectRoundModifier()
         broadcast "&4&lРАУНД НАЧАЛСЯ &7на карте &f%{_map}%"
 
-        # --- Режим "Время": таймер вместо фиксированного числа генераторов.
-        #     Формула фиксируется один раз на старте и дальше только меняется
-        #     событиями (гены -10 сек, убийства +40 сек) — не пересчитывается
-        #     с нуля. ---
-        set {_mapBaseTime} to {@baseTime}
-        if {map.%{_map}%.baseTime} is set:
-            set {_mapBaseTime} to {map.%{_map}%.baseTime}
-        set {round.timeMax} to {_mapBaseTime} + ({round.survivorsAlive} * {@perSurvivorTime})
-        set {round.timeLeft} to {round.timeMax}
-        updateRoundBossBar()
+        # One Bounce пропускает обычную фазу и её таймер: LMS уже является всем раундом.
+        if {_mode} is not "one_bounce":
+            # --- Режим "Время": таймер вместо фиксированного числа генераторов. ---
+            set {_mapBaseTime} to {@baseTime}
+            if {map.%{_map}%.baseTime} is set:
+                set {_mapBaseTime} to {map.%{_map}%.baseTime}
+            set {round.timeMax} to {_mapBaseTime} + ({round.survivorsAlive} * {@perSurvivorTime})
+            set {round.timeLeft} to {round.timeMax}
+            updateRoundBossBar()
+        else:
+            delete {round.timeLeft}
+            delete {round.timeMax}
 
         loop all players:
             set gamemode of loop-player to adventure
 
-        # --- Авто-ЛМС для двух игроков.
-        # Если единственный выживший — заряженный Илья, сначала даём ему
-        # использовать возрождение. ЛМС начнётся после его возвращения.
-        if {round.participantCount} is 2:
+        # One Bounce запускает LMS сразу после подготовки; обычная фаза не начинается.
+        if {round.mode} is "one_bounce":
+            broadcast "&c&lONE BOUNCE: &fодин выживший против всех убийц!"
+            startFinalDuel()
+        # --- Авто-ЛМС для двух игроков в обычном режиме / Double Trouble. ---
+        else if {round.participantCount} is 2:
             if {round.survivorsAlive} is 1:
                 set {_delayIlyaLms} to false
                 loop all players:
@@ -626,6 +899,33 @@ on death of a player:
             vladimirCleanup({_p})
         if {char.%{_p}%} is "sanya":
             destroySanyaStructures({_p})
+
+        # В режимах с несколькими убийцами смерть одного не завершает матч.
+        if isManiac({char.%{_p}%}) is true:
+            if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
+                if {round.killerAlive.%{_p}%} is true:
+                    rewardDTSurvivingKiller({_p})
+                    set {round.killerAlive.%{_p}%} to false
+                    cleanupRoundKiller({_p})
+                    remove {_p} from {round.maniacs::*}
+                    remove 1 from {round.killersAlive}
+                    execute console command "tag %{_p}% remove lms_duel"
+                    if {_p} is {round.maniac}:
+                        delete {round.maniac}
+                        loop {round.maniacs::*}:
+                            if loop-value is online:
+                                set {round.maniac} to loop-value
+                                set {round.maniacName} to "%loop-value%"
+                                stop loop
+                        refreshLmsMusicForActiveKiller()
+                    if {round.killersAlive} <= 0:
+                        if {round.survivorsAlive} > 0:
+                            addStatWin("survivor")
+                            stopRound("&a&lВЫЖИВШИЕ ПОБЕДИЛИ! Все убийцы выбыли.")
+                        else:
+                            stopRound("&cРаунд отменён: все убийцы выбыли во время подготовки.")
+            stop
+
         if isManiac({char.%{_p}%}) is false:
             set {_canRevive} to false
             if {char.%{_p}%} is "ilya":
@@ -649,13 +949,21 @@ on death of a player:
                 if {round.timeLeft} is set:
                     add {@killerTimeBonus} to {round.timeLeft}
                     updateRoundBossBar()
-                # --- XP убийце за убийство выжившего (злость убийце не начисляется) ---
-                if {round.maniac} is set:
-                    awardXP({round.maniac}, {char.%{round.maniac}%}, 50)
-                if {round.survivorsAlive} <= 0:
-                    # --- XP убийце за победу в раунде, до очистки {char.*} внутри stopRound() ---
+                # XP получает убийца, нанёсший удар; если источник не определён — основной убийца.
+                if attacker is a player:
+                    if isManiac({char.%attacker%}) is true:
+                        awardXP(attacker, {char.%attacker%}, 50)
+                    else:
+                        if {round.maniac} is set:
+                            awardXP({round.maniac}, {char.%{round.maniac}%}, 50)
+                else:
                     if {round.maniac} is set:
-                        awardXP({round.maniac}, {char.%{round.maniac}%}, 100)
+                        awardXP({round.maniac}, {char.%{round.maniac}%}, 50)
+                if {round.survivorsAlive} <= 0:
+                    # Победный XP получают все оставшиеся в матче убийцы.
+                    loop {round.maniacs::*}:
+                        if loop-value is online:
+                            awardXP(loop-value, {char.%loop-value%}, 100)
                     addStatWin("maniac")
                     stopRound("&4&lМАНЬЯК ПОБЕДИЛ! Все выжившие мертвы.")
                 else if {round.survivorsAlive} = 1:
@@ -698,6 +1006,12 @@ on respawn:
                 if {round.participantCount} is 2:
                     if {round.survivorsAlive} is 1:
                         startFinalDuel()
+            else if isManiac({char.%player%}) is true:
+                if {round.killerAlive.%player%} is false:
+                    wait 1 tick
+                    set gamemode of player to spectator
+                    if {lobby.spawn} is set:
+                        teleport player to {lobby.spawn}
             else if isManiac({char.%player%}) is false:
                 if {alive.%player%} is false:
                     delete {armorHidden.%player%}
@@ -716,18 +1030,23 @@ on respawn:
 function startFinalDuel():
     delete {_killer}
     delete {_last}
+    delete {_killers::*}
     set {_myRoundId} to {round.id}
     loop all players:
         set {_p} to loop-player
         if isManiac({char.%{_p}%}) is true:
-            set {_killer} to {_p}
+            if {round.killerAlive.%{_p}%} is true:
+                add {_p} to {_killers::*}
+                if {_killer} is not set:
+                    set {_killer} to {_p}
         else if {char.%{_p}%} is set:
             if {alive.%{_p}%} is true:
                 set {_last} to {_p}
-    if {_killer} is set:
+    if size of {_killers::*} > 0:
         if {_last} is set:
             broadcast "&4&l— ФИНАЛЬНАЯ ДУЭЛЬ —"
-            apply glowing to {_killer} for 12 seconds
+            loop {_killers::*}:
+                apply glowing to loop-value for 12 seconds
             apply glowing to {_last} for 12 seconds
 
             set {_maniacChar} to {char.%{_killer}%}
@@ -754,10 +1073,16 @@ function startFinalDuel():
                     set {ilya_charged.%{_last}%} to false
                     set {ilya.reviveUsed.%{_last}%} to true
 
-            # Ярость Последнего Бойца не переносится в ЛМС.
-            if {char.%{_killer}%} is "lastfighter":
-                if {lastfighter.rageActive.%{_killer}%} is true:
-                    lastfighterEndRage({_killer})
+            # В Double Trouble последний выживший полностью восстанавливает здоровье
+            # при переходе в LMS (после возможной конвертации зарядов Ильи).
+            if {round.mode} is "double_trouble":
+                set health of {_last} to max health of {_last}
+
+            # Ярость каждого Последнего Бойца не переносится в ЛМС.
+            loop {_killers::*}:
+                if {char.%loop-value%} is "lastfighter":
+                    if {lastfighter.rageActive.%loop-value%} is true:
+                        lastfighterEndRage(loop-value)
 
             # --- Музыка ЛМС: выбор по слоям (сюжет/кастом/праздник/обычный) — lms.sk ---
             playLmsTrack({_killer}, {_last})
@@ -767,6 +1092,9 @@ function startFinalDuel():
             #     ({round.duelActive}), чтобы два боссбара не спорили на экране. ---
             set {round.duelActive} to true
             set {_duelLeft} to 135
+            # В Double Trouble финальная дуэль длится ровно одну минуту.
+            if {round.mode} is "double_trouble":
+                set {_duelLeft} to 60
             if {debug.mode} is true:
                 set {_duelLeft} to 10
             set {_duelMax} to {_duelLeft}
@@ -776,7 +1104,8 @@ function startFinalDuel():
             execute console command "bossbar set round:duel color red"
             execute console command "bossbar set round:duel style progress"
             execute console command "tag @a remove lms_duel"
-            execute console command "tag %{_killer}% add lms_duel"
+            loop {_killers::*}:
+                execute console command "tag %loop-value% add lms_duel"
             execute console command "tag %{_last}% add lms_duel"
             execute console command "bossbar set round:duel players @a[tag=lms_duel]"
             while {_duelLeft} > 0:
@@ -793,8 +1122,17 @@ function startFinalDuel():
                 execute console command "bossbar set round:duel name {""text"":""⚔ ЛМС: %{_minutes}%:%{_seconds}%"",""color"":""red""}"
                 execute console command "bossbar set round:duel value %{_value}%"
                 wait 1 second
-                if {lastfighter.rageActive.%{_killer}%} is not true:
+                if {round.mode} is "double_trouble":
+                    # В Double Trouble длительность LMS — ровно 60 секунд,
+                    # без продления из-за Ярости Последнего Бойца.
                     remove 1 from {_duelLeft}
+                else:
+                    set {_ragePause} to false
+                    loop {_killers::*}:
+                        if {lastfighter.rageActive.%loop-value%} is true:
+                            set {_ragePause} to true
+                    if {_ragePause} is false:
+                        remove 1 from {_duelLeft}
             delete {round.duelActive}
             execute console command "bossbar remove round:duel"
             execute console command "tag @a remove lms_duel"
@@ -814,6 +1152,16 @@ function stopRound(message: text):
     delete {blind.trail::*}
     delete {round.maniac}
     delete {round.maniacName}
+    delete {round.maniacs::*}
+    delete {round.killersAlive}
+    delete {round.mode}
+    delete {round.dt.primary}
+    delete {round.dt.selected}
+    delete {round.dt.pending}
+    delete {round.dt.killerLeftRewarded}
+    loop all players:
+        delete {round.forceSurvivor.%loop-player%}
+        delete {round.killerAlive.%loop-player%}
     execute console command "/gamerule naturalRegeneration true"
     broadcast {_message}
 
@@ -886,6 +1234,8 @@ function stopRound(message: text):
     loop {denden.creepers::*}:
         kill loop-value
     delete {denden.creepers::*}
+    delete {denden.creeperBorn::*}
+    delete {denden.creeperOwner::*}
 
     loop {project.jawPoints::*}:
         delete {project.jawBorn.%loop-value%}
@@ -981,6 +1331,7 @@ function cleanupLeftPlayer(p: player):
     delete {savedArmor.boots.%{_p}%}
     delete {anomaly.traps.%{_p}%::*}
     delete {anomaly.stalking.%{_p}%}
+    delete {round.killerAlive.%{_p}%}
     sporeClear({_p})
     delete {chase.active.%{_p}%}
     delete {chase.nextLoop.%{_p}%}
@@ -1000,10 +1351,40 @@ function playerLeftRound(p: player):
     set {_char} to {char.%{_p}%}
     if {round.participantCount} is set:
         remove 1 from {round.participantCount}
-    set {_wasAlive} to {alive.%{_p}%}
-
-    # --- Убийца вышел: раунд заканчиваем ---
     if isManiac({_char}) is true:
+        set {_wasAlive} to {round.killerAlive.%{_p}%}
+    else:
+        set {_wasAlive} to {alive.%{_p}%}
+
+    # --- Выход одного убийцы в Double Trouble / One Bounce не завершает матч. ---
+    if isManiac({_char}) is true:
+        if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
+            rewardDTSurvivingKiller({_p})
+            cleanupRoundKiller({_p})
+            remove {_p} from {round.maniacs::*}
+            if {_wasAlive} is true:
+                remove 1 from {round.killersAlive}
+            else:
+                set {round.killersAlive} to size of {round.maniacs::*}
+            execute console command "tag %{_p}% remove lms_duel"
+            cleanupLeftPlayer({_p})
+            if {_p} is {round.maniac}:
+                delete {round.maniac}
+                loop {round.maniacs::*}:
+                    if loop-value is online:
+                        set {round.maniac} to loop-value
+                        set {round.maniacName} to "%loop-value%"
+                        stop loop
+                refreshLmsMusicForActiveKiller()
+            if {round.killersAlive} <= 0:
+                if {round.survivorsAlive} > 0:
+                    addStatWin("survivor")
+                    stopRound("&a&lВЫЖИВШИЕ ПОБЕДИЛИ! Все убийцы покинули игру.")
+                else:
+                    stopRound("&cРаунд завершён: все убийцы покинули игру во время подготовки.")
+            else:
+                broadcast "&e%{_p}% покинул игру. Осталось убийц: %{round.killersAlive}%."
+            stop
         cleanupLeftPlayer({_p})
         stopRound("&c&lУбийца вышел из игры — раунд завершён.")
         stop

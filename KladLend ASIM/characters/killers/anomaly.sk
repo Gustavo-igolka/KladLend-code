@@ -161,27 +161,31 @@ on right click holding tripwire hook:
 
 every 5 ticks:
     if {round.active} is true:
-        if {round.maniac} is set:
-            if {char.%{round.maniac}%} is "anomaly":
-                loop {anomaly.traps.%{round.maniac}%::*}:
-                    set {_trapIndex} to loop-index
-                    set {_trapLoc} to loop-value
-                    set {_triggered} to false
-                    loop all players:
-                        set {_s} to loop-player
-                        if isManiac({char.%{_s}%}) is false:
-                            if {alive.%{_s}%} is true:
-                                if distance between {_s} and {_trapLoc} < anomalyTrapRadius():
-                                    damage {_s} by 3
-                                    progressWinterPassQuest({round.maniac}, "anomaly", "trap_hit", 1)
-                                    apply slowness 4 to {_s} for 4 seconds
-                                    maniacBoost({round.maniac}, 7, 1)
-                                    send "&cКапкан сработал на %{_s}%!" to {round.maniac}
-                                    send "&cТы попал в капкан!" to {_s}
-                                    awardXP({round.maniac}, "anomaly", 30)
-                                    set {_triggered} to true
-                    if {_triggered} is true:
-                        delete {anomaly.traps.%{round.maniac}%::%{_trapIndex}%}
+        loop {round.maniacs::*}:
+            set {_owner} to loop-value
+            if {_owner} is online:
+                if {round.killerAlive.%{_owner}%} is true:
+                    if {char.%{_owner}%} is "anomaly":
+                        loop {anomaly.traps.%{_owner}%::*}:
+                            set {_trapIndex} to loop-index
+                            set {_trapLoc} to loop-value
+                            set {_triggered} to false
+                            loop all players:
+                                set {_s} to loop-player
+                                if isManiac({char.%{_s}%}) is false:
+                                    if {alive.%{_s}%} is true:
+                                        if world of {_s} is world of {_owner}:
+                                            if distance between {_s} and {_trapLoc} < anomalyTrapRadius():
+                                                damage {_s} by 3
+                                                progressWinterPassQuest({_owner}, "anomaly", "trap_hit", 1)
+                                                apply slowness 4 to {_s} for 4 seconds
+                                                maniacBoost({_owner}, 7, 1)
+                                                send "&cКапкан сработал на %{_s}%!" to {_owner}
+                                                send "&cТы попал в капкан!" to {_s}
+                                                awardXP({_owner}, "anomaly", 30)
+                                                set {_triggered} to true
+                            if {_triggered} is true:
+                                delete {anomaly.traps.%{_owner}%::%{_trapIndex}%}
 
 # --- Радиус срабатывания капкана Аномалии (общий для игроков и манекена, dummy.sk) ---
 function anomalyTrapRadius() :: number:
@@ -189,13 +193,21 @@ function anomalyTrapRadius() :: number:
 
 # --- Лёгкий ориентир: тусклые красные частицы над каждым капканом ---
 every 10 ticks:
-    set {_o} to {round.maniac}
-    if {round.active} is not true:
+    if {round.active} is true:
+        loop {round.maniacs::*}:
+            set {_o} to loop-value
+            if {_o} is online:
+                if {char.%{_o}%} is "anomaly":
+                    loop {anomaly.traps.%{_o}%::*}:
+                        set {_l} to loop-value
+                        set {_y} to (y-coord of {_l}) + 0.1
+                        execute console command "/particle minecraft:dust{color:[0.9,0.05,0.05],scale:0.8} %x-coord of {_l}% %{_y}% %z-coord of {_l}% 0.6 0.02 0.6 0 3"
+    else:
         set {_o} to {dummy.owner}
-    if {_o} is set:
-        loop {anomaly.traps.%{_o}%::*}:
-            set {_l} to loop-value
-            set {_y} to (y-coord of {_l}) + 0.1
-            execute console command "/particle minecraft:dust{color:[0.9,0.05,0.05],scale:0.8} %x-coord of {_l}% %{_y}% %z-coord of {_l}% 0.6 0.02 0.6 0 3"
+        if {_o} is set:
+            loop {anomaly.traps.%{_o}%::*}:
+                set {_l} to loop-value
+                set {_y} to (y-coord of {_l}) + 0.1
+                execute console command "/particle minecraft:dust{color:[0.9,0.05,0.05],scale:0.8} %x-coord of {_l}% %{_y}% %z-coord of {_l}% 0.6 0.02 0.6 0 3"
 
 # ---------------------------------------------------------

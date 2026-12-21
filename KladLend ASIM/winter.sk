@@ -20,11 +20,14 @@ command /winterevent:
 # 1 из 2 — «Метель», 1 из 2 — раунд без модификатора.
 function selectRoundModifier():
     delete {round.modifier}
-    if {event.winter.active} is true:
-        if random integer between 1 and 2 is 1:
-            set {round.modifier} to "blizzard"
-            broadcast "&b&l❄ МОДИФИКАТОР РАУНДА: МЕТЕЛЬ!"
-            broadcast "&7Снегопад ухудшает видимость, а поверхность становится скользкой."
+    # Double Trouble и One Bounce — самостоятельные модификаторы состава раунда.
+    # Не смешиваем их со случайной «Метелью», чтобы не накладывать модификаторы.
+    if {round.mode} is "normal":
+        if {event.winter.active} is true:
+            if random integer between 1 and 2 is 1:
+                set {round.modifier} to "blizzard"
+                broadcast "&b&l❄ МОДИФИКАТОР РАУНДА: МЕТЕЛЬ!"
+                broadcast "&7Снегопад ухудшает видимость, а поверхность становится скользкой."
 
 # Туман и снежные частицы. Эффект обновляется короткими интервалами,
 # поэтому после завершения раунда он не остаётся на игроках.
@@ -53,7 +56,7 @@ on player move:
                 set {_canSlide} to false
                 if {alive.%player%} is true:
                     set {_canSlide} to true
-                if player is {round.maniac}:
+                if isManiac({char.%player%}) is true:
                     set {_canSlide} to true
                 if {_canSlide} is true:
                     if player is on ground:
