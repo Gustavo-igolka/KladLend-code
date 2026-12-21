@@ -29,8 +29,8 @@ on right click holding spyglass:
         if tryCooldown(player, "detective_research", 45) is true:
             # Один общий источник не позволяет нескольким срабатываниям этого баффа складываться.
             set {_source} to "detective_research"
-            set {_affected} to 1
-            # Детектив получает одно очко исследования за самого себя.
+            set {_affected} to 0
+            # Детектив получает одно очко исследования за самого себя, но сам не считается целью исследования для XP.
             if {detective.research.%player%} < 12:
                 add 1 to {detective.research.%player%}
             delete {_affectedPlayers::*}
@@ -51,7 +51,9 @@ on right click holding spyglass:
                                         send "&bДетектив ускорил восстановление твоих способностей на 5 секунд." to {_target}
             progressWinterPassQuest(player, "detective", "research", 1)
             send "&bИсследование завершено. Целей исследования: %{_affected}%. Очки исследования: %{detective.research.%player%}%/12." to player
-            awardXP(player, "detective", 20)
+            # XP выдаётся отдельно за каждую реально затронутую цель; пустое исследование не награждается.
+            loop {_affectedPlayers::*}:
+                awardXP(player, "detective", 15)
             # Снимаем именно источник Детектива, не затрагивая другие модификаторы перезарядки.
             wait 5 seconds
             loop {_affectedPlayers::*}:
