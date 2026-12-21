@@ -379,6 +379,12 @@ command /startround <text>:
                 broadcast "&cOne Bounce отменён: нет подходящего игрока для роли выжившего."
                 delete {round.mode}
                 stop
+            # План оставляет выбор /nokiller-игрока единственным выжившим открытым.
+            # Если максимум злости принадлежит такому игроку, не угадываем правило — отменяем модификатор.
+            if {killer.disabled.%{_bounceSurvivor}%} is true:
+                broadcast "&cOne Bounce отменён: лидер по злости использует /nokiller. Правило выбора такого игрока выжившим ещё не согласовано."
+                delete {round.mode}
+                stop
             if {_killer} is not set:
                 broadcast "&cOne Bounce отменён: нет подходящих игроков для роли убийцы."
                 delete {round.mode}
