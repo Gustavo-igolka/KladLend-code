@@ -766,6 +766,16 @@ command /startround <text>:
                 teleport {_p} to {map.%{_map}%.survivor.spawns::%{_i}%}
                 add 1 to {round.survivorsAlive}
                 set {alive.%{_p}%} to true
+                # Бонусы выживших для специальных режимов.
+                if {round.mode} is "double_trouble":
+                    set max health of {_p} to 13
+                    set health of {_p} to 13
+                    apply resistance 1 to {_p} for 999999 seconds
+                else if {round.mode} is "one_bounce":
+                    set max health of {_p} to 23
+                    set health of {_p} to 23
+                    apply resistance 1 to {_p} for 999999 seconds
+                    apply speed 1 to {_p} for 999999 seconds
                 # --- Злость + XP за старт раунда выжившим ---
                 addAnger({_p}, 1)
                 awardXP({_p}, {char.%{_p}%}, 30)
@@ -1037,6 +1047,11 @@ function startFinalDuel():
                     set {ilya_stunCount.%{_last}%} to 0
                     set {ilya_charged.%{_last}%} to false
                     set {ilya.reviveUsed.%{_last}%} to true
+
+            # В Double Trouble последний выживший полностью восстанавливает здоровье
+            # при переходе в LMS (после возможной конвертации зарядов Ильи).
+            if {round.mode} is "double_trouble":
+                set health of {_last} to max health of {_last}
 
             # Ярость каждого Последнего Бойца не переносится в ЛМС.
             loop {_killers::*}:
