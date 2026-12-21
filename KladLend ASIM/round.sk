@@ -231,27 +231,27 @@ function cleanupRoundKiller(p: player):
     delete {samurai.stunImmune.%{_p}%}
 
 # Награда первому убийце Double Trouble, если второй убийца выбывает.
-function rewardDTPrimaryAfterSecondLeaves(p: player):
+function rewardDTSurvivingKiller(p: player):
     if {round.mode} is not "double_trouble":
         stop
-    if {_p} is {round.dt.primary}:
+    if {round.dt.killerLeftRewarded} is true:
         stop
-    if {round.dt.secondLeftRewarded} is true:
+    set {_remainingKiller} to ""
+    loop {round.maniacs::*}:
+        if loop-value is not {_p}:
+            if loop-value is online:
+                if {round.killerAlive.%loop-value%} is true:
+                    set {_remainingKiller} to loop-value
+                    stop loop
+    if {_remainingKiller} is "":
         stop
-    set {_primary} to {round.dt.primary}
-    if {_primary} is not set:
-        stop
-    if {_primary} is not online:
-        stop
-    if {round.killerAlive.%{_primary}%} is not true:
-        stop
-    set {round.dt.secondLeftRewarded} to true
+    set {round.dt.killerLeftRewarded} to true
     if {round.timeLeft} is set:
         add 30 to {round.timeLeft}
         updateRoundBossBar()
-    apply strength 2 to {_primary} for 999999 seconds
-    send "&c&lDOUBLE TROUBLE: &eВторой убийца выбыл! Ты получил &a+30 секунд &eи &cСилу II&e." to {_primary}
-    broadcast "&4&lDOUBLE TROUBLE: &c%{_p}% &7выбыл. Первому убийце выданы +30 секунд и Сила II."
+    apply strength 2 to {_remainingKiller} for 999999 seconds
+    send "&c&lDOUBLE TROUBLE: &eНапарник выбыл! Ты получил &a+30 секунд &eи &cСилу II&e." to {_remainingKiller}
+    broadcast "&4&lDOUBLE TROUBLE: &c%{_p}% &7выбыл. Оставшемуся убийце выданы +30 секунд и Сила II."
 
 # Если основной убийца выбыл во время LMS, переключаем существующую парную тему на оставшегося.
 function refreshLmsMusicForActiveKiller():
@@ -428,6 +428,7 @@ command /startround <text>:
         delete {round.maniacs::*}
         delete {round.dt.selected}
         delete {round.dt.pending}
+        delete {round.dt.killerLeftRewarded}
         loop all players:
             delete {round.forceSurvivor.%loop-player%}
 
@@ -903,7 +904,7 @@ on death of a player:
         if isManiac({char.%{_p}%}) is true:
             if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
                 if {round.killerAlive.%{_p}%} is true:
-                    rewardDTPrimaryAfterSecondLeaves({_p})
+                    rewardDTSurvivingKiller({_p})
                     set {round.killerAlive.%{_p}%} to false
                     cleanupRoundKiller({_p})
                     remove {_p} from {round.maniacs::*}
@@ -1157,6 +1158,7 @@ function stopRound(message: text):
     delete {round.dt.primary}
     delete {round.dt.selected}
     delete {round.dt.pending}
+    delete {round.dt.killerLeftRewarded}
     loop all players:
         delete {round.forceSurvivor.%loop-player%}
         delete {round.killerAlive.%loop-player%}
@@ -1357,7 +1359,7 @@ function playerLeftRound(p: player):
     # --- Выход одного убийцы в Double Trouble / One Bounce не завершает матч. ---
     if isManiac({_char}) is true:
         if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
-            rewardDTPrimaryAfterSecondLeaves({_p})
+            rewardDTSurvivingKiller({_p})
             cleanupRoundKiller({_p})
             remove {_p} from {round.maniacs::*}
             if {_wasAlive} is true:
