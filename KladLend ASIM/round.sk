@@ -282,7 +282,7 @@ every 1 second:
         loop {round.maniacs::*}:
             set {_killer} to loop-value
             if {_killer} is online:
-                if {alive.%{_killer}%} is true:
+                if {round.killerAlive.%{_killer}%} is true:
                     set {_inChase} to false
                     loop all players:
                         if isManiac({char.%loop-player%}) is false:
@@ -547,11 +547,11 @@ command /startround <text>:
                                     set {_killerChar} to getRoundManiacCharacter({_p})
                                     set {char.%{_p}%} to {_killerChar}
                                     add {_p} to {round.maniacs::*}
-                                    set {alive.%{_p}%} to true
+                                    set {round.killerAlive.%{_p}%} to true
                                     set {anger.%{_p}%} to 0
             set {round.maniac} to {_killer}
             set {round.maniacName} to "%{_killer}%"
-            set {alive.%{_killer}%} to true
+            set {round.killerAlive.%{_killer}%} to true
         else:
             set {_killerChar} to getRoundManiacCharacter({_killer})
             set {char.%{_killer}%} to {_killerChar}
@@ -559,7 +559,7 @@ command /startround <text>:
             add {_killer} to {round.maniacs::*}
             set {round.maniac} to {_killer}
             set {round.maniacName} to "%{_killer}%"
-            set {alive.%{_killer}%} to true
+            set {round.killerAlive.%{_killer}%} to true
 
             loop all players:
                 set {_p} to loop-player
@@ -704,7 +704,7 @@ command /startround <text>:
             set {_secondChar} to getRoundManiacCharacter({_secondKiller})
             set {char.%{_secondKiller}%} to {_secondChar}
             set {anger.%{_secondKiller}%} to 0
-            set {alive.%{_secondKiller}%} to true
+            set {round.killerAlive.%{_secondKiller}%} to true
             add {_secondKiller} to {round.maniacs::*}
             set {round.killersAlive} to size of {round.maniacs::*}
             giveRoundManiacKit({_secondKiller}, {_secondChar})
@@ -764,7 +764,7 @@ command /startround <text>:
                 if {round.maniac} is not set:
                     set {round.maniacName} to "%{_p}%"
                     set {round.maniac} to {_p}
-                set {alive.%{_p}%} to true
+                set {round.killerAlive.%{_p}%} to true
                 # Вечное ночное зрение всем убийцам (снимается в stopRound через clear the active and hidden potion effects)
                 apply an ambient potion effect of night vision to {_p} for 999999 seconds
                 if {char.%{_p}%} is "denden":
@@ -882,8 +882,8 @@ on death of a player:
         # В режимах с несколькими убийцами смерть одного не завершает матч.
         if isManiac({char.%{_p}%}) is true:
             if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
-                if {alive.%{_p}%} is true:
-                    set {alive.%{_p}%} to false
+                if {round.killerAlive.%{_p}%} is true:
+                    set {round.killerAlive.%{_p}%} to false
                     cleanupRoundKiller({_p})
                     remove {_p} from {round.maniacs::*}
                     remove 1 from {round.killersAlive}
@@ -985,7 +985,7 @@ on respawn:
                     if {round.survivorsAlive} is 1:
                         startFinalDuel()
             else if isManiac({char.%player%}) is true:
-                if {alive.%player%} is false:
+                if {round.killerAlive.%player%} is false:
                     wait 1 tick
                     set gamemode of player to spectator
                     if {lobby.spawn} is set:
@@ -1013,7 +1013,7 @@ function startFinalDuel():
     loop all players:
         set {_p} to loop-player
         if isManiac({char.%{_p}%}) is true:
-            if {alive.%{_p}%} is true:
+            if {round.killerAlive.%{_p}%} is true:
                 add {_p} to {_killers::*}
                 if {_killer} is not set:
                     set {_killer} to {_p}
@@ -1125,6 +1125,7 @@ function stopRound(message: text):
     delete {round.dt.pending}
     loop all players:
         delete {round.forceSurvivor.%loop-player%}
+        delete {round.killerAlive.%loop-player%}
     execute console command "/gamerule naturalRegeneration true"
     broadcast {_message}
 
@@ -1294,6 +1295,7 @@ function cleanupLeftPlayer(p: player):
     delete {savedArmor.boots.%{_p}%}
     delete {anomaly.traps.%{_p}%::*}
     delete {anomaly.stalking.%{_p}%}
+    delete {round.killerAlive.%{_p}%}
     sporeClear({_p})
     delete {chase.active.%{_p}%}
     delete {chase.nextLoop.%{_p}%}
@@ -1313,7 +1315,10 @@ function playerLeftRound(p: player):
     set {_char} to {char.%{_p}%}
     if {round.participantCount} is set:
         remove 1 from {round.participantCount}
-    set {_wasAlive} to {alive.%{_p}%}
+    if isManiac({_char}) is true:
+        set {_wasAlive} to {round.killerAlive.%{_p}%}
+    else:
+        set {_wasAlive} to {alive.%{_p}%}
 
     # --- Выход одного убийцы в Double Trouble / One Bounce не завершает матч. ---
     if isManiac({_char}) is true:
