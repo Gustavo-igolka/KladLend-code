@@ -206,7 +206,7 @@ every 10 ticks:
         set {_o} to {dummy.owner}
         if {_o} is set:
             loop {anomaly.traps.%{_o}%::*}:
-                set {_l} to loop-value-2
+                set {_l} to loop-value
                 set {_y} to (y-coord of {_l}) + 0.1
                 execute console command "/particle minecraft:dust{color:[0.9,0.05,0.05],scale:0.8} %x-coord of {_l}% %{_y}% %z-coord of {_l}% 0.6 0.02 0.6 0 3"
 
