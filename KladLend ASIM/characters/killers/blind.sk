@@ -38,9 +38,10 @@ function sporeInfect(t: player):
     if isManiac({char.%{_t}%}) is true:
         stop
     set {spore.stage.%{_t}%} to 1
-    if {round.maniac} is set:
-        if {char.%{round.maniac}%} is "blind":
-            progressWinterPassQuest({round.maniac}, "blind", "spore", 1)
+    loop {round.maniacs::*}:
+        if {char.%loop-value%} is "blind":
+            if {alive.%loop-value%} is true:
+                progressWinterPassQuest(loop-value, "blind", "spore", 1)
     set {spore.t.%{_t}%} to 15
     delete {spore.near.%{_t}%}
     send "&2Ты заражён спорами!" to {_t}
