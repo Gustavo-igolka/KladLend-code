@@ -164,7 +164,7 @@ every 5 ticks:
         loop {round.maniacs::*}:
             set {_owner} to loop-value
             if {_owner} is online:
-                if {alive.%{_owner}%} is true:
+                if {round.killerAlive.%{_owner}%} is true:
                     if {char.%{_owner}%} is "anomaly":
                         loop {anomaly.traps.%{_owner}%::*}:
                             set {_trapIndex} to loop-index
