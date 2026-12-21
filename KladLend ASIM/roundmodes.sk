@@ -15,7 +15,7 @@ function openDTSelectionMenu(p: player):
                     if {round.forceSurvivor.%{_candidate}%} is not true:
                         if hasRoundRolePreference({_candidate}) is true:
                             set slot {_slot} of {_inv} to paper named "&c%{_candidate}%" with lore "&7Нажми, чтобы выбрать этого игрока" and "&8Второй убийца Double Trouble"
-                            set {round.dt.menu.target.%{_p}%.%{_slot}%} to {_candidate}
+                            set {round.dt.menu.target.%{_p}%::%{_slot}%} to {_candidate}
                             add 1 to {_slot}
     if {_slot} is 0:
         send "&cНет доступных кандидатов на второго убийцу." to {_p}
@@ -28,7 +28,7 @@ on inventory click:
         if event-inventory is {round.dt.menu.%player%}:
             cancel event
             set {_slot} to index of clicked slot
-            set {_target} to {round.dt.menu.target.%player%.%{_slot}%}
+            set {_target} to {round.dt.menu.target.%player%::%{_slot}%}
             if {_target} is set:
                 if {round.dt.pending} is true:
                     if player is {round.dt.primary}:
@@ -52,7 +52,7 @@ on inventory close:
         if event-inventory is {round.dt.menu.%player%}:
             delete {round.dt.menu.%player%}
             loop 54 times:
-                delete {round.dt.menu.target.%player%.%loop-number - 1%}
+                delete {round.dt.menu.target.%player%::*}
             if {round.dt.pending} is true:
                 if player is {round.dt.primary}:
                     wait 1 tick
