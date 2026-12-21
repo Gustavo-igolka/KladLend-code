@@ -394,7 +394,7 @@ function give_thomas_kit(p: player):
     wait 1 tick
     set health of {_p} to 9
 
-# Маёр (Страж) — 11 сердец = 22 HP. Perry/Пинок/Удар — три раздельных предмета
+# Маёр (Страж) — 11 сердец. Perry/Пинок/Удар — три раздельных предмета
 # без ванильной механики (paper, golden sword, iron sword), см. characters/survivors/guards/mayor.sk.
 function give_mayor_kit(p: player):
     clear inventory of {_p}
