@@ -411,8 +411,8 @@ command /startround <text>:
         delete {_killer}
         delete {_bounceSurvivor}
 
-        # One Bounce: единственный выживший — подходящий игрок с максимальной злостью.
-        # Неопределённый случай /nokiller проверяется отдельно и не назначается автоматически.
+        # One Bounce: единственный выживший — игрок с максимальной злостью.
+        # /nokiller полностью игнорируется в этом модификаторе.
         if {_mode} is "one_bounce":
             set {_maxAnger} to -1
             loop all players:
@@ -434,9 +434,8 @@ command /startround <text>:
                 set {_p} to loop-player
                 if {_p} is not {_bounceSurvivor}:
                     if {afk.%{_p}%} is not true:
-                        # One Bounce полностью игнорирует /nokiller: все игроки,
-                    # кроме единственного выбранного выжившего и AFK, могут быть убийцами.
-                    if {asim.forceRole.%{_p}%} is not "survivor":
+                        # /nokiller не блокирует роль убийцы в One Bounce.
+                        if {asim.forceRole.%{_p}%} is not "survivor":
                         if hasRoundRolePreference({_p}) is true:
                             if {_killer} is not set:
                                 set {_killer} to {_p}
@@ -1083,12 +1082,17 @@ function startFinalDuel():
                 execute console command "bossbar set round:duel name {""text"":""⚔ ЛМС: %{_minutes}%:%{_seconds}%"",""color"":""red""}"
                 execute console command "bossbar set round:duel value %{_value}%"
                 wait 1 second
-                set {_ragePause} to false
-                loop {_killers::*}:
-                    if {lastfighter.rageActive.%loop-value%} is true:
-                        set {_ragePause} to true
-                if {_ragePause} is false:
+                if {round.mode} is "double_trouble":
+                    # В Double Trouble длительность LMS — ровно 60 секунд,
+                    # без продления из-за Ярости Последнего Бойца.
                     remove 1 from {_duelLeft}
+                else:
+                    set {_ragePause} to false
+                    loop {_killers::*}:
+                        if {lastfighter.rageActive.%loop-value%} is true:
+                            set {_ragePause} to true
+                    if {_ragePause} is false:
+                        remove 1 from {_duelLeft}
             delete {round.duelActive}
             execute console command "bossbar remove round:duel"
             execute console command "tag @a remove lms_duel"
