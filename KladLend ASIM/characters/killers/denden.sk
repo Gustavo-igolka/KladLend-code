@@ -103,6 +103,8 @@ every 1 second:
         loop {denden.creepers::*}:
             set {_c} to loop-value
             if {_c} is not alive:
+                delete {denden.creeperBorn.%{_c}%}
+                delete {denden.creeperOwner.%{_c}%}
                 remove {_c} from {denden.creepers::*}
             else:
                 set {_expired} to false
