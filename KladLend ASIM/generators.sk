@@ -50,8 +50,10 @@ function projectApplyCureDebuff(target: player):
     apply nausea 3 to {_target} for 5 seconds
     apply slowness 2 to {_target} for 5 seconds
     send "&4Генератор сопротивлялся заражению — тебя тряхнуло!" to {_target}
-    if {round.maniac} is set:
-        maniacBoost({round.maniac}, 5, 1)
+    loop {round.maniacs::*}:
+        if {char.%loop-value%} is "project":
+            if {alive.%loop-value%} is true:
+                maniacBoost(loop-value, 5, 1)
 
 on right click on anvil:
     if {max.captured.%player%} is true:
