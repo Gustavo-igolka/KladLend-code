@@ -61,13 +61,13 @@ command /roundmodifier <text>:
     permission: op
     trigger:
         set {_mode} to arg-1
-        if {_mode} is "normal" or {_mode} is "none":
+        if {_mode} is "normal" or "none":
             set {round.nextMode} to "normal"
             send "&aСледующий раунд будет обычным." to player
-        else if {_mode} is "double_trouble" or {_mode} is "doubletrouble":
+        else if {_mode} is "double_trouble" or "doubletrouble":
             set {round.nextMode} to "double_trouble"
             send "&4&lDouble Trouble &aназначен на следующий раунд." to player
-        else if {_mode} is "one_bounce" or {_mode} is "onebounce":
+        else if {_mode} is "one_bounce" or "onebounce":
             set {round.nextMode} to "one_bounce"
             send "&c&lOne Bounce &aназначен на следующий раунд." to player
         else:
