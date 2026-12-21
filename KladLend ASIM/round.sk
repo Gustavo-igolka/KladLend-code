@@ -434,19 +434,14 @@ command /startround <text>:
                 set {_p} to loop-player
                 if {_p} is not {_bounceSurvivor}:
                     if {afk.%{_p}%} is not true:
-                        if {killer.disabled.%{_p}%} is not true:
-                            if {asim.forceRole.%{_p}%} is not "survivor":
-                                if hasRoundRolePreference({_p}) is true:
-                                    if {_killer} is not set:
-                                        set {_killer} to {_p}
+                        # One Bounce полностью игнорирует /nokiller: все игроки,
+                    # кроме единственного выбранного выжившего и AFK, могут быть убийцами.
+                    if {asim.forceRole.%{_p}%} is not "survivor":
+                        if hasRoundRolePreference({_p}) is true:
+                            if {_killer} is not set:
+                                set {_killer} to {_p}
             if {_bounceSurvivor} is not set:
                 broadcast "&cOne Bounce отменён: нет подходящего игрока для роли выжившего."
-                delete {round.mode}
-                stop
-            # План оставляет выбор /nokiller-игрока единственным выжившим открытым.
-            # Если максимум злости принадлежит такому игроку, не угадываем правило — отменяем модификатор.
-            if {killer.disabled.%{_bounceSurvivor}%} is true:
-                broadcast "&cOne Bounce отменён: лидер по злости использует /nokiller. Правило выбора такого игрока выжившим ещё не согласовано."
                 delete {round.mode}
                 stop
             if {_killer} is not set:
@@ -667,23 +662,16 @@ command /startround <text>:
             else if {char.%{_p}%} is set:
                 teleport {_p} to {wait.survivor.spawn}
 
-        # Double Trouble: первый убийца выбирает второго в комнате подготовки.
+        # Double Trouble: первому убийце автоматически открывается GUI выбора второго.
         if {_mode} is "double_trouble":
             set {round.dt.primary} to {_killer}
             set {round.dt.pending} to true
-            set {_choiceWait} to 30
+            set {_choiceWait} to 45
             if {debug.mode} is true:
                 set {_choiceWait} to 10
             send "&4&lDOUBLE TROUBLE" to {_killer}
-            send "&eВыбери второго убийцу командой &f/dtchoose <игрок>&e. На выбор: %{_choiceWait}% сек." to {_killer}
-            loop all players:
-                set {_p} to loop-player
-                if {_p} is not {_killer}:
-                    if {afk.%{_p}%} is not true:
-                        if {killer.disabled.%{_p}%} is not true:
-                            if {round.forceSurvivor.%{_p}%} is not true:
-                                if hasRoundRolePreference({_p}) is true:
-                                    send "&7Кандидат: &f%{_p}%" to {_killer}
+            send "&eВыбери второго убийцу в открывшемся меню. Просто нажми на его имя." to {_killer}
+            openDTSelectionMenu({_killer})
             loop {_choiceWait} times:
                 if {round.dt.selected} is set:
                     stop loop
@@ -692,7 +680,7 @@ command /startround <text>:
             if {round.active} is not true:
                 stop
             if {round.dt.selected} is not set:
-                stopRound("&cРаунд отменён: первый убийца не выбрал второго для Double Trouble.")
+                stopRound("&cРаунд отменён: первый убийца не выбрал второго для Double Trouble за отведённое время.")
                 stop
             set {_secondKiller} to {round.dt.selected}
             if {_secondKiller} is not online:
@@ -1065,6 +1053,9 @@ function startFinalDuel():
             #     ({round.duelActive}), чтобы два боссбара не спорили на экране. ---
             set {round.duelActive} to true
             set {_duelLeft} to 135
+            # В Double Trouble финальная дуэль длится ровно одну минуту.
+            if {round.mode} is "double_trouble":
+                set {_duelLeft} to 60
             if {debug.mode} is true:
                 set {_duelLeft} to 10
             set {_duelMax} to {_duelLeft}
