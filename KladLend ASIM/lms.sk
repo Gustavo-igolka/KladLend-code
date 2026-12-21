@@ -41,7 +41,7 @@ function getStoryLmsSound(kc: text, sc: text) :: text:
             return "kladlend:apokalipsis_neo"
     else if {_kc} is "project":
         if {_sc} is "ratatuy":
-            return "kladlend:divine_game"
+            return "kladlend:divine_game", "kladlend:one_bounce"
     else if {_kc} is "blind":
         if {_sc} is "mayor":
             return "kladlend:apokalipsis_neo"
@@ -144,6 +144,14 @@ function resolveLmsTrack(kc: text, ks: text, sc: text, ss: text, bothMax: boolea
 
 # Вызывается из startFinalDuel() (round.sk) вместо цепочки if/else.
 function playLmsTrack(killer: player, last: player):
+    # One Bounce всегда использует отдельный трек независимо от персонажей.
+    if {round.mode} is "one_bounce":
+        broadcast colored "&c&l♫ One Bounce ♫"
+        loop all players:
+            play sound "kladlend:one_bounce" to loop-player
+        set {lms.playing} to "kladlend:one_bounce"
+        stop
+    # Double Trouble намеренно остаётся на текущей LMS-логике до отдельного решения.
     set {_kc} to {char.%{_killer}%}
     set {_sc} to {char.%{_last}%}
     set {_ks} to getWornSkin({_killer}, {_kc})
