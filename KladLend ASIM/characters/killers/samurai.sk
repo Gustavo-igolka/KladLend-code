@@ -92,7 +92,7 @@ on right click holding paper:
                 apply glowing to {_target} for 15 seconds
                 send "&cМетка поставлена на %{_target}% на 15 секунд." to player
                 send "&cСамураи пометили тебя! Получаемый от них урон повышен." to {_target}
-                awardXP(player, "samurai", 20)
+                awardXP(player, "samurai", 10)
                 wait 15 seconds
                 if {samurai.markToken.%player%} is {_markToken}:
                     delete {samurai.marked.%player%}
