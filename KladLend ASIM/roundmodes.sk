@@ -1,0 +1,98 @@
+# =========================================================
+# roundmodes.sk — модификаторы Double Trouble и One Bounce
+# Все режимы остаются частью обычного цикла ASIM.
+# =========================================================
+
+# Проверяет, есть ли у игрока хотя бы одно действующее предпочтение роли.
+function hasRoundRolePreference(p: player) :: boolean:
+    if {char.maniacPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
+            return true
+    if {char.survivorPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
+            return true
+    return false
+
+# Возвращает выбранного убийцу игрока или стандартного ДэнДэна.
+function getRoundManiacCharacter(p: player) :: text:
+    if {char.maniacPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
+            return {char.maniacPref.%{_p}%}
+    return "denden"
+
+# Выдача полного индивидуального набора убийцы второму участнику Double Trouble.
+function giveRoundManiacKit(p: player, charid: text):
+    clear inventory of {_p}
+    if {_charid} is "denden":
+        give_denden_kit({_p})
+    else if {_charid} is "necromancer":
+        give_necromancer_kit({_p})
+    else if {_charid} is "anomaly":
+        give_anomaly_kit({_p})
+    else if {_charid} is "project":
+        give_project_kit({_p})
+    else if {_charid} is "blind":
+        give_blind_kit({_p})
+    else if {_charid} is "samurai":
+        give_samurai_kit({_p})
+    else if {_charid} is "max":
+        give_max_kit({_p})
+    else if {_charid} is "lastfighter":
+        give_lastfighter_kit({_p})
+    applyCharacterSkin({_p}, {_charid})
+
+# Выбор модификатора для следующего раунда. Без команды сохраняется обычный раунд.
+command /roundmodifier <text>:
+    permission: op
+    trigger:
+        set {_mode} to arg-1
+        if {_mode} is "normal" or {_mode} is "none":
+            set {round.nextMode} to "normal"
+            send "&aСледующий раунд будет обычным." to player
+        else if {_mode} is "double_trouble" or {_mode} is "doubletrouble":
+            set {round.nextMode} to "double_trouble"
+            send "&4&lDouble Trouble &aназначен на следующий раунд." to player
+        else if {_mode} is "one_bounce" or {_mode} is "onebounce":
+            set {round.nextMode} to "one_bounce"
+            send "&c&lOne Bounce &aназначен на следующий раунд." to player
+        else:
+            send "&cИспользование: /roundmodifier <normal|double_trouble|one_bounce>" to player
+
+# Первый убийца выбирает второго во время подготовки, находясь в комнате убийц.
+command /dtchoose <player>:
+    trigger:
+        if {round.active} is not true:
+            send "&cСейчас нет подготовки Double Trouble." to player
+            stop
+        if {round.mode} is not "double_trouble":
+            send "&cЭта команда доступна только в Double Trouble." to player
+            stop
+        if {round.dt.pending} is not true:
+            send "&cВыбор второго убийцы уже закрыт." to player
+            stop
+        if player is not {round.dt.primary}:
+            send "&cТолько первый убийца может выбрать второго." to player
+            stop
+        set {_target} to arg-1
+        if {_target} is player:
+            send "&cНельзя выбрать самого себя." to player
+            stop
+        if {_target} is not online:
+            send "&cЭтот игрок больше не в сети." to player
+            stop
+        if {afk.%{_target}%} is true:
+            send "&cAFK-игрок не может стать вторым убийцей." to player
+            stop
+        if {killer.disabled.%{_target}%} is true:
+            send "&cЭтот игрок отключил возможность стать убийцей через /nokiller." to player
+            stop
+        if {asim.forceRole.%{_target}%} is "survivor":
+            send "&cИгрок принудительно назначен выжившим." to player
+            stop
+        if hasRoundRolePreference({_target}) is false:
+            send "&cУ игрока нет действующего предпочтения роли." to player
+            stop
+        set {round.dt.selected} to {_target}
+        delete {round.dt.pending}
+        send "&aТы выбрал второго убийцу: &c%{_target}%&a." to player
+        send "&c&lDOUBLE TROUBLE: &fПервый убийца выбрал тебя вторым убийцей!" to {_target}
