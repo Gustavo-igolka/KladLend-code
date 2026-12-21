@@ -117,6 +117,7 @@ function lastfighterWaveHitScan(p: player, cx: number, cy: number, cz: number):
                 if distance between {_targetLoc} and {_waveLoc} <= 0.8:
                     set {lastfighter.waveHit.%{_p}%::%{_s}%} to true
                     damage {_s} by 4
+                    awardXP({_p}, "lastfighter", 15)
                     set {_pushX} to (x-coordinate of {_s}) - (x-coordinate of {_p})
                     set {_pushZ} to (z-coordinate of {_s}) - (z-coordinate of {_p})
                     if {lastfighter.rageActive.%{_p}%} is true:
@@ -193,6 +194,7 @@ function lastfighterUppercutHitScan(p: player) :: boolean:
                         else:
                             set velocity of {_s} to vector(0, 0.7, 0)
                         lastfighterAddRage({_p}, 3)
+                        awardXP({_p}, "lastfighter", 20)
                         send "&c&lАПЕРКОТ! &7Тебя подбросило вверх." to {_s}
                         send "&6Аперкот попал! +3 ярости." to {_p}
                         return true
@@ -287,6 +289,7 @@ on right click:
                             apply glowing to {_s} for 10 seconds
                             add {_s} to {lastfighter.fearTargets.%player%::*}
                             add 1 to {_count}
+                            awardXP(player, "lastfighter", 5)
             loop {dummy.list::*}:
                 set {_d} to loop-value
                 if {dummy.kind.%{_d}%} is "survivor":
@@ -342,6 +345,7 @@ on right click holding nether star:
             set {lastfighter.rageDuration.%player%} to {_nextDuration}
             set {lastfighter.rage.%player%} to 0
             set {lastfighter.rageActive.%player%} to true
+            awardXP(player, "lastfighter", 30)
             set {lastfighter.rageToken.%player%} to now
             set {_token} to {lastfighter.rageToken.%player%}
             set {lastfighter.rageUntil.%player%} to now + {_durationTime}
