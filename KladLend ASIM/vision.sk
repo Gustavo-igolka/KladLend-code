@@ -95,9 +95,9 @@ every 1 second:
                     else if {char.%{_p}%} is "thomas":
                         set {_closestKiller} to 9999
                         loop {round.maniacs::*}:
-                            if {round.killerAlive.%loop-value%} is true:
-                                if world of {_p} is world of loop-value:
-                                    set {_dist} to distance between {_p} and loop-value
+                            if {round.killerAlive.%loop-value-2%} is true:
+                                if world of {_p} is world of loop-value-2:
+                                    set {_dist} to distance between {_p} and loop-value-2
                                     if {_dist} < {_closestKiller}:
                                         set {_closestKiller} to {_dist}
                         if {_closestKiller} < 9999:
