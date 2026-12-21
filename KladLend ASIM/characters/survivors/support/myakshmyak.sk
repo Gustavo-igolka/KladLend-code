@@ -25,7 +25,6 @@ on right click holding splash potion:
                         heal player by 1
                         send "&dИспользовано: Зелье исцеления (только на себя)" to player
                         addAnger(player, 0.5)
-                        awardXP(player, "myakshmyak", 15)
                     else:
                         send "&dИспользовано: Зелье исцеления" to player
                 else:
