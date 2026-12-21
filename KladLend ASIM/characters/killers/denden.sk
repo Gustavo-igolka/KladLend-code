@@ -63,6 +63,7 @@ on right click holding gunpowder:
                 spawn a creeper at location of player
                 set {_c} to last spawned entity
                 add {_c} to {denden.creepers::*}
+                set {denden.creeperOwner.%{_c}%} to player
                 set {denden.creeperBorn.%{_c}%} to now
                 send "&cКрипер призван и рвётся на ближайшего выжившего!" to player
                 awardXP(player, "denden", 10)
@@ -110,6 +111,7 @@ every 1 second:
                         set {_expired} to true
                 if {_expired} is true:
                     delete {denden.creeperBorn.%{_c}%}
+                    delete {denden.creeperOwner.%{_c}%}
                     remove {_c} from {denden.creepers::*}
                     kill {_c}
                 else:
@@ -128,9 +130,12 @@ every 1 second:
                         set target of {_c} to {_target}
                         if {_closest} < 3:
                             damage {_target} by 4
-                            progressWinterPassQuest({round.maniac}, "denden", "revenge_hit", 1)
+                            set {_owner} to {denden.creeperOwner.%{_c}%}
+                            if {_owner} is online:
+                                progressWinterPassQuest({_owner}, "denden", "revenge_hit", 1)
                             push {_target} away from {_c} with speed 1.2
                             delete {denden.creeperBorn.%{_c}%}
+                            delete {denden.creeperOwner.%{_c}%}
                             remove {_c} from {denden.creepers::*}
                             kill {_c}
 
