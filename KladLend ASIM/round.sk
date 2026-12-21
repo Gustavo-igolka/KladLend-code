@@ -36,6 +36,50 @@ function isManiac(charid: text) :: boolean:
         return false
 
 
+# =========================================================
+# roundmodes.sk — модификаторы Double Trouble и One Bounce
+# Все режимы остаются частью обычного цикла ASIM.
+# =========================================================
+
+# Проверяет, есть ли у игрока хотя бы одно действующее предпочтение роли.
+function hasRoundRolePreference(p: player) :: boolean:
+    if {char.maniacPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
+            return true
+    if {char.survivorPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
+            return true
+    return false
+
+# Возвращает выбранного убийцу игрока или стандартного ДэнДэна.
+function getRoundManiacCharacter(p: player) :: text:
+    if {char.maniacPref.%{_p}%} is set:
+        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
+            return {char.maniacPref.%{_p}%}
+    return "denden"
+
+# Выдача полного индивидуального набора убийцы второму участнику Double Trouble.
+function giveRoundManiacKit(p: player, charid: text):
+    clear inventory of {_p}
+    if {_charid} is "denden":
+        give_denden_kit({_p})
+    else if {_charid} is "necromancer":
+        give_necromancer_kit({_p})
+    else if {_charid} is "anomaly":
+        give_anomaly_kit({_p})
+    else if {_charid} is "project":
+        give_project_kit({_p})
+    else if {_charid} is "blind":
+        give_blind_kit({_p})
+    else if {_charid} is "samurai":
+        give_samurai_kit({_p})
+    else if {_charid} is "max":
+        give_max_kit({_p})
+    else if {_charid} is "lastfighter":
+        give_lastfighter_kit({_p})
+    applyCharacterSkin({_p}, {_charid})
+
+
 # --- Голограммы комнат ожидания (Minecraft 1.19.4+) ---
 function clearWaitHolograms():
     execute console command "kill @e[type=minecraft:text_display,tag=asim_wait_info]"
