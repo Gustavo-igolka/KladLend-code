@@ -41,7 +41,7 @@ function getStoryLmsSound(kc: text, sc: text) :: text:
             return "kladlend:apokalipsis_neo"
     else if {_kc} is "project":
         if {_sc} is "ratatuy":
-            return "kladlend:divine_game", "kladlend:one_bounce"
+            return "kladlend:divine_game"
     else if {_kc} is "blind":
         if {_sc} is "mayor":
             return "kladlend:apokalipsis_neo"
@@ -79,6 +79,12 @@ function lmsTrackTitle(sound: text) :: text:
         return "Lost Remnant"
     else if {_sound} is "kladlend:broken_pursuit":
         return "Broken Pursuit"
+    else if {_sound} is "kladlend:double_trouble":
+        return "Partners in Crime"
+    else if {_sound} is "kladlend:dt_betrayal":
+        return "Betrayal"
+    else if {_sound} is "kladlend:dt_apocalypse_ultra":
+        return "Apocalypse Ultra"
     else if {_sound} is "kladlend:big_game":
         return "BIG GAME"
     else if {_sound} is "kladlend:holiday_now_run":
@@ -142,6 +148,54 @@ function resolveLmsTrack(kc: text, ks: text, sc: text, ss: text, bothMax: boolea
         return "Праздничный;kladlend:holiday_now_run;Kladlend, Holiday Run;&d"
     return "Обычный;kladlend:now_run;Kladlend, Now Run;&6"
 
+# Сюжетные пары убийц для Double Trouble. Порядок убийц не имеет значения.
+function getDoubleTroubleStorySound(kc1: text, kc2: text) :: text:
+    if {_kc1} is "denden":
+        if {_kc2} is "max":
+            return "kladlend:dt_betrayal"
+    else if {_kc1} is "max":
+        if {_kc2} is "denden":
+            return "kladlend:dt_betrayal"
+    if {_kc1} is "necromancer":
+        if {_kc2} is "blind":
+            return "kladlend:dt_apocalypse_ultra"
+    else if {_kc1} is "blind":
+        if {_kc2} is "necromancer":
+            return "kladlend:dt_apocalypse_ultra"
+    return ""
+
+# Выбирает LMS Double Trouble по двум убийцам и их фактически надетым скинам.
+# Приоритет: сюжетно-скиновая пара -> сюжетная пара -> скиновая пара -> классика.
+function resolveDoubleTroubleTrack(kc1: text, ks1: text, kc2: text, ks2: text) :: text:
+    set {_story} to getDoubleTroubleStorySound({_kc1}, {_kc2})
+    set {_key} to pairKey({_kc1}, {_ks1}, {_kc2}, {_ks2})
+    set {_skinTrack} to {lms.doubleTroublePair::%{_key}%}
+    if {_skinTrack} is not set:
+        set {_reverseKey} to pairKey({_kc2}, {_ks2}, {_kc1}, {_ks1})
+        set {_skinTrack} to {lms.doubleTroublePair::%{_reverseKey}%}
+    if {_story} is not "":
+        if {_skinTrack} is set:
+            return "Сюжетно-скиновый парный;%{_skinTrack}%;%lmsTrackTitle({_skinTrack})%;&6"
+        return "Сюжетный;%{_story}%;%lmsTrackTitle({_story})%;&6"
+    if {_skinTrack} is set:
+        return "Скиновый парный;%{_skinTrack}%;%lmsTrackTitle({_skinTrack})%;&6"
+    return "Классический;kladlend:double_trouble;Partners in Crime;&6"
+
+function playDoubleTroubleLmsTrack(k1: player, k2: player):
+    set {_kc1} to {char.%{_k1}%}
+    set {_kc2} to {char.%{_k2}%}
+    set {_ks1} to getWornSkin({_k1}, {_kc1})
+    set {_ks2} to getWornSkin({_k2}, {_kc2})
+    set {_res} to resolveDoubleTroubleTrack({_kc1}, {_ks1}, {_kc2}, {_ks2})
+    set {_r::*} to {_res} split at ";"
+    broadcast colored "%{_r::4}%&l♫ %{_r::3}% ♫"
+    loop all players:
+        play sound {_r::2} to loop-player
+    set {lms.playing} to {_r::2}
+    if {debug.mode} is true:
+        send "&8[ЛМС DT] %{_r::1}% | %{_r::2}%" to {_k1}
+        send "&8[ЛМС DT] %{_r::1}% | %{_r::2}%" to {_k2}
+
 # Вызывается из startFinalDuel() (round.sk) вместо цепочки if/else.
 function playLmsTrack(killer: player, last: player):
     # One Bounce всегда использует отдельный трек независимо от персонажей.
@@ -151,7 +205,19 @@ function playLmsTrack(killer: player, last: player):
             play sound "kladlend:one_bounce" to loop-player
         set {lms.playing} to "kladlend:one_bounce"
         stop
-    # Double Trouble намеренно остаётся на текущей LMS-логике до отдельного решения.
+    if {round.mode} is "double_trouble":
+        delete {_dtKiller1}
+        delete {_dtKiller2}
+        loop {round.maniacs::*}:
+            if {round.killerAlive.%loop-value%} is true:
+                if {_dtKiller1} is not set:
+                    set {_dtKiller1} to loop-value
+                else if {_dtKiller2} is not set:
+                    set {_dtKiller2} to loop-value
+        if {_dtKiller1} is set:
+            if {_dtKiller2} is set:
+                playDoubleTroubleLmsTrack({_dtKiller1}, {_dtKiller2})
+                stop
     set {_kc} to {char.%{_killer}%}
     set {_sc} to {char.%{_last}%}
     set {_ks} to getWornSkin({_killer}, {_kc})
@@ -175,7 +241,7 @@ function playLmsTrack(killer: player, last: player):
 # запомнил playLmsTrack(); встроенные треки — страховка на случай, если
 # {lms.playing} пропал (например, после перезагрузки скриптов посреди раунда).
 function stopLmsMusic():
-    set {_s::*} to "kladlend:now_run", "kladlend:holiday_now_run", "kladlend:big_game", "kladlend:king_of_tnt", "kladlend:old_friend", "kladlend:you_slow", "kladlend:apokalipsis_neo" and "kladlend:divine_game"
+    set {_s::*} to "kladlend:now_run", "kladlend:holiday_now_run", "kladlend:big_game", "kladlend:king_of_tnt", "kladlend:old_friend", "kladlend:you_slow", "kladlend:apokalipsis_neo", "kladlend:divine_game", "kladlend:double_trouble", "kladlend:dt_betrayal", "kladlend:dt_apocalypse_ultra", "kladlend:one_bounce"
     if {lms.playing} is set:
         add {lms.playing} to {_s::*}
     loop {_s::*}:
@@ -222,6 +288,30 @@ command /clearskinlmspair <text> <text> <text> <text>:
         set {_key} to pairKey(arg-1, arg-2, arg-3, arg-4)
         delete {lms.pair::%{_key}%}
         send "&aПарный ЛМС этой пары скинов убран." to player
+
+# Парный трек Double Trouble: регистрирует конкретную пару скинов двух убийц.
+# Порядок персонажей при проверке не важен.
+command /setdoubletroublepair <text> <text> <text> <text> <text>:
+    permission: op
+    trigger:
+        if isManiac(arg-1) is not true:
+            send "&cПервый персонаж должен быть убийцей." to player
+            stop
+        if isManiac(arg-3) is not true:
+            send "&cВторой персонаж должен быть убийцей." to player
+            stop
+        set {_key} to pairKey(arg-1, arg-2, arg-3, arg-4)
+        set {lms.doubleTroublePair::%{_key}%} to arg-5
+        send "&aПарный трек Double Trouble %arg-1%/%arg-2% + %arg-3%/%arg-4%: %arg-5%" to player
+
+command /cleardoubletroublepair <text> <text> <text> <text>:
+    permission: op
+    trigger:
+        set {_key} to pairKey(arg-1, arg-2, arg-3, arg-4)
+        delete {lms.doubleTroublePair::%{_key}%}
+        set {_reverseKey} to pairKey(arg-3, arg-4, arg-1, arg-2)
+        delete {lms.doubleTroublePair::%{_reverseKey}%}
+        send "&aПарная настройка Double Trouble удалена." to player
 
 # Тематический: скины убийц и выживших объединяются общей темой; если на
 # дуэлянтах скины ОДНОЙ темы — играет трек темы (слой 3, после точных пар).
