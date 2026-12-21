@@ -108,7 +108,7 @@ on right click holding iron ingot:
             delete {_nearestKiller}
             set {_nearestDistance} to 999999
             loop {round.maniacs::*}:
-                if {alive.%loop-value%} is true:
+                if {round.killerAlive.%loop-value%} is true:
                     if world of {_golem} is world of loop-value:
                         set {_distance} to distance between {_golem} and loop-value
                         if {_distance} < {_nearestDistance}:
@@ -135,7 +135,7 @@ on entity target:
             delete {_nearestKiller}
             set {_nearestDistance} to 999999
             loop {round.maniacs::*}:
-                if {alive.%loop-value%} is true:
+                if {round.killerAlive.%loop-value%} is true:
                     if world of event-entity is world of loop-value:
                         set {_distance} to distance between event-entity and loop-value
                         if {_distance} < {_nearestDistance}:
