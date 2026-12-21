@@ -222,6 +222,20 @@ function cleanupRoundKiller(p: player):
     delete {samurai.switchToken.%{_p}%}
     delete {samurai.stunImmune.%{_p}%}
 
+# Если основной убийца выбыл во время LMS, переключаем существующую парную тему на оставшегося.
+function refreshLmsMusicForActiveKiller():
+    if {round.duelActive} is true:
+        if {round.maniac} is set:
+            delete {_last}
+            loop all players:
+                if {char.%loop-player%} is set:
+                    if isManiac({char.%loop-player%}) is false:
+                        if {alive.%loop-player%} is true:
+                            set {_last} to loop-player
+            if {_last} is set:
+                stopLmsMusic()
+                playLmsTrack({round.maniac}, {_last})
+
 # --- Музыка меню/лобби: играет всем на сервере, пока раунд не идёт ---
 every 1 second:
     if {round.active} is false:
@@ -862,6 +876,7 @@ on death of a player:
                                 set {round.maniac} to loop-value
                                 set {round.maniacName} to "%loop-value%"
                                 stop loop
+                        refreshLmsMusicForActiveKiller()
                     if {round.killersAlive} <= 0:
                         if {round.survivorsAlive} > 0:
                             addStatWin("survivor")
@@ -1299,6 +1314,7 @@ function playerLeftRound(p: player):
                         set {round.maniac} to loop-value
                         set {round.maniacName} to "%loop-value%"
                         stop loop
+                refreshLmsMusicForActiveKiller()
             if {round.killersAlive} <= 0:
                 if {round.survivorsAlive} > 0:
                     addStatWin("survivor")
