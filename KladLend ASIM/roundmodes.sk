@@ -44,15 +44,12 @@ on inventory click:
                                             close player's inventory
                                             stop
                 send "&cЭтот кандидат больше недоступен. Выбери другого." to player
-                wait 1 tick
-                openDTSelectionMenu(player)
 
 on inventory close:
     if {round.dt.menu.%player%} is set:
         if event-inventory is {round.dt.menu.%player%}:
             delete {round.dt.menu.%player%}
-            loop 54 times:
-                delete {round.dt.menu.target.%player%::*}
+            delete {round.dt.menu.target.%player%::*}
             if {round.dt.pending} is true:
                 if player is {round.dt.primary}:
                     wait 1 tick
