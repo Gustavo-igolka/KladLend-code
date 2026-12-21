@@ -180,6 +180,48 @@ function resetBloodlust(p: player):
         if {bloodlust.timer.%{_p}%} > 0:
             set {bloodlust.timer.%{_p}%} to 0
 
+# Полная очистка индивидуальных эффектов выбывшего убийцы в режимах с несколькими убийцами.
+function cleanupRoundKiller(p: player):
+    stopChaseMusic({_p})
+    clear the active and hidden potion effects of {_p}
+    set walk speed of {_p} to 0.2
+    maxClearState({_p})
+    lastfighterClearState({_p})
+    delete {bloodlust.timer.%{_p}%}
+    delete {maniac.boostUntil.%{_p}%}
+    delete {maniac.boostTier.%{_p}%}
+    delete {project.dashStack.%{_p}%}
+    delete {project.dashStackToken.%{_p}%}
+    delete {project.channeling.%{_p}%}
+    delete {project.stunImmune.%{_p}%}
+    delete {anomaly.traps.%{_p}%::*}
+    loop {denden.creepers::*}:
+        set {_entity} to loop-value
+        if {denden.creeperOwner.%{_entity}%} is {_p}:
+            kill {_entity}
+            remove {_entity} from {denden.creepers::*}
+            delete {denden.creeperBorn.%{_entity}%}
+            delete {denden.creeperOwner.%{_entity}%}
+    loop {necro.activeZombies::*}:
+        set {_entity} to loop-value
+        if {necroOwner.%{_entity}%} is {_p}:
+            kill {_entity}
+            remove {_entity} from {necro.activeZombies::*}
+            delete {necroOwner.%{_entity}%}
+    loop {samurai.blessed::*}:
+        set {_entity} to loop-value
+        if {samurai.blessedOwner.%{_entity}%} is {_p}:
+            kill {_entity}
+            remove {_entity} from {samurai.blessed::*}
+            delete {samurai.blessedOwner.%{_entity}%}
+    delete {samurai.marked.%{_p}%}
+    delete {samurai.markToken.%{_p}%}
+    delete {samurai.grabbing.%{_p}%}
+    delete {samurai.grabbed.%{_p}%}
+    delete {samurai.switching.%{_p}%}
+    delete {samurai.switchToken.%{_p}%}
+    delete {samurai.stunImmune.%{_p}%}
+
 # --- Музыка меню/лобби: играет всем на сервере, пока раунд не идёт ---
 every 1 second:
     if {round.active} is false:
@@ -809,6 +851,7 @@ on death of a player:
             if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
                 if {alive.%{_p}%} is true:
                     set {alive.%{_p}%} to false
+                    cleanupRoundKiller({_p})
                     remove {_p} from {round.maniacs::*}
                     remove 1 from {round.killersAlive}
                     execute console command "tag %{_p}% remove lms_duel"
@@ -1120,6 +1163,8 @@ function stopRound(message: text):
     loop {denden.creepers::*}:
         kill loop-value
     delete {denden.creepers::*}
+    delete {denden.creeperBorn::*}
+    delete {denden.creeperOwner::*}
 
     loop {project.jawPoints::*}:
         delete {project.jawBorn.%loop-value%}
@@ -1239,6 +1284,7 @@ function playerLeftRound(p: player):
     # --- Выход одного убийцы в Double Trouble / One Bounce не завершает матч. ---
     if isManiac({_char}) is true:
         if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
+            cleanupRoundKiller({_p})
             remove {_p} from {round.maniacs::*}
             if {_wasAlive} is true:
                 remove 1 from {round.killersAlive}
