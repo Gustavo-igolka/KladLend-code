@@ -78,6 +78,7 @@ function projectPerformJaws(p: player):
         spawn an evoker fangs at {_target}
         add {_target} to {project.jawPoints::*}
         set {project.jawBorn.%{_target}%} to now
+        set {project.jawOwner.%{_target}%} to {_p}
         wait 9 ticks
     delete {project.channeling.%{_p}%}
 
@@ -152,6 +153,7 @@ every 1 second:
                 remove {_loc} from {project.jawPoints::*}
             else if difference between {project.jawBorn.%{_loc}%} and now > 14 seconds:
                 delete {project.jawBorn.%{_loc}%}
+                delete {project.jawOwner.%{_loc}%}
                 remove {_loc} from {project.jawPoints::*}
             else if {project.jawHitDone} is not true:
                 loop all players:
@@ -161,6 +163,9 @@ every 1 second:
                             if {_s} is within 1.3 blocks of {_loc}:
                                 damage {_s} by 3
                                 set {project.jawHitDone} to true
+                                set {_owner} to {project.jawOwner.%{_loc}%}
+                                if {_owner} is online:
+                                    awardXP({_owner}, "project", 20)
                                 send "&4&lЧелюсти сомкнулись на тебе!" to {_s}
 
 # ===========================================================
@@ -181,11 +186,13 @@ function projectRushOnHit(p: player, s: player):
         set {project.dashStack.%{_s}%} to false
         setCooldownRemaining({_p}, "project_rush", 50)
         send "&4&lСтак пробит! Откат обычный (50 сек)." to {_p}
+        awardXP({_p}, "project", 20)
         projectSlowWalk({_p}, 0.11, 4 seconds)
     else:
         projectSetDashStack({_s})
         setCooldownRemaining({_p}, "project_rush", 2)
         send "&4Рывок зацепил выжившего! Стак поставлен, откат ускорен (2 сек)." to {_p}
+        awardXP({_p}, "project", 10)
 
 function projectPerformRush(p: player):
     set {project.rushHit.%{_p}%} to false
@@ -314,6 +321,7 @@ function projectPerformTeleport(p: player, target: location):
                 if isManiac({char.%{_s}%}) is false:
                     if {alive.%{_s}%} is true:
                         projectSetDashStack({_s})
+                        awardXP({_p}, "project", 5)
         else:
             clearCooldown({_p}, "project_teleport")
             send "&cРядом с генератором нет безопасного места для телепорта. Переместись к другому генератору." to {_p}
