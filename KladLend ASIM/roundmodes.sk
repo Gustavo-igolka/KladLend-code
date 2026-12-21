@@ -41,7 +41,8 @@ on inventory click:
                                             delete {round.dt.pending}
                                             send "&aТы выбрал второго убийцу: &c%{_target}%&a." to player
                                             send "&c&lDOUBLE TROUBLE: &fТы выбран вторым убийцей!" to {_target}
-                                            close player's inventory
+                                            set {_p} to player
+                                            close {_p}'s inventory
                                             stop
                 send "&cЭтот кандидат больше недоступен. Выбери другого." to player
 
