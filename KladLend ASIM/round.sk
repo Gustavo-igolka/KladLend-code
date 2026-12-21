@@ -1119,17 +1119,8 @@ function startFinalDuel():
                 execute console command "bossbar set round:duel name {""text"":""⚔ ЛМС: %{_minutes}%:%{_seconds}%"",""color"":""red""}"
                 execute console command "bossbar set round:duel value %{_value}%"
                 wait 1 second
-                if {round.mode} is "double_trouble":
-                    # В Double Trouble длительность LMS — ровно 60 секунд,
-                    # без продления из-за Ярости Последнего Бойца.
-                    remove 1 from {_duelLeft}
-                else:
-                    set {_ragePause} to false
-                    loop {_killers::*}:
-                        if {lastfighter.rageActive.%loop-value%} is true:
-                            set {_ragePause} to true
-                    if {_ragePause} is false:
-                        remove 1 from {_duelLeft}
+                # Таймер LMS всегда идёт независимо от активных эффектов и режима.
+                remove 1 from {_duelLeft}
             delete {round.duelActive}
             execute console command "bossbar remove round:duel"
             execute console command "tag @a remove lms_duel"
