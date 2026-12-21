@@ -285,48 +285,88 @@ command /startround <text>:
             broadcast "&cДля карты '%{_map}%' нет точек выживших. Используй /setsurvivorspawn %{_map}%"
             stop
 
-        # --- Сначала учитываем принудительное назначение убийцы на следующий раунд.
-        # Команда не позволяет создать несколько таких назначений одновременно.
-        delete {_killer}
-        loop all players:
-            set {_p} to loop-player
-            if {asim.forceRole.%{_p}%} is "maniac":
-                if {afk.%{_p}%} is not true:
-                    if {killer.disabled.%{_p}%} is not true:
-                        if {char.maniacPref.%{_p}%} is set:
-                            if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
-                                set {_killer} to {_p}
-                                stop loop
+        # Модификатор фиксируется до выбора ролей и действует только на этот раунд.
+        set {_mode} to "normal"
+        if {round.nextMode} is set:
+            set {_mode} to {round.nextMode}
+        delete {round.nextMode}
+        set {round.mode} to {_mode}
+        delete {round.maniacs::*}
+        delete {round.dt.selected}
+        delete {round.dt.pending}
 
-        # --- Если принудительного убийцы нет, выбираем по злости как обычно.
-        # Игрок с принудительной ролью survivor не участвует в выборе убийцы.
-        if {_killer} is not set:
+        delete {_killer}
+        delete {_bounceSurvivor}
+
+        # One Bounce: единственный выживший — подходящий игрок с максимальной злостью.
+        # /nokiller не мешает быть выбранным выжившим; такие игроки не попадут в убийцы.
+        if {_mode} is "one_bounce":
             set {_maxAnger} to -1
             loop all players:
                 set {_p} to loop-player
-                if {asim.forceRole.%{_p}%} is not "survivor":
+                if {afk.%{_p}%} is not true:
+                    if hasRoundRolePreference({_p}) is true:
+                        set {_a} to 0
+                        if {anger.%{_p}%} is set:
+                            set {_a} to {anger.%{_p}%}
+                        if {_a} > {_maxAnger}:
+                            set {_maxAnger} to {_a}
+                            set {_bounceSurvivor} to {_p}
+                        else if {_a} = {_maxAnger}:
+                            if a random integer between 1 and 2 is 1:
+                                set {_bounceSurvivor} to {_p}
+
+            # Все остальные подходящие игроки становятся убийцами.
+            loop all players:
+                set {_p} to loop-player
+                if {_p} is not {_bounceSurvivor}:
                     if {afk.%{_p}%} is not true:
                         if {killer.disabled.%{_p}%} is not true:
-                            set {_hasPref} to false
+                            if {asim.forceRole.%{_p}%} is not "survivor":
+                                if hasRoundRolePreference({_p}) is true:
+                                    if {_killer} is not set:
+                                        set {_killer} to {_p}
+            if {_bounceSurvivor} is not set:
+                broadcast "&cOne Bounce отменён: нет подходящего игрока для роли выжившего."
+                delete {round.mode}
+                stop
+            if {_killer} is not set:
+                broadcast "&cOne Bounce отменён: нет подходящих игроков для роли убийцы."
+                delete {round.mode}
+                stop
+        else:
+            # Обычный режим и Double Trouble используют прежний выбор первого убийцы.
+            loop all players:
+                set {_p} to loop-player
+                if {asim.forceRole.%{_p}%} is "maniac":
+                    if {afk.%{_p}%} is not true:
+                        if {killer.disabled.%{_p}%} is not true:
                             if {char.maniacPref.%{_p}%} is set:
                                 if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
-                                    set {_hasPref} to true
-                            if {char.survivorPref.%{_p}%} is set:
-                                if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
-                                    set {_hasPref} to true
-                            if {_hasPref} is true:
-                                set {_a} to 0
-                                if {anger.%{_p}%} is set:
-                                    set {_a} to {anger.%{_p}%}
-                                if {_a} > {_maxAnger}:
-                                    set {_maxAnger} to {_a}
                                     set {_killer} to {_p}
-                                else if {_a} = {_maxAnger}:
-                                    if a random integer between 1 and 2 is 1:
+                                    stop loop
+
+            if {_killer} is not set:
+                set {_maxAnger} to -1
+                loop all players:
+                    set {_p} to loop-player
+                    if {asim.forceRole.%{_p}%} is not "survivor":
+                        if {afk.%{_p}%} is not true:
+                            if {killer.disabled.%{_p}%} is not true:
+                                if hasRoundRolePreference({_p}) is true:
+                                    set {_a} to 0
+                                    if {anger.%{_p}%} is set:
+                                        set {_a} to {anger.%{_p}%}
+                                    if {_a} > {_maxAnger}:
+                                        set {_maxAnger} to {_a}
                                         set {_killer} to {_p}
+                                    else if {_a} = {_maxAnger}:
+                                        if a random integer between 1 and 2 is 1:
+                                            set {_killer} to {_p}
 
         if {_killer} is not set:
             broadcast "&cНет доступного кандидата на убийцу. Проверьте предпочтения ролей и отключение /nokiller."
+            delete {round.mode}
             stop
 
 
@@ -371,30 +411,45 @@ command /startround <text>:
         resetAllGenerators()
         spawnMapItems({_map})
 
-        set {_killerChar} to "denden"
-        if {char.maniacPref.%{_killer}%} is set:
-            if isCharacterOwned({_killer}, {char.maniacPref.%{_killer}%}) is true:
-                set {_killerChar} to {char.maniacPref.%{_killer}%}
-        set {char.%{_killer}%} to {_killerChar}
-        set {anger.%{_killer}%} to 0
-
-        loop all players:
-            set {_p} to loop-player
-            if {afk.%{_p}%} is not true:
-                if {_p} is not {_killer}:
-                    set {_hasPref2} to false
-                    if {char.maniacPref.%{_p}%} is set:
-                        if isCharacterOwned({_p}, {char.maniacPref.%{_p}%}) is true:
-                            set {_hasPref2} to true
-                    if {char.survivorPref.%{_p}%} is set:
-                        if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
-                            set {_hasPref2} to true
-                    if {_hasPref2} is true:
+        if {_mode} is "one_bounce":
+            loop all players:
+                set {_p} to loop-player
+                if {afk.%{_p}%} is not true:
+                    if {_p} is {_bounceSurvivor}:
                         set {_sChar} to "andrey"
                         if {char.survivorPref.%{_p}%} is set:
                             if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
                                 set {_sChar} to {char.survivorPref.%{_p}%}
                         set {char.%{_p}%} to {_sChar}
+                    else:
+                        if {killer.disabled.%{_p}%} is not true:
+                            if {asim.forceRole.%{_p}%} is not "survivor":
+                                if hasRoundRolePreference({_p}) is true:
+                                    set {_killerChar} to getRoundManiacCharacter({_p})
+                                    set {char.%{_p}%} to {_killerChar}
+                                    add {_p} to {round.maniacs::*}
+                                    set {anger.%{_p}%} to 0
+            set {round.maniac} to {_killer}
+        else:
+            set {_killerChar} to getRoundManiacCharacter({_killer})
+            set {char.%{_killer}%} to {_killerChar}
+            set {anger.%{_killer}%} to 0
+            add {_killer} to {round.maniacs::*}
+            set {round.maniac} to {_killer}
+
+            loop all players:
+                set {_p} to loop-player
+                if {afk.%{_p}%} is not true:
+                    if {_p} is not {_killer}:
+                        set {_hasPref2} to false
+                        if hasRoundRolePreference({_p}) is true:
+                            set {_hasPref2} to true
+                        if {_hasPref2} is true:
+                            set {_sChar} to "andrey"
+                            if {char.survivorPref.%{_p}%} is set:
+                                if isCharacterOwned({_p}, {char.survivorPref.%{_p}%}) is true:
+                                    set {_sChar} to {char.survivorPref.%{_p}%}
+                            set {char.%{_p}%} to {_sChar}
 
         # Принудительные роли одноразовые: применяются только к этому старту.
         loop all players:
@@ -473,9 +528,48 @@ command /startround <text>:
             else if {char.%{_p}%} is set:
                 teleport {_p} to {wait.survivor.spawn}
 
-        # Формируем сведения после назначения персонажей: убийца видит весь состав
-        # выживших с официальными классами, а выжившие — карту и персонажа-убийцу.
-        set {_killerDisplayName} to getCharDisplayName({char.%{_killer}%})
+        # Double Trouble: первый убийца выбирает второго в комнате подготовки.
+        if {_mode} is "double_trouble":
+            set {round.dt.primary} to {_killer}
+            set {round.dt.pending} to true
+            set {_choiceWait} to 30
+            if {debug.mode} is true:
+                set {_choiceWait} to 10
+            send "&4&lDOUBLE TROUBLE" to {_killer}
+            send "&eВыбери второго убийцу командой &f/dtchoose <игрок>&e. На выбор: %{_choiceWait}% сек." to {_killer}
+            loop all players:
+                set {_p} to loop-player
+                if {_p} is not {_killer}:
+                    if {afk.%{_p}%} is not true:
+                        if {killer.disabled.%{_p}%} is not true:
+                            if {asim.forceRole.%{_p}%} is not "survivor":
+                                if hasRoundRolePreference({_p}) is true:
+                                    send "&7Кандидат: &f%{_p}%" to {_killer}
+            loop {_choiceWait} times:
+                if {round.dt.selected} is set:
+                    stop loop
+                wait 1 second
+            delete {round.dt.pending}
+            if {round.dt.selected} is not set:
+                stopRound("&cРаунд отменён: первый убийца не выбрал второго для Double Trouble.")
+                stop
+            set {_secondKiller} to {round.dt.selected}
+            set {_secondChar} to getRoundManiacCharacter({_secondKiller})
+            set {char.%{_secondKiller}%} to {_secondChar}
+            set {anger.%{_secondKiller}%} to 0
+            giveRoundManiacKit({_secondKiller}, {_secondChar})
+            teleport {_secondKiller} to {wait.maniac.spawn}
+            add {_secondKiller} to {round.maniacs::*}
+            send "&aВторой убийца выбран: &c%{_secondKiller}%&a." to {_killer}
+            broadcast "&4&lDOUBLE TROUBLE: &c%{_killer}% &7и &c%{_secondKiller}% &7— убийцы этого раунда."
+
+        # Формируем сведения после назначения персонажей: убийцы видят состав
+        # выживших, а выжившие — всех назначенных убийц.
+        delete {_killerLines::*}
+        loop all players:
+            if isManiac({char.%loop-player%}) is true:
+                add getCharDisplayName({char.%loop-player%}) to {_killerLines::*}
+        set {_killerDisplayName} to join {_killerLines::*} with " + "
         delete {_survivorLines::*}
         set {_survivorCount} to 0
         loop all players:
@@ -491,8 +585,8 @@ command /startround <text>:
         if {_survivorList} is "":
             set {_survivorList} to "Нет назначенных выживших"
 
-        set {_killerRoomInfo} to "ИНФОРМАЦИЯ О РАУНДЕ\\n\\nУБИЙЦА\\n%{_killerDisplayName}%\\n\\nКАРТА: %{_map}%\\n\\nВЫЖИВШИЕ (%{_survivorCount}%):\\n%{_survivorList}%"
-        set {_survivorRoomInfo} to "ИНФОРМАЦИЯ О РАУНДЕ\\n\\nКАРТА: %{_map}%\\n\\nУГРОЗА\\n%{_killerDisplayName}%"
+        set {_killerRoomInfo} to "ИНФОРМАЦИЯ О РАУНДЕ\\n\\nУБИЙЦЫ\\n%{_killerDisplayName}%\\n\\nКАРТА: %{_map}%\\n\\nВЫЖИВШИЕ (%{_survivorCount}%):\\n%{_survivorList}%"
+        set {_survivorRoomInfo} to "ИНФОРМАЦИЯ О РАУНДЕ\\n\\nКАРТА: %{_map}%\\n\\nУГРОЗЫ\\n%{_killerDisplayName}%"
 
         spawnWaitHologram({wait.maniac.spawn}, {_killerRoomInfo})
         spawnWaitHologram({wait.survivor.spawn}, {_survivorRoomInfo})
@@ -516,8 +610,12 @@ command /startround <text>:
             if isManiac({char.%{_p}%}) is true:
                 teleport {_p} to {map.%{_map}%.maniac.spawn}
                 set {_maniacFound} to true
-                set {round.maniacName} to "%{_p}%"
-                set {round.maniac} to {_p}
+                if {_p} is not in {round.maniacs::*}:
+                    add {_p} to {round.maniacs::*}
+                if {round.maniac} is not set:
+                    set {round.maniacName} to "%{_p}%"
+                    set {round.maniac} to {_p}
+                set {alive.%{_p}%} to true
                 # Вечное ночное зрение всем убийцам (снимается в stopRound через clear the active and hidden potion effects)
                 apply an ambient potion effect of night vision to {_p} for 999999 seconds
                 if {char.%{_p}%} is "denden":
@@ -536,6 +634,7 @@ command /startround <text>:
                 addAnger({_p}, 1)
                 awardXP({_p}, {char.%{_p}%}, 30)
 
+        set {round.killersAlive} to size of {round.maniacs::*}
         if {_maniacFound} is false:
             broadcast "&cОшибка: убийца не назначен."
             set {round.active} to false
@@ -561,24 +660,28 @@ command /startround <text>:
         selectRoundModifier()
         broadcast "&4&lРАУНД НАЧАЛСЯ &7на карте &f%{_map}%"
 
-        # --- Режим "Время": таймер вместо фиксированного числа генераторов.
-        #     Формула фиксируется один раз на старте и дальше только меняется
-        #     событиями (гены -10 сек, убийства +40 сек) — не пересчитывается
-        #     с нуля. ---
-        set {_mapBaseTime} to {@baseTime}
-        if {map.%{_map}%.baseTime} is set:
-            set {_mapBaseTime} to {map.%{_map}%.baseTime}
-        set {round.timeMax} to {_mapBaseTime} + ({round.survivorsAlive} * {@perSurvivorTime})
-        set {round.timeLeft} to {round.timeMax}
-        updateRoundBossBar()
+        # One Bounce пропускает обычную фазу и её таймер: LMS уже является всем раундом.
+        if {_mode} is not "one_bounce":
+            # --- Режим "Время": таймер вместо фиксированного числа генераторов. ---
+            set {_mapBaseTime} to {@baseTime}
+            if {map.%{_map}%.baseTime} is set:
+                set {_mapBaseTime} to {map.%{_map}%.baseTime}
+            set {round.timeMax} to {_mapBaseTime} + ({round.survivorsAlive} * {@perSurvivorTime})
+            set {round.timeLeft} to {round.timeMax}
+            updateRoundBossBar()
+        else:
+            delete {round.timeLeft}
+            delete {round.timeMax}
 
         loop all players:
             set gamemode of loop-player to adventure
 
-        # --- Авто-ЛМС для двух игроков.
-        # Если единственный выживший — заряженный Илья, сначала даём ему
-        # использовать возрождение. ЛМС начнётся после его возвращения.
-        if {round.participantCount} is 2:
+        # One Bounce запускает LMS сразу после подготовки; обычная фаза не начинается.
+        if {round.mode} is "one_bounce":
+            broadcast "&c&lONE BOUNCE: &fодин выживший против всех убийц!"
+            startFinalDuel()
+        # --- Авто-ЛМС для двух игроков в обычном режиме / Double Trouble. ---
+        else if {round.participantCount} is 2:
             if {round.survivorsAlive} is 1:
                 set {_delayIlyaLms} to false
                 loop all players:
