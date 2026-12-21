@@ -167,18 +167,29 @@ function updateChaseMusic(p: player, killer: player):
 every 1 second:
     if {round.active} is true:
         if {round.duelActive} is not true:
-            if {round.maniac} is set:
-                loop all players:
-                    if loop-player is not {round.maniac}:
-                        if isManiac({char.%loop-player%}) is false:
-                            updateChaseMusic(loop-player, {round.maniac})
+            loop all players:
+                set {_survivor} to loop-player
+                if isManiac({char.%{_survivor}%}) is false:
+                    if {alive.%{_survivor}%} is true:
+                        delete {_nearestKiller}
+                        set {_nearestDistance} to 999999
+                        loop {round.maniacs::*}:
+                            set {_killer} to loop-value
+                            if {_killer} is online:
+                                if {alive.%{_killer}%} is true:
+                                    if world of {_survivor} is world of {_killer}:
+                                        set {_distance} to distance between {_survivor} and {_killer}
+                                        if {_distance} < {_nearestDistance}:
+                                            set {_nearestDistance} to {_distance}
+                                            set {_nearestKiller} to {_killer}
+                        if {_nearestKiller} is set:
+                            updateChaseMusic({_survivor}, {_nearestKiller})
                         else:
-                            stopChaseMusic(loop-player)
+                            stopChaseMusic({_survivor})
                     else:
-                        stopChaseMusic(loop-player)
-            else:
-                loop all players:
-                    stopChaseMusic(loop-player)
+                        stopChaseMusic({_survivor})
+                else:
+                    stopChaseMusic({_survivor})
         else:
             loop all players:
                 stopChaseMusic(loop-player)
