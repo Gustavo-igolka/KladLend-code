@@ -105,8 +105,17 @@ on right click holding iron ingot:
             set {detective.golemOwner.%{_golem}%} to player
             set {detective.golemHealth.%{_golem}%} to {_golemHealth}
             set {detective.research.%player%} to 0
-            if {round.maniac} is set:
-                set target of {_golem} to {round.maniac}
+            delete {_nearestKiller}
+            set {_nearestDistance} to 999999
+            loop {round.maniacs::*}:
+                if {alive.%loop-value%} is true:
+                    if world of {_golem} is world of loop-value:
+                        set {_distance} to distance between {_golem} and loop-value
+                        if {_distance} < {_nearestDistance}:
+                            set {_nearestDistance} to {_distance}
+                            set {_nearestKiller} to loop-value
+            if {_nearestKiller} is set:
+                set target of {_golem} to {_nearestKiller}
             progressWinterPassQuest(player, "detective", "golem", 1)
             send "&bГолем призван! Здоровье: %{_golemHealth}% сердца. Очки исследования потрачены." to player
             awardXP(player, "detective", 30)
@@ -123,8 +132,17 @@ on right click holding iron ingot:
 on entity target:
     if event-entity is an iron golem:
         if {detective.golemOwner.%event-entity%} is set:
-            if {round.maniac} is set:
-                set target of event-entity to {round.maniac}
+            delete {_nearestKiller}
+            set {_nearestDistance} to 999999
+            loop {round.maniacs::*}:
+                if {alive.%loop-value%} is true:
+                    if world of event-entity is world of loop-value:
+                        set {_distance} to distance between event-entity and loop-value
+                        if {_distance} < {_nearestDistance}:
+                            set {_nearestDistance} to {_distance}
+                            set {_nearestKiller} to loop-value
+            if {_nearestKiller} is set:
+                set target of event-entity to {_nearestKiller}
 
 on damage:
     # Удары голема не наносят урон: вместо этого убийца отталкивается.
