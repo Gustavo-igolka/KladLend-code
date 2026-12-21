@@ -167,8 +167,8 @@ every 5 ticks:
                 if {round.killerAlive.%{_owner}%} is true:
                     if {char.%{_owner}%} is "anomaly":
                         loop {anomaly.traps.%{_owner}%::*}:
-                            set {_trapIndex} to loop-index
-                            set {_trapLoc} to loop-value
+                            set {_trapIndex} to loop-index-2
+                            set {_trapLoc} to loop-value-2
                             set {_triggered} to false
                             loop all players:
                                 set {_s} to loop-player
@@ -199,14 +199,14 @@ every 10 ticks:
             if {_o} is online:
                 if {char.%{_o}%} is "anomaly":
                     loop {anomaly.traps.%{_o}%::*}:
-                        set {_l} to loop-value
+                        set {_l} to loop-value-2
                         set {_y} to (y-coord of {_l}) + 0.1
                         execute console command "/particle minecraft:dust{color:[0.9,0.05,0.05],scale:0.8} %x-coord of {_l}% %{_y}% %z-coord of {_l}% 0.6 0.02 0.6 0 3"
     else:
         set {_o} to {dummy.owner}
         if {_o} is set:
             loop {anomaly.traps.%{_o}%::*}:
-                set {_l} to loop-value
+                set {_l} to loop-value-2
                 set {_y} to (y-coord of {_l}) + 0.1
                 execute console command "/particle minecraft:dust{color:[0.9,0.05,0.05],scale:0.8} %x-coord of {_l}% %{_y}% %z-coord of {_l}% 0.6 0.02 0.6 0 3"
 
