@@ -732,6 +732,28 @@ on death of a player:
             vladimirCleanup({_p})
         if {char.%{_p}%} is "sanya":
             destroySanyaStructures({_p})
+
+        # В режимах с несколькими убийцами смерть одного не завершает матч.
+        if isManiac({char.%{_p}%}) is true:
+            if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
+                if {alive.%{_p}%} is true:
+                    set {alive.%{_p}%} to false
+                    remove {_p} from {round.maniacs::*}
+                    remove 1 from {round.killersAlive}
+                    execute console command "tag %{_p}% remove lms_duel"
+                    if {_p} is {round.maniac}:
+                        delete {round.maniac}
+                        loop {round.maniacs::*}:
+                            if loop-value is online:
+                                set {round.maniac} to loop-value
+                                set {round.maniacName} to "%loop-value%"
+                                stop loop
+                    if {round.killersAlive} <= 0:
+                        if {round.survivorsAlive} > 0:
+                            addStatWin("survivor")
+                            stopRound("&a&lВЫЖИВШИЕ ПОБЕДИЛИ! Все убийцы выбыли.")
+            stop
+
         if isManiac({char.%{_p}%}) is false:
             set {_canRevive} to false
             if {char.%{_p}%} is "ilya":
@@ -755,13 +777,21 @@ on death of a player:
                 if {round.timeLeft} is set:
                     add {@killerTimeBonus} to {round.timeLeft}
                     updateRoundBossBar()
-                # --- XP убийце за убийство выжившего (злость убийце не начисляется) ---
-                if {round.maniac} is set:
-                    awardXP({round.maniac}, {char.%{round.maniac}%}, 50)
-                if {round.survivorsAlive} <= 0:
-                    # --- XP убийце за победу в раунде, до очистки {char.*} внутри stopRound() ---
+                # XP получает убийца, нанёсший удар; если источник не определён — основной убийца.
+                if attacker is a player:
+                    if isManiac({char.%attacker%}) is true:
+                        awardXP(attacker, {char.%attacker%}, 50)
+                    else:
+                        if {round.maniac} is set:
+                            awardXP({round.maniac}, {char.%{round.maniac}%}, 50)
+                else:
                     if {round.maniac} is set:
-                        awardXP({round.maniac}, {char.%{round.maniac}%}, 100)
+                        awardXP({round.maniac}, {char.%{round.maniac}%}, 50)
+                if {round.survivorsAlive} <= 0:
+                    # Победный XP получают все оставшиеся в матче убийцы.
+                    loop {round.maniacs::*}:
+                        if loop-value is online:
+                            awardXP(loop-value, {char.%loop-value%}, 100)
                     addStatWin("maniac")
                     stopRound("&4&lМАНЬЯК ПОБЕДИЛ! Все выжившие мертвы.")
                 else if {round.survivorsAlive} = 1:
@@ -1125,8 +1155,32 @@ function playerLeftRound(p: player):
         remove 1 from {round.participantCount}
     set {_wasAlive} to {alive.%{_p}%}
 
-    # --- Убийца вышел: раунд заканчиваем ---
+    # --- Выход одного убийцы в Double Trouble / One Bounce не завершает матч. ---
     if isManiac({_char}) is true:
+        if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
+            remove {_p} from {round.maniacs::*}
+            if {_wasAlive} is true:
+                remove 1 from {round.killersAlive}
+            else:
+                set {round.killersAlive} to size of {round.maniacs::*}
+            execute console command "tag %{_p}% remove lms_duel"
+            cleanupLeftPlayer({_p})
+            if {_p} is {round.maniac}:
+                delete {round.maniac}
+                loop {round.maniacs::*}:
+                    if loop-value is online:
+                        set {round.maniac} to loop-value
+                        set {round.maniacName} to "%loop-value%"
+                        stop loop
+            if {round.killersAlive} <= 0:
+                if {round.survivorsAlive} > 0:
+                    addStatWin("survivor")
+                    stopRound("&a&lВЫЖИВШИЕ ПОБЕДИЛИ! Все убийцы покинули игру.")
+                else:
+                    stopRound("&cРаунд завершён: все убийцы покинули игру во время подготовки.")
+            else:
+                broadcast "&e%{_p}% покинул игру. Осталось убийц: %{round.killersAlive}%."
+            stop
         cleanupLeftPlayer({_p})
         stopRound("&c&lУбийца вышел из игры — раунд завершён.")
         stop
