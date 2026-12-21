@@ -144,7 +144,7 @@ command /asimunlock <player> <text>:
     permission: op
     trigger:
         set {_id} to arg-2
-        set {_validIds::*} to "denden", "necromancer", "anomaly", "project", "blind", "andrey", "mihuilong", "myakshmyak", "ilya", "ratatuy", "thomas", "mayor", "sanya", "kirill", "dartikil", "detective", "samurai", "max", "lastfighter", "vladimir"
+        set {_validIds::*} to "denden", "necromancer", "anomaly", "project", "blind", "andrey", "mihuilong", "myakshmyak", "ilya", "ratatuy", "thomas", "mayor", "sanya", "kirill", "dartikil", "detective", "samurai", "max", "lastfighter" and "vladimir"
         if {_validIds::*} does not contain {_id}:
             send "&cНеизвестный ID персонажа: %{_id}%." to sender
             stop
@@ -157,7 +157,7 @@ command /asimsetchar <player> <text> <text>:
     trigger:
         set {_role} to arg-2
         set {_id} to arg-3
-        set {_validIds::*} to "denden", "necromancer", "anomaly", "project", "blind", "andrey", "mihuilong", "myakshmyak", "ilya", "ratatuy", "thomas", "mayor", "sanya", "kirill", "dartikil", "detective", "samurai", "max", "lastfighter", "vladimir"
+        set {_validIds::*} to "denden", "necromancer", "anomaly", "project", "blind", "andrey", "mihuilong", "myakshmyak", "ilya", "ratatuy", "thomas", "mayor", "sanya", "kirill", "dartikil", "detective", "samurai", "max", "lastfighter" and "vladimir"
         if {_validIds::*} does not contain {_id}:
             send "&cНеизвестный ID персонажа: %{_id}%." to sender
             stop
