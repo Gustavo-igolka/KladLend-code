@@ -30,8 +30,20 @@ on right click holding rotten flesh:
                 send "&cБольше нельзя призывать зомби в этом раунде." to player
                 cancel event
 
+# Призванные зомби Некромансика не атакуют свою команду,
+# зомби других убийц и собственного владельца.
 on entity target:
     if {necroOwner.%event-entity%} is set:
+        if target is a player:
+            if isManiac({char.%target%}) is true:
+                cancel event
+                stop
+        if {necroOwner.%target%} is set:
+            cancel event
+            stop
+        if {samurai.blessedOwner.%target%} is set:
+            cancel event
+            stop
         if target is {necroOwner.%event-entity%}:
             cancel event
 
