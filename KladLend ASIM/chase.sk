@@ -176,7 +176,7 @@ every 1 second:
                         loop {round.maniacs::*}:
                             set {_killer} to loop-value
                             if {_killer} is online:
-                                if {alive.%{_killer}%} is true:
+                                if {round.killerAlive.%{_killer}%} is true:
                                     if world of {_survivor} is world of {_killer}:
                                         set {_distance} to distance between {_survivor} and {_killer}
                                         if {_distance} < {_nearestDistance}:
