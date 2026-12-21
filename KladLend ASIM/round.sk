@@ -630,6 +630,17 @@ command /startround <text>:
                 if {char.%{_p}%} is set:
                     applyCharacterSkin({_p}, {char.%{_p}%})
 
+        # Double Trouble требует двух убийц и минимум одного оставшегося выжившего.
+        if {_mode} is "double_trouble":
+            set {_survivorCandidates} to 0
+            loop all players:
+                if {char.%loop-player%} is set:
+                    if isManiac({char.%loop-player%}) is false:
+                        add 1 to {_survivorCandidates}
+            if {_survivorCandidates} < 2:
+                stopRound("&cDouble Trouble отменён: нужно минимум три подходящих участника.")
+                stop
+
         # --- Подготовка в отдельных комнатах ожидания: 15 секунд + голограммы ---
         if {wait.maniac.spawn} is not set:
             broadcast "&cНе установлена комната ожидания убийцы. Используй /setwaitmaniac."
