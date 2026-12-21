@@ -113,7 +113,8 @@ function lastfighterWaveHitScan(p: player, cx: number, cy: number, cz: number):
         set {_s} to loop-player
         if lastfighterValidTarget({_p}, {_s}) is true:
             if {lastfighter.waveHit.%{_p}%::%{_s}%} is not true:
-                if distance between {_s} and {_waveLoc} <= 1:
+                set {_targetLoc} to location(x-coordinate of {_s}, (y-coordinate of {_s}) + 0.9, z-coordinate of {_s}, world of {_s})
+                if distance between {_targetLoc} and {_waveLoc} <= 0.8:
                     set {lastfighter.waveHit.%{_p}%::%{_s}%} to true
                     damage {_s} by 4
                     set {_pushX} to (x-coordinate of {_s}) - (x-coordinate of {_p})
@@ -126,8 +127,8 @@ function lastfighterWaveHitScan(p: player, cx: number, cy: number, cz: number):
                         set {_pushX} to 0
                         set {_pushZ} to 1
                         set {_length} to 1
-                    set {_vx} to ({_pushX} / {_length}) * 0.45
-                    set {_vz} to ({_pushZ} / {_length}) * 0.45
+                    set {_vx} to ({_pushX} / {_length}) * 0.3
+                    set {_vz} to ({_pushZ} / {_length}) * 0.3
                     set velocity of {_s} to vector({_vx}, 0.3, {_vz})
                     lastfighterAddRage({_p}, 1)
                     send "&cТебя задела ударная волна!" to {_s}
