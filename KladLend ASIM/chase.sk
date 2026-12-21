@@ -174,7 +174,7 @@ every 1 second:
                         delete {_nearestKiller}
                         set {_nearestDistance} to 999999
                         loop {round.maniacs::*}:
-                            set {_killer} to loop-value
+                            set {_killer} to loop-value-2
                             if {_killer} is online:
                                 if {round.killerAlive.%{_killer}%} is true:
                                     if world of {_survivor} is world of {_killer}:
