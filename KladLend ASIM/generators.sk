@@ -71,6 +71,9 @@ on right click on anvil:
             set {gen.registered.%{_loc}%} to true
         if {gen.progress.%{_loc}%} is not set:
             set {gen.progress.%{_loc}%} to 0
+        if {gen.completed.%{_loc}%} is true:
+            send "&7Этот генератор уже починен." to player
+            stop
         if {gen.progress.%{_loc}%} >= 100:
             send "&7Этот генератор уже починен." to player
             stop
@@ -86,6 +89,8 @@ every 1 second:
         if {gen.holding.%{_p}%} is set:
             set {_loc} to {gen.holding.%{_p}%}
             if {_p} is not within 2 blocks of {_loc}:
+                delete {gen.holding.%{_p}%}
+            else if {gen.completed.%{_loc}%} is true:
                 delete {gen.holding.%{_p}%}
             else:
                 add 4 to {gen.progress.%{_loc}%}
@@ -118,10 +123,16 @@ every 1 second:
                     else:
                         send actionbar "&c&lПрогресс: %{gen.progress.%{_loc}%}%%%" to {_p}
                 else if {gen.progress.%{_loc}%} >= 100:
+                    # Сначала атомарно помечаем генератор завершённым и снимаем
+                    # его со всех игроков, чтобы совместный ремонт не запускал
+                    # повторные награды и повторное уменьшение таймера.
+                    set {gen.completed.%{_loc}%} to true
+                    loop all players:
+                        if {gen.holding.%loop-player%} is {_loc}:
+                            delete {gen.holding.%loop-player%}
                     broadcast "&a&lГенератор починен!"
                     add 1 to {gen.done}
                     set block at {_loc} to bell
-                    delete {gen.holding.%{_p}%}
                     # --- Злость + XP за починку гена тому, кто его закончил ---
                     addAnger({_p}, 1)
                     awardXP({_p}, {char.%{_p}%}, 30)
@@ -140,6 +151,7 @@ function resetAllGenerators():
         set {_loc} to loop-value
         set block at {_loc} to anvil
         set {gen.progress.%{_loc}%} to 0
+        set {gen.completed.%{_loc}%} to false
         set {gen.infected.%{_loc}%} to false
         delete {gen.infectionBase.%{_loc}%}
     set {gen.done} to 0
@@ -163,6 +175,7 @@ function clearAllGenerators() :: number:
         set {_loc} to loop-value
         set block at {_loc} to air
         delete {gen.progress.%{_loc}%}
+        delete {gen.completed.%{_loc}%}
         delete {gen.infected.%{_loc}%}
         delete {gen.infectionBase.%{_loc}%}
         delete {gen.registered.%{_loc}%}
