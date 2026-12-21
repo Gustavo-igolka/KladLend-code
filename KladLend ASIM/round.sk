@@ -112,8 +112,8 @@ every 1 second:
     if {round.active} is true:
         if {round.duelActive} is not true:
             set {_timerPaused} to false
-            if {round.maniac} is set:
-                if {lastfighter.rageActive.%{round.maniac}%} is true:
+            loop {round.maniacs::*}:
+                if {lastfighter.rageActive.%loop-value%} is true:
                     set {_timerPaused} to true
             if {_timerPaused} is false:
                 if {round.timeLeft} is set:
@@ -171,25 +171,28 @@ every 1 second:
 #     либо мгновенно при успешном ударе М1 (см. mechanics.sk). ---
 every 1 second:
     if {round.active} is true:
-        if {round.maniac} is set:
-            set {_inChase} to false
-            loop all players:
-                if isManiac({char.%loop-player%}) is false:
-                    if {alive.%loop-player%} is true:
-                        if distance between loop-player and {round.maniac} <= 15:
-                            set {_inChase} to true
-            if {_inChase} is true:
-                if {bloodlust.timer.%{round.maniac}%} is not set:
-                    set {bloodlust.timer.%{round.maniac}%} to 0
-                add 1 to {bloodlust.timer.%{round.maniac}%}
-                if {bloodlust.timer.%{round.maniac}%} is 15:
-                    send "&6&lBloodlust I" to {round.maniac}
-                else if {bloodlust.timer.%{round.maniac}%} is 30:
-                    send "&6&lBloodlust II" to {round.maniac}
-                else if {bloodlust.timer.%{round.maniac}%} is 45:
-                    send "&6&lBloodlust III" to {round.maniac}
-            else:
-                resetBloodlust({round.maniac})
+        loop {round.maniacs::*}:
+            set {_killer} to loop-value
+            if {_killer} is online:
+                if {alive.%{_killer}%} is true:
+                    set {_inChase} to false
+                    loop all players:
+                        if isManiac({char.%loop-player%}) is false:
+                            if {alive.%loop-player%} is true:
+                                if distance between loop-player and {_killer} <= 15:
+                                    set {_inChase} to true
+                    if {_inChase} is true:
+                        if {bloodlust.timer.%{_killer}%} is not set:
+                            set {bloodlust.timer.%{_killer}%} to 0
+                        add 1 to {bloodlust.timer.%{_killer}%}
+                        if {bloodlust.timer.%{_killer}%} is 15:
+                            send "&6&lBloodlust I" to {_killer}
+                        else if {bloodlust.timer.%{_killer}%} is 30:
+                            send "&6&lBloodlust II" to {_killer}
+                        else if {bloodlust.timer.%{_killer}%} is 45:
+                            send "&6&lBloodlust III" to {_killer}
+                    else:
+                        resetBloodlust({_killer})
 
 # --- СКОРОСТЬ УБИЙЦЫ (единственное место, где на убийцу ставится speed).
 #     Уровень считает maniacSpeedTier() в mechanics.sk: вне погони Speed I,
@@ -819,18 +822,23 @@ on respawn:
 function startFinalDuel():
     delete {_killer}
     delete {_last}
+    delete {_killers::*}
     set {_myRoundId} to {round.id}
     loop all players:
         set {_p} to loop-player
         if isManiac({char.%{_p}%}) is true:
-            set {_killer} to {_p}
+            if {alive.%{_p}%} is true:
+                add {_p} to {_killers::*}
+                if {_killer} is not set:
+                    set {_killer} to {_p}
         else if {char.%{_p}%} is set:
             if {alive.%{_p}%} is true:
                 set {_last} to {_p}
-    if {_killer} is set:
+    if size of {_killers::*} > 0:
         if {_last} is set:
             broadcast "&4&l— ФИНАЛЬНАЯ ДУЭЛЬ —"
-            apply glowing to {_killer} for 12 seconds
+            loop {_killers::*}:
+                apply glowing to loop-value for 12 seconds
             apply glowing to {_last} for 12 seconds
 
             set {_maniacChar} to {char.%{_killer}%}
@@ -857,10 +865,11 @@ function startFinalDuel():
                     set {ilya_charged.%{_last}%} to false
                     set {ilya.reviveUsed.%{_last}%} to true
 
-            # Ярость Последнего Бойца не переносится в ЛМС.
-            if {char.%{_killer}%} is "lastfighter":
-                if {lastfighter.rageActive.%{_killer}%} is true:
-                    lastfighterEndRage({_killer})
+            # Ярость каждого Последнего Бойца не переносится в ЛМС.
+            loop {_killers::*}:
+                if {char.%loop-value%} is "lastfighter":
+                    if {lastfighter.rageActive.%loop-value%} is true:
+                        lastfighterEndRage(loop-value)
 
             # --- Музыка ЛМС: выбор по слоям (сюжет/кастом/праздник/обычный) — lms.sk ---
             playLmsTrack({_killer}, {_last})
@@ -879,7 +888,8 @@ function startFinalDuel():
             execute console command "bossbar set round:duel color red"
             execute console command "bossbar set round:duel style progress"
             execute console command "tag @a remove lms_duel"
-            execute console command "tag %{_killer}% add lms_duel"
+            loop {_killers::*}:
+                execute console command "tag %loop-value% add lms_duel"
             execute console command "tag %{_last}% add lms_duel"
             execute console command "bossbar set round:duel players @a[tag=lms_duel]"
             while {_duelLeft} > 0:
@@ -896,7 +906,11 @@ function startFinalDuel():
                 execute console command "bossbar set round:duel name {""text"":""⚔ ЛМС: %{_minutes}%:%{_seconds}%"",""color"":""red""}"
                 execute console command "bossbar set round:duel value %{_value}%"
                 wait 1 second
-                if {lastfighter.rageActive.%{_killer}%} is not true:
+                set {_ragePause} to false
+                loop {_killers::*}:
+                    if {lastfighter.rageActive.%loop-value%} is true:
+                        set {_ragePause} to true
+                if {_ragePause} is false:
                     remove 1 from {_duelLeft}
             delete {round.duelActive}
             execute console command "bossbar remove round:duel"
@@ -917,6 +931,12 @@ function stopRound(message: text):
     delete {blind.trail::*}
     delete {round.maniac}
     delete {round.maniacName}
+    delete {round.maniacs::*}
+    delete {round.killersAlive}
+    delete {round.mode}
+    delete {round.dt.primary}
+    delete {round.dt.selected}
+    delete {round.dt.pending}
     execute console command "/gamerule naturalRegeneration true"
     broadcast {_message}
 
