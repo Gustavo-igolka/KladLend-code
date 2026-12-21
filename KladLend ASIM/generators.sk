@@ -52,7 +52,7 @@ function projectApplyCureDebuff(target: player):
     send "&4Генератор сопротивлялся заражению — тебя тряхнуло!" to {_target}
     loop {round.maniacs::*}:
         if {char.%loop-value%} is "project":
-            if {alive.%loop-value%} is true:
+            if {round.killerAlive.%loop-value%} is true:
                 maniacBoost(loop-value, 5, 1)
 
 on right click on anvil:
