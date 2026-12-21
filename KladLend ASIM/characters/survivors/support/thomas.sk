@@ -107,6 +107,16 @@ on player move:
     if {thomas.resistActive.%player%} is true:
         cancel event
 
+# Каждый фактический удар по защищаемому игроку даёт Томасу XP.
+# Учитываются атаки, у которых Skript определяет атакующего как игрока.
+on damage of player:
+    if damage > 0:
+        if attacker is a player:
+            loop all players:
+                if {thomas.resistActive.%loop-player%} is true:
+                    if {thomas.resistTarget.%loop-player%} is victim:
+                        awardXP(loop-player, "thomas", 10)
+
 function thomasApply(p: player, t: entity, type: text):
     if {_t} is a player:
         addAnger({_p}, 0.5)
