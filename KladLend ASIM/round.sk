@@ -194,6 +194,14 @@ function cleanupRoundKiller(p: player):
     delete {project.dashStackToken.%{_p}%}
     delete {project.channeling.%{_p}%}
     delete {project.stunImmune.%{_p}%}
+    delete {project.rushReadyAt.%{_p}%}
+    delete {project.freezeToken.%{_p}%}
+    delete {stunShield.%{_p}%}
+    delete {staggered.%{_p}%}
+    delete {stunned.%{_p}%}
+    delete {necro.zombies.%{_p}%}
+    delete {samurai.grabTarget.%{_p}%}
+    delete {samurai.grabToken.%{_p}%}
     delete {anomaly.traps.%{_p}%::*}
     loop {denden.creepers::*}:
         set {_entity} to loop-value
@@ -404,7 +412,7 @@ command /startround <text>:
         delete {_bounceSurvivor}
 
         # One Bounce: единственный выживший — подходящий игрок с максимальной злостью.
-        # /nokiller не мешает быть выбранным выжившим; такие игроки не попадут в убийцы.
+        # Неопределённый случай /nokiller проверяется отдельно и не назначается автоматически.
         if {_mode} is "one_bounce":
             set {_maxAnger} to -1
             loop all players:
