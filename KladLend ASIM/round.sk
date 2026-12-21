@@ -902,7 +902,7 @@ on death of a player:
 
         # В режимах с несколькими убийцами смерть одного не завершает матч.
         if isManiac({char.%{_p}%}) is true:
-            if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
+            if {round.mode} is "double_trouble" or "one_bounce":
                 if {round.killerAlive.%{_p}%} is true:
                     rewardDTSurvivingKiller({_p})
                     set {round.killerAlive.%{_p}%} to false
@@ -1358,7 +1358,7 @@ function playerLeftRound(p: player):
 
     # --- Выход одного убийцы в Double Trouble / One Bounce не завершает матч. ---
     if isManiac({_char}) is true:
-        if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
+        if {round.mode} is "double_trouble" or "one_bounce":
             rewardDTSurvivingKiller({_p})
             cleanupRoundKiller({_p})
             remove {_p} from {round.maniacs::*}
