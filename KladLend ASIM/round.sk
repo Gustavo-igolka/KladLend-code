@@ -230,6 +230,29 @@ function cleanupRoundKiller(p: player):
     delete {samurai.switchToken.%{_p}%}
     delete {samurai.stunImmune.%{_p}%}
 
+# Награда первому убийце Double Trouble, если второй убийца выбывает.
+function rewardDTPrimaryAfterSecondLeaves(p: player):
+    if {round.mode} is not "double_trouble":
+        stop
+    if {_p} is {round.dt.primary}:
+        stop
+    if {round.dt.secondLeftRewarded} is true:
+        stop
+    set {_primary} to {round.dt.primary}
+    if {_primary} is not set:
+        stop
+    if {_primary} is not online:
+        stop
+    if {round.killerAlive.%{_primary}%} is not true:
+        stop
+    set {round.dt.secondLeftRewarded} to true
+    if {round.timeLeft} is set:
+        add 30 to {round.timeLeft}
+        updateRoundBossBar()
+    apply strength 2 to {_primary} for 999999 seconds
+    send "&c&lDOUBLE TROUBLE: &eВторой убийца выбыл! Ты получил &a+30 секунд &eи &cСилу II&e." to {_primary}
+    broadcast "&4&lDOUBLE TROUBLE: &c%{_p}% &7выбыл. Первому убийце выданы +30 секунд и Сила II."
+
 # Если основной убийца выбыл во время LMS, переключаем существующую парную тему на оставшегося.
 function refreshLmsMusicForActiveKiller():
     if {round.duelActive} is true:
@@ -880,6 +903,7 @@ on death of a player:
         if isManiac({char.%{_p}%}) is true:
             if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
                 if {round.killerAlive.%{_p}%} is true:
+                    rewardDTPrimaryAfterSecondLeaves({_p})
                     set {round.killerAlive.%{_p}%} to false
                     cleanupRoundKiller({_p})
                     remove {_p} from {round.maniacs::*}
@@ -1333,6 +1357,7 @@ function playerLeftRound(p: player):
     # --- Выход одного убийцы в Double Trouble / One Bounce не завершает матч. ---
     if isManiac({_char}) is true:
         if {round.mode} is "double_trouble" or {round.mode} is "one_bounce":
+            rewardDTPrimaryAfterSecondLeaves({_p})
             cleanupRoundKiller({_p})
             remove {_p} from {round.maniacs::*}
             if {_wasAlive} is true:
