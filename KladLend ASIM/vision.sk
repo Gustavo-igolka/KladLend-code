@@ -93,9 +93,15 @@ every 1 second:
                         if {_closest} < 9999:
                             set {_vision} to "Союзник рядом: %{_closestName}% (~%round({_closest})% м.)"
                     else if {char.%{_p}%} is "thomas":
-                        if {round.maniac} is set:
-                            set {_dist} to distance between {_p} and {round.maniac}
-                            set {_vision} to "Убийца: ~%round({_dist})% м."
+                        set {_closestKiller} to 9999
+                        loop {round.maniacs::*}:
+                            if {alive.%loop-value%} is true:
+                                if world of {_p} is world of loop-value:
+                                    set {_dist} to distance between {_p} and loop-value
+                                    if {_dist} < {_closestKiller}:
+                                        set {_closestKiller} to {_dist}
+                        if {_closestKiller} < 9999:
+                            set {_vision} to "Убийца: ~%round({_closestKiller})% м."
                             set {_visionColor} to "red"
             if {_vision} is "":
                 visionBarClear({_p})
