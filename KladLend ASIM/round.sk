@@ -436,9 +436,9 @@ command /startround <text>:
                     if {afk.%{_p}%} is not true:
                         # /nokiller не блокирует роль убийцы в One Bounce.
                         if {asim.forceRole.%{_p}%} is not "survivor":
-                        if hasRoundRolePreference({_p}) is true:
-                            if {_killer} is not set:
-                                set {_killer} to {_p}
+                            if hasRoundRolePreference({_p}) is true:
+                                if {_killer} is not set:
+                                    set {_killer} to {_p}
             if {_bounceSurvivor} is not set:
                 broadcast "&cOne Bounce отменён: нет подходящего игрока для роли выжившего."
                 delete {round.mode}
