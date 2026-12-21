@@ -34,15 +34,37 @@ on load:
         delete {chase.playing.%loop-player%}
     delete {chase.activeSound}
 
-    if {chase.sound.denden} is not set:
-        set {chase.sound.denden} to "kladlend:chase_d"
-        set {chase.duration.denden} to 113
-    if {chase.sound.necromancer} is not set:
-        set {chase.sound.necromancer} to "kladlend:chase_n"
-        set {chase.duration.necromancer} to 226
+    # Перевод старых коротких ID на двухбуквенные.
+    # Меняем только прежние значения по умолчанию; ручные настройки сохраняются.
+    if {chase.sound.denden} is "kladlend:chase_d":
+        set {chase.sound.denden} to "kladlend:chase_de"
+    if {chase.sound.necromancer} is "kladlend:chase_n":
+        set {chase.sound.necromancer} to "kladlend:chase_nc"
+    if {chase.sound.anomaly} is "kladlend:chase_a":
+        set {chase.sound.anomaly} to "kladlend:chase_an"
+
+    # Все убийцы получают единый формат chase_[двухбуквенный ID].
+    # Для пяти треков без OGG длительность намеренно не задана:
+    # updateChaseMusic не запустит звук, пока композиция не будет добавлена.
     if {chase.sound.anomaly} is not set:
-        set {chase.sound.anomaly} to "kladlend:chase_a"
+        set {chase.sound.anomaly} to "kladlend:chase_an"
         set {chase.duration.anomaly} to 124
+    if {chase.sound.blind} is not set:
+        set {chase.sound.blind} to "kladlend:chase_bl"
+    if {chase.sound.denden} is not set:
+        set {chase.sound.denden} to "kladlend:chase_de"
+        set {chase.duration.denden} to 113
+    if {chase.sound.lastfighter} is not set:
+        set {chase.sound.lastfighter} to "kladlend:chase_lf"
+    if {chase.sound.max} is not set:
+        set {chase.sound.max} to "kladlend:chase_mx"
+    if {chase.sound.necromancer} is not set:
+        set {chase.sound.necromancer} to "kladlend:chase_nc"
+        set {chase.duration.necromancer} to 226
+    if {chase.sound.project} is not set:
+        set {chase.sound.project} to "kladlend:chase_pr"
+    if {chase.sound.samurai} is not set:
+        set {chase.sound.samurai} to "kladlend:chase_sa"
 
 # Определяет скин, откуда брать тему погони.
 # Сначала точный скин, затем парный милстоун _3m/_4m.
