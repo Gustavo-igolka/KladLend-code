@@ -4,7 +4,7 @@
 # =========================================================
 
 options:
-    dou_bank_radius: 1.5
+    dou_bank_radius: 2.0
     dou_dash_speed: 1.35
 
 # Стартовый набор и начальное состояние Доу.
@@ -102,9 +102,11 @@ on projectile hit:
         set {_center} to location of event-projectile
         delete {dou.bank.hitSurvivor::%{_projectileId}%}
         delete {dou.bank.hitKiller::%{_projectileId}%}
-        loop 4 times:
+        # 8 тиков = 0,4 сек. Золотистое облако показывает фактическую область попадания.
+        loop 8 times:
             if {char.%{_owner}%} is not "dou":
                 stop
+            execute console command "particle minecraft:dust{color:[1.0,0.65,0.1],scale:1.0} %x-coordinate of {_center}% %y-coordinate of {_center}% %z-coordinate of {_center}% 2 2 2 0 30 force"
             loop all players:
                 set {_target} to loop-player
                 if {_target} is not {_owner}:

@@ -104,64 +104,60 @@ function lastfighterClearState(p: player):
 
 # =========================================================
 # Способность 1 — Волна.
-# Круговая ударная волна: расширяется вокруг бойца на 6 блоков.
-# Один радиус каждые 4 тика; попадание проверяется по кольцу, а не по взгляду.
+# Направленная ударная волна: летит по направлению взгляда до 6 блоков.
+# Один шаг 0,5 блока за тик; каждая цель может быть задета один раз.
 # =========================================================
-function lastfighterWaveHitScan(p: player, radius: number):
+function lastfighterWaveHitScan(p: player, cx: number, cy: number, cz: number):
+    set {_waveLoc} to location({_cx}, {_cy}, {_cz}, world of {_p})
     loop all players:
         set {_s} to loop-player
         if lastfighterValidTarget({_p}, {_s}) is true:
             if {lastfighter.waveHit.%{_p}%::%{_s}%} is not true:
-                set {_flatTarget} to location(x-coordinate of {_s}, y-coordinate of {_p}, z-coordinate of {_s}, world of {_p})
-                set {_dist} to distance between {_p} and {_flatTarget}
-                set {_inner} to {_radius} - 0.8
-                set {_outer} to {_radius} + 0.8
-                set {_vertical} to (y-coordinate of {_s}) - (y-coordinate of {_p})
-                if {_dist} >= {_inner}:
-                    if {_dist} <= {_outer}:
-                        if {_vertical} >= -1.5:
-                            if {_vertical} <= 1.5:
-                                set {lastfighter.waveHit.%{_p}%::%{_s}%} to true
-                                damage {_s} by 4
-                                set {_dx} to (x-coordinate of {_s}) - (x-coordinate of {_p})
-                                set {_dz} to (z-coordinate of {_s}) - (z-coordinate of {_p})
-                                if {lastfighter.rageActive.%{_p}%} is true:
-                                    set {_dx} to (x-coordinate of {_p}) - (x-coordinate of {_s})
-                                    set {_dz} to (z-coordinate of {_p}) - (z-coordinate of {_s})
-                                set {_length} to sqrt(({_dx} * {_dx}) + ({_dz} * {_dz}))
-                                if {_length} <= 0:
-                                    set {_dx} to 0
-                                    set {_dz} to 1
-                                    set {_length} to 1
-                                set {_vx} to ({_dx} / {_length}) * 0.3
-                                set {_vz} to ({_dz} / {_length}) * 0.3
-                                set velocity of {_s} to vector({_vx}, 0.3, {_vz})
-                                lastfighterAddRage({_p}, 1)
-                                send "&cТебя задела ударная волна!" to {_s}
+                set {_targetLoc} to location(x-coordinate of {_s}, (y-coordinate of {_s}) + 0.9, z-coordinate of {_s}, world of {_s})
+                if distance between {_targetLoc} and {_waveLoc} <= 0.8:
+                    set {lastfighter.waveHit.%{_p}%::%{_s}%} to true
+                    damage {_s} by 4
+                    set {_pushX} to (x-coordinate of {_s}) - (x-coordinate of {_p})
+                    set {_pushZ} to (z-coordinate of {_s}) - (z-coordinate of {_p})
+                    if {lastfighter.rageActive.%{_p}%} is true:
+                        set {_pushX} to {_pushX} * -1
+                        set {_pushZ} to {_pushZ} * -1
+                    set {_length} to sqrt(({_pushX} * {_pushX}) + ({_pushZ} * {_pushZ}))
+                    if {_length} <= 0:
+                        set {_pushX} to 0
+                        set {_pushZ} to 1
+                        set {_length} to 1
+                    set {_vx} to ({_pushX} / {_length}) * 0.3
+                    set {_vz} to ({_pushZ} / {_length}) * 0.3
+                    set velocity of {_s} to vector({_vx}, 0.3, {_vz})
+                    lastfighterAddRage({_p}, 1)
+                    send "&cТебя задела ударная волна!" to {_s}
 
 function lastfighterPerformWave(p: player):
     delete {lastfighter.waveHit.%{_p}%::*}
     set {_base} to location of {_p}
-    set {_world} to world of {_base}
-    loop 6 times:
+    set {_yaw} to yaw of {_base}
+    set {_pitch} to pitch of {_base}
+    set {_horizontal} to cos({_pitch})
+    set {_dx} to (sin({_yaw}) * -1) * {_horizontal}
+    set {_dy} to sin({_pitch}) * -1
+    set {_dz} to cos({_yaw}) * {_horizontal}
+    set {_cy} to (y-coordinate of {_base}) + 1.4
+    loop 12 times:
         if {_p} is not online:
             stop loop
         if {round.active} is true:
             if {round.live} is not true:
                 stop loop
-        set {_radius} to loop-number
-        # 24 точки образуют замкнутое кольцо вокруг Последнего Бойца.
-        set {_angle} to 0
-        loop 24 times:
-            add 15 to {_angle}
-            set {_x} to (x-coordinate of {_base}) + (cos({_angle}) * {_radius})
-            set {_y} to (y-coordinate of {_base}) + 0.9
-            set {_z} to (z-coordinate of {_base}) + (sin({_angle}) * {_radius})
-            set {_waveLoc} to location({_x}, {_y}, {_z}, {_world})
-            if block at {_waveLoc} is passable:
-                execute console command "particle minecraft:sonic_boom %{_x}% %{_y}% %{_z}% 0 0 0 0 1 force"
-        lastfighterWaveHitScan({_p}, {_radius})
-        wait 4 ticks
+        set {_distance} to loop-number * 0.5
+        set {_cx} to (x-coordinate of {_base}) + ({_dx} * {_distance})
+        set {_waveY} to {_cy} + ({_dy} * {_distance})
+        set {_cz} to (z-coordinate of {_base}) + ({_dz} * {_distance})
+        set {_waveLoc} to location({_cx}, {_waveY}, {_cz}, world of {_base})
+        if block at {_waveLoc} is passable:
+            execute console command "particle minecraft:sonic_boom %{_cx}% %{_waveY}% %{_cz}% 0 0 0 0 1 force"
+        lastfighterWaveHitScan({_p}, {_cx}, {_waveY}, {_cz})
+        wait 1 tick
     delete {lastfighter.waveHit.%{_p}%::*}
 
 on right click holding magma cream:

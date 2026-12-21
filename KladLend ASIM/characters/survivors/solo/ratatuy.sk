@@ -76,27 +76,27 @@ on right click holding redstone:
                 # --- Основной эффект: Скорость / Резист / Невидимость ---
                 set {_rollMain} to a random integer between 1 and 3
                 if {_rollMain} is 1:
-                    apply speed 1 to player for 4 seconds
+                    apply speed 1 to player for 6 seconds
                     send "&bБафф (основной): Скорость!" to player
                 else if {_rollMain} is 2:
-                    apply resistance 1 to player for 4 seconds
+                    apply resistance 1 to player for 6 seconds
                     send "&bБафф (основной): Резист!" to player
                 else:
-                    apply invisibility to player for 4 seconds
+                    apply invisibility to player for 6 seconds
                     send "&bБафф (основной): Невидимость!" to player
                 # --- Дополнительный эффект: Прыгучесть / Регенерация / Ночное зрение / Медленное падение ---
                 set {_rollExtra} to a random integer between 1 and 4
                 if {_rollExtra} is 1:
-                    apply jump boost 1 to player for 4 seconds
+                    apply jump boost 1 to player for 6 seconds
                     send "&bБафф (доп.): Прыгучесть!" to player
                 else if {_rollExtra} is 2:
-                    apply regeneration 1 to player for 4 seconds
+                    apply regeneration 1 to player for 6 seconds
                     send "&bБафф (доп.): Регенерация!" to player
                 else if {_rollExtra} is 3:
-                    apply night vision to player for 4 seconds
+                    apply night vision to player for 6 seconds
                     send "&bБафф (доп.): Ночное зрение!" to player
                 else:
-                    apply slow falling to player for 4 seconds
+                    apply slow falling to player for 6 seconds
                     send "&bБафф (доп.): Медленное падение!" to player
                 wait 15 seconds
                 send "&a✔ Сила снова готова!" to player
