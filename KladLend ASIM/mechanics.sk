@@ -327,6 +327,7 @@ function stunPlayer(p: player, duration: timespan):
     if {blocking.%{_p}%} is true:
         send "&5Дыхание сработало! Оглушение отражено." to {_p}
         maniacBoost({_p}, 5, 2)
+        awardXP({_p}, "necromancer", 35)
         stop
     # Оглушение срывает подготовку/бег Макса; отбрасывание не выставляет этот флаг.
     if {char.%{_p}%} is "max":
