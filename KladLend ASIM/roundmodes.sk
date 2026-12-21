@@ -86,7 +86,7 @@ command /dtchoose <player>:
         if {killer.disabled.%{_target}%} is true:
             send "&cЭтот игрок отключил возможность стать убийцей через /nokiller." to player
             stop
-        if {asim.forceRole.%{_target}%} is "survivor":
+        if {round.forceSurvivor.%{_target}%} is true:
             send "&cИгрок принудительно назначен выжившим." to player
             stop
         if hasRoundRolePreference({_target}) is false:
