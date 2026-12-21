@@ -142,6 +142,12 @@ on inventory click:
         if event-inventory is {levelsmenu.inv.%player%}:
             cancel event
 
+# Защита меню от переноса предметов перетаскиванием.
+on inventory drag:
+    if {levelsmenu.inv.%player%} is set:
+        if event-inventory is {levelsmenu.inv.%player%}:
+            cancel event
+
 on inventory close:
     if {levelsmenu.inv.%player%} is set:
         if event-inventory is {levelsmenu.inv.%player%}:
@@ -182,7 +188,7 @@ command /anger:
 
 # =========================================================
 # ДЕНЬГИ — общая валюта на игрока (НЕ на персонажа, в отличие от XP).
-# Механика начисления пока не подключена ни к чему — задел на будущее.
+# Начисляются автоматически через awardXP(): 1.5x от XP после применения буста.
 # =========================================================
 function addMoney(p: player, amount: number):
     if {money.%{_p}%} is not set:
