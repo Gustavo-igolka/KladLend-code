@@ -241,10 +241,24 @@ on right click holding green dye:
                 send "&eТы ошеломлён и не можешь использовать способности!" to player
                 stop
             if tryCooldown(player, "blind_veil", 50) is true:
+                set {_castLocation} to location of player
+                send "&2Начинаешь создавать Споровую завесу... (2 сек)" to player
+                wait 2 seconds
+                if {char.%player%} is not "blind":
+                    stop
+                if {stunned.%player%} is true:
+                    send "&cСоздание завесы прервано оглушением." to player
+                    stop
+                if {staggered.%player%} is true:
+                    send "&eСоздание завесы прервано ошеломлением." to player
+                    stop
+                if {round.active} is true:
+                    if {round.live} is not true:
+                        stop
                 progressWinterPassQuest(player, "blind", "veil", 1)
                 send "&2Споровая завеса раскрылась!" to player
                 awardXP(player, "blind", 10)
-                blindVeil(player, location of player)
+                blindVeil(player, {_castLocation})
 
 # =========================================================
 # Способность 2 — Слепая ярость (fermented spider eye, КД 40 сек)
@@ -304,6 +318,60 @@ function blindBurst(p: player):
         send "&7Прорастание: в 25 блоках нет заражённых." to {_p}
     awardXP({_p}, "blind", 10 + (30 * {_hits}))
 
+# Во время подготовки Прорастания Незрячий стоит на месте 2 секунды.
+# Поворот камеры разрешён; попытка сместиться отменяется обработчиком движения.
+function blindCastBurst(p: player):
+    if {blind.burstCasting.%{_p}%} is true:
+        stop
+    set {blind.burstCasting.%{_p}%} to true
+    set {blind.burstOrigin.%{_p}%} to location of {_p}
+    set walk speed of {_p} to 0
+    send "&aПрорастание заряжается... стой на месте (2 сек)." to {_p}
+    set {_valid} to true
+    loop 40 times:
+        wait 1 tick
+        if {blind.burstCasting.%{_p}%} is not true:
+            set {_valid} to false
+            stop loop
+        if {char.%{_p}%} is not "blind":
+            set {_valid} to false
+            stop loop
+        if {stunned.%{_p}%} is true:
+            set {_valid} to false
+            stop loop
+        if {staggered.%{_p}%} is true:
+            set {_valid} to false
+            stop loop
+        if {round.active} is true:
+            if {round.live} is not true:
+                set {_valid} to false
+                stop loop
+    delete {blind.burstCasting.%{_p}%}
+    delete {blind.burstOrigin.%{_p}%}
+    if {stunned.%{_p}%} is not true:
+        set walk speed of {_p} to 0.2
+    if {_valid} is true:
+        blindBurst({_p})
+
+on player move:
+    if {blind.burstCasting.%player%} is true:
+        if {blind.burstOrigin.%player%} is set:
+            if distance between {blind.burstOrigin.%player%} and event-location > 0.05:
+                cancel event
+
+on damage:
+    if victim is a player:
+        if {blind.burstCasting.%victim%} is true:
+            delete {blind.burstCasting.%victim%}
+            delete {blind.burstOrigin.%victim%}
+            if {stunned.%victim%} is not true:
+                set walk speed of victim to 0.2
+            send "&cПрорастание прервано полученным уроном!" to victim
+
+on quit:
+    delete {blind.burstCasting.%player%}
+    delete {blind.burstOrigin.%player%}
+
 on right click holding slime ball:
     if {round.active} is true:
         if {round.live} is not true:
@@ -318,8 +386,10 @@ on right click holding slime ball:
             if {staggered.%player%} is true:
                 send "&eТы ошеломлён и не можешь использовать способности!" to player
                 stop
+            if {blind.burstCasting.%player%} is true:
+                stop
             if tryCooldown(player, "blind_burst", 90) is true:
-                blindBurst(player)
+                blindCastBurst(player)
                 wait 90 seconds
                 if {char.%player%} is "blind":
                     send "&a✔ Прорастание снова готово!" to player
