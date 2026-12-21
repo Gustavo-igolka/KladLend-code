@@ -113,7 +113,7 @@ function maxVolynaHitScan(p: player, cx: number, cy: number, cz: number, dx: num
                                     send "&c[DUMMY] Волына попала по манекену-выжившему." to {dummy.owner}
 
 # =========================================================
-# Волына — КД 33 сек. Прострел 3×3×1, 10 блоков/сек, дальность 30.
+# Волына — КД 33 сек. Прострел 3×3×1, 15 блоков/сек, дальность 30.
 # =========================================================
 function maxFireVolyna(p: player):
     delete {max.volynaHit.%{_p}%::*}
@@ -121,7 +121,7 @@ function maxFireVolyna(p: player):
     set {_yaw} to yaw of {_base}
     set {_dx} to sin({_yaw}) * -1
     set {_dz} to cos({_yaw})
-    loop 60 times:
+    loop 40 times:
         if {_p} is not online:
             stop loop
         if {max.volynaActive.%{_p}%} is not true:
@@ -129,7 +129,7 @@ function maxFireVolyna(p: player):
         if {round.active} is true:
             if {round.live} is not true:
                 stop loop
-        set {_step} to loop-number * 0.5
+        set {_step} to loop-number * 0.75
         set {_cx} to (x-coordinate of {_base}) + {_dx} * (1 + {_step})
         set {_cz} to (z-coordinate of {_base}) + {_dz} * (1 + {_step})
         set {_cy} to y-coordinate of {_base}
@@ -250,13 +250,13 @@ function maxRunExcalibur(p: player):
             set {_yaw} to {_look}
         set {_dx} to sin({_yaw}) * -1
         set {_dz} to cos({_yaw})
-        set {_stepSpeed} to 0.35
+        set {_stepSpeed} to 0.5
         if {thomas.slowUntil.%{_p}%} is set:
             if {thomas.slowUntil.%{_p}%} > now:
-                set {_stepSpeed} to 0.2975
+                set {_stepSpeed} to 0.425
         if {sanya.turretSlowUntil.%{_p}%} is set:
             if {sanya.turretSlowUntil.%{_p}%} > now:
-                set {_stepSpeed} to 0.245
+                set {_stepSpeed} to 0.35
         set {_from} to location of {_p}
         set {_w} to world of {_from}
         set {_baseY} to y-coordinate of {_from}
