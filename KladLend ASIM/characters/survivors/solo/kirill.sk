@@ -42,12 +42,14 @@ function kirillStartModeRecharge(p: player):
 function kirillOnCollision(p: player, m: player, mode: text):
     if {_mode} is "bumper":
         progressWinterPassQuest({_p}, "kirill", "charged_dash", 1)
+        awardXP({_p}, "kirill", 20)
         push {_m} away from {_p} with speed 3.2
         send "&6Бампер! Убийца отброшен." to {_p}
         chargeKirillCell({_p})
         kirillStartModeRecharge({_p})
     else if {_mode} is "ghost":
         progressWinterPassQuest({_p}, "kirill", "charged_dash", 1)
+        awardXP({_p}, "kirill", 20)
         apply speed 3 to {_p} for 5 seconds
         send "&bПризрак! Получена скорость." to {_p}
         chargeKirillCell({_p})
@@ -248,6 +250,7 @@ on right click holding netherite scrap:
                     remove 2 from {kirill.cells.%player%}
                     set {kirill.implantHealing.%player%} to true
                     heal player by 2
+                    awardXP(player, "kirill", 5)
                     delete {kirill.implantHealing.%player%}
                     set {_elapsedImplant} to {_elapsedImplant} + 1 second
                     wait 1 second
