@@ -220,9 +220,12 @@ function blindVeil(p: player, c: location):
                         set {_dmsg} to true
                         send "&2[DUMMY] Завеса: манекен в зоне — замедление 1 (споры на манекенах не отслеживаются)." to {dummy.owner}
         wait 10 ticks
-    # --- Кулдаун 50 сек считается от каста; завеса длится 10 сек, ещё 40 ждём здесь.
-    #     Ждём именно в функции: wait внутри функции не блокирует вызвавший код. ---
-    wait 40 seconds
+    # Кулдаун уже идёт с момента нажатия, включая двухсекундную подготовку.
+    # После зоны ждём только фактически оставшееся время.
+    set {_remaining} to getCooldownRemaining({_p}, "blind_veil")
+    if {_remaining} > 0:
+        set {_remainingTime} to "%{_remaining}% seconds" parsed as timespan
+        wait {_remainingTime}
     if {char.%{_p}%} is "blind":
         send "&a✔ Споровая завеса снова готова!" to {_p}
 
