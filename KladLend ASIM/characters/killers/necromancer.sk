@@ -118,7 +118,6 @@ on right click holding feather:
                     if {dummy.kind.%loop-value%} is "survivor":
                         if distance between player and loop-value <= 20:
                             apply glowing to loop-value for 5 seconds
-                awardXP(player, "necromancer", 10)
                 wait 2 seconds
                 delete {blocking.%player%}
                 wait 33 seconds
