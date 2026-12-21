@@ -100,7 +100,8 @@ on projectile hit:
         set {_owner} to {dou.bankOwner::%uuid of event-projectile%}
         set {_projectileId} to uuid of event-projectile
         set {_center} to location of event-projectile
-        delete {dou.bank.hitSurvivor::%{_projectileId}%}
+        delete {dou.bank.hitSurvivor::%{_projectileId}%::*}
+        delete {dou.bank.hitSurvivorGold::%{_projectileId}%}
         delete {dou.bank.hitKiller::%{_projectileId}%}
         # 8 тиков = 0,4 сек. Золотистое облако показывает фактическую область попадания.
         loop 8 times:
@@ -131,13 +132,22 @@ on projectile hit:
                                     if isManiac({char.%{_target}%}) is true:
                                         if {dou.bank.hitKiller::%{_projectileId}%} is not true:
                                             set {dou.bank.hitKiller::%{_projectileId}%} to true
+                                            set {_oldLevel} to 0
+                                            if {dou.target.until.%{_target}%} is set:
+                                                if {dou.target.until.%{_target}%} > now:
+                                                    set {_oldLevel} to {dou.target.level.%{_target}%}
                                             douApplyTarget({_target})
+                                            if {dou.target.level.%{_target}%} > {_oldLevel}:
+                                                awardXP({_owner}, "dou", 15)
                                             douAddGold({_owner}, 1)
                                     else:
                                         apply resistance 1 to {_target} for 4 seconds
                                         apply jump boost 2 to {_target} for 4 seconds
-                                        if {dou.bank.hitSurvivor::%{_projectileId}%} is not true:
-                                            set {dou.bank.hitSurvivor::%{_projectileId}%} to true
+                                        if {dou.bank.hitSurvivor::%{_projectileId}%::%uuid of {_target}%} is not true:
+                                            set {dou.bank.hitSurvivor::%{_projectileId}%::%uuid of {_target}%} to true
+                                            awardXP({_owner}, "dou", 10)
+                                        if {dou.bank.hitSurvivorGold::%{_projectileId}%} is not true:
+                                            set {dou.bank.hitSurvivorGold::%{_projectileId}%} to true
                                             douAddGold({_owner}, 0.5)
             wait 1 tick
         delete {dou.bankOwner::%{_projectileId}%}
@@ -183,6 +193,10 @@ function douAxeHit(p: player, t: player):
             set {_level} to {dou.target.level.%{_t}%}
         else:
             douClearTarget({_t})
+    set {_xp} to 20
+    if {_level} is 3:
+        add 15 to {_xp}
+    awardXP({_p}, "dou", {_xp})
     if {_level} <= 0:
         apply slowness 1 to {_t} for 2 seconds
         staggerPlayer({_t}, 2 seconds)
